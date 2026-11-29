@@ -5,9 +5,12 @@ import {
   getAllStationUnlockStatuses,
   getCrewResidentStatus,
   getStationResident,
+  getStationVisualTier,
+  getTotalClaimedCrewRequests,
   isStationUnlocked,
 } from '../cradleUnlocks';
 import { getCradleFloorZone, getCradleSysLines } from '../cradleProps';
+import { INITIAL_STATS } from '../storage';
 
 function makeStats(overrides: Partial<PlayerStats> = {}): PlayerStats {
   return {
@@ -104,5 +107,54 @@ describe('cradleUnlocks', () => {
     // 25% restoration also wakes Botanist AI Core even before Floor 15
     const garden25 = makeStats({ maxExtractedFloor: 5, lifetimeShardsExtracted: 500 });
     expect(getCrewResidentStatus('BOTANIST_AI_CORE', garden25).arrived).toBe(true);
+  });
+
+  it('keeps UPGRADES and TRAINING locked on real Dive-1 INITIAL_STATS until a dive or Floor 5 unlock', () => {
+    expect(isStationUnlocked('DIVE', INITIAL_STATS)).toBe(true);
+    expect(isStationUnlocked('GUIDE', INITIAL_STATS)).toBe(true);
+    expect(isStationUnlocked('UPGRADES', INITIAL_STATS)).toBe(false);
+    expect(isStationUnlocked('LORE', INITIAL_STATS)).toBe(false);
+    expect(isStationUnlocked('TRAINING', INITIAL_STATS)).toBe(false);
+    expect(isStationUnlocked('GARDEN', INITIAL_STATS)).toBe(false);
+    expect(countArrivedCrew(INITIAL_STATS)).toBe(1);
+
+    const afterDive1 = {
+      ...INITIAL_STATS,
+      maxExtractedFloor: 2,
+      fieldProgress: {
+        divesCompleted: 1,
+        combatsWon: 2,
+        apexDefeated: 0,
+        shieldBreaks: 0,
+        blueCachesOpened: 0,
+        scarsCleared: 0,
+        signalSweepsCompleted: 0,
+      },
+    };
+    expect(isStationUnlocked('UPGRADES', afterDive1)).toBe(true);
+    expect(isStationUnlocked('TRAINING', afterDive1)).toBe(false);
+  });
+
+  it('evolves crew dialogue and station visual tiers as crew requests are claimed', () => {
+    const progressed = makeStats({
+      maxExtractedFloor: 15,
+      lifetimeShardsExtracted: 500,
+      knowledge: 40,
+      upgrades: { hp: 2, fp: 0, hints: 0 },
+      unlockedLore: ['LOG_001', 'LOG_012'],
+      claimedCrewRequests: ['ARIS_1', 'ARIS_2', 'DIVER77_1', 'ANALYST_1', 'BOTANIST_1'],
+    });
+
+    expect(getCrewResidentStatus('DR_ARIS_THORNE', progressed).dialogue).toMatch(/Bench floodlights/i);
+    expect(getCrewResidentStatus('DIVER_77', progressed).dialogue).toMatch(/Archive Bay 1/i);
+    expect(getCrewResidentStatus('COMBAT_ANALYST_V', progressed).dialogue).toMatch(/Sim telemetry/i);
+    expect(getCrewResidentStatus('BOTANIST_AI_CORE', progressed).dialogue).toMatch(/First moss runners/i);
+
+    expect(getStationVisualTier('UPGRADES', progressed)).toBe(2);
+    expect(getStationVisualTier('LORE', progressed)).toBe(1);
+    expect(getStationVisualTier('TRAINING', progressed)).toBe(1);
+    expect(getStationVisualTier('GARDEN', progressed)).toBe(1);
+    expect(getStationVisualTier('DIVE', progressed)).toBe(0);
+    expect(getTotalClaimedCrewRequests(progressed)).toBe(5);
   });
 });

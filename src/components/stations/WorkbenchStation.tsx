@@ -1,5 +1,5 @@
 import React from 'react';
-import { PlayerStats } from '../../types';
+import { CrewRequestId, PlayerStats } from '../../types';
 import {
   canUpgrade,
   getUpgradeCost,
@@ -9,14 +9,21 @@ import {
 import { BrainCircuit, Cpu, Heart, Settings } from 'lucide-react';
 import { CrewResidentStatus } from '../../lib/cradleUnlocks';
 import { CrewResidentBanner } from './CrewResidentBanner';
+import { CrewRequestCard } from './CrewRequestCard';
 
 interface Props {
   stats: PlayerStats;
   resident?: CrewResidentStatus | null;
   onUpgrade: (type: 'hp' | 'fp' | 'hints' | 'buy_hint') => void;
+  onClaimCrewRequest?: (requestId: CrewRequestId) => void;
 }
 
-export const WorkbenchStation: React.FC<Props> = ({ stats, resident, onUpgrade }) => {
+export const WorkbenchStation: React.FC<Props> = ({
+  stats,
+  resident,
+  onUpgrade,
+  onClaimCrewRequest,
+}) => {
   const hpCost = getUpgradeCost('hp', stats.upgrades.hp);
   const fpCost = getUpgradeCost('fp', stats.upgrades.fp);
   const hintsCost = getUpgradeCost('hints', stats.upgrades.hints);
@@ -31,6 +38,12 @@ export const WorkbenchStation: React.FC<Props> = ({ stats, resident, onUpgrade }
         Workbench
       </h3>
       {resident && <CrewResidentBanner resident={resident} />}
+      <CrewRequestCard
+        residentId="DR_ARIS_THORNE"
+        stats={stats}
+        accent="magenta"
+        onClaim={onClaimCrewRequest}
+      />
       <UpgradeItem
         title="Neural Integrity"
         desc="Increases Max HP (+20)"

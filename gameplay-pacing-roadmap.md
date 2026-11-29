@@ -317,6 +317,45 @@ Each phase below ends with a **mandatory Playtest Gate**. Do not start the next 
 
 ---
 
+## Phase 5.5: Cradle Hub Progression, Field Requests & Narrative Integration (Slices 1–4)
+
+**Goal:** Transform the Cradle Bunker from a static menu grid into a living, reactive home base using *Systems-First, Lore-Second* progression (`narrative-design-framework.md`), pairing fast station power-ons and staggered crew arrivals with tangible Field Request rewards, non-intrusive contextual onboarding, and an overarching 4-Seal Architect mystery culminating at Floor 60.
+
+### Data & Persistence (`src/types.ts`, `src/lib/storage.ts`)
+- [x] **Save Schema v7 Allow-List & Migration (`SAVE_SCHEMA_VERSION = 7`):**
+  - Persist `claimedCrewRequests`, `seenOnboardingCallouts`, `fieldProgress` (`divesCompleted`, `combatsWon`, `apexDefeated`, `shieldBreaks`, `blueCachesOpened`, `scarsCleared`, `signalSweepsCompleted`), `floor60ApexCleared`, and `wakeUpBroadcastSeen` in both `hydrateSaveData()` and the strict PII-free `toPersistedSaveData()` allow-list.
+  - Backfill legacy saves cleanly from existing milestones (`maxExtractedFloor`, `upgrades`, `unlockedLore`, `unlockedChips`, `sectorMastery`).
+
+### Slice 1 — Living Cradle & Cold-Open (`ColdOpenModal.tsx`, `cradleProps.ts`, `HomeBase.tsx`)
+- [x] **First-Dive Cold-Open Briefing (`ColdOpenModal.tsx`):** 3-slide tap-through terminal transmission (`LOG_001` The Sync, `LOG_042` The Cradle Bunker, `LOG_777` The Architect's Key) shown on fresh save slot entry.
+- [x] **CRADLE_SYS & 5 Living Bunker Props (`cradleProps.ts`):** Add `CRADLE_SYS` at `(2,2)`, architectural sub-floor power conduit traces + spreading Green-Print moss zones, and 5 inspectable bunker fixtures (`Main Power Conduit`, `Archive Server Rack`, `Sim Cooling Vents`, `Spare Rig & Gear Locker`, `Sealed Blast Door & Periscope`) with reactive, cyclic Grade 6–8 flavor text.
+
+### Slice 2 — Fast Station Power-Ons & Staggered Crew Arrivals (`cradleUnlocks.ts`, `CrewResidentBanner.tsx`)
+- [x] **Chrono Trigger-Paced Station Power-Ons:** `Neural Chair` and `Diver Manual` online from Dive 1; `Workbench` and `Archivist Terminal` power on after Dive 1 / first Shard or Data Log; `Combat Simulator` and `The Green-Print` power on by Floor 5 (offline stations show clean in-panel standby hints).
+- [x] **Staggered 5-Character Crew Arrivals:** `CRADLE_SYS` (Dive 1) → `Dr. Aris Thorne` (Workbench) → `Diver 77` (Archivist Terminal) → `Combat Analyst V` (Combat Simulator, Floor 10) → `Botanist AI Core` (The Green-Print, Floor 15 or 25% restoration).
+
+### Slice 3 — Crew Field Requests, `!` Alerts & Contextual Onboarding (`crewRequests.ts`, `CrewRequestCard.tsx`, `OnboardingCallout.tsx`)
+- [x] **12 Crew Field Requests (`ARIS_1..3`, `DIVER77_1..3`, `ANALYST_1..3`, `BOTANIST_1..3`):** Each crewed station offers a 3-tier request chain granting **Knowledge Shards + Hint Packs**, character story beats, and permanent Cradle visual upgrades (`getStationVisualTier`, `getCradleConduitBonus`, `getBotanistFloraTier`).
+- [x] **Post-Dive `!` Station Alerts (`getStationAlerts`):** Pulse an amber `!` badge on station tiles and sidebar buttons when a Crew Request is ready to claim, a Workbench upgrade is affordable (`UPGRADES`), a Signal Sweep is ready (`TRAINING`), a Neural Scar is active (`DIVE`), or an unequipped Loadout Chip is ready to slot (`DIVE`).
+- [x] **4 Dismissible Contextual Onboarding Callouts (`OnboardingCallout.tsx`):** Inline one-time tips for `LOGIC_SHIELD` (`Combat.tsx`), `BLUE_CACHE` (`LockModal.tsx`), `NEURAL_SCAR` (`DiveStation.tsx`), and `LOADOUT_CHIP` (`DiveStation.tsx`), persisted in `seenOnboardingCallouts`.
+
+### Slice 4 — Architect Key Seals, Wake-Up Broadcast & Clean Display Names (`enemyData.ts`, `WakeUpBroadcastModal.tsx`, `App.tsx`)
+- [x] **4 Architect Key Seals & Wake-Up Broadcast (`WakeUpBroadcastModal.tsx`):** `Sealed Blast Door & Periscope` `(4,3)` tracks 4 milestone seals (**Floor 5 Perimeter Seal**, **Floor 15 Vault Seal**, **Floor 30 Quantum Seal**, **Floor 60 Abyssal Seal**); unlocking all 4 triggers the 3-slide **Wake-Up Broadcast** (`ARCHITECT_SIGNAL`, `ARCHITECT_CONFESSION`, `SURFACE_AWAKENING`).
+- [x] **Title Case Sector & Enemy Names (`formatSectorName`, `formatEnemyName`):** Display clean Title Case names across `Dungeon.tsx`, `Combat.tsx`, `LockModal.tsx`, and `ArchivistStation.tsx` while keeping internal `enemyData.ts` IDs intact.
+- [x] **Sector Apex Boss Intercepts (`getSectorBossIntercept`):** Each Sector Apex Sentinel transmits a 1–2 line pre-battle intercept tied to its stratum and the Architect Key Seals.
+
+### Playtest Gate 5.5: "Cradle Progression, Onboarding & Narrative Payoff Check"
+- **Format:** Fresh-slot playthrough through Floor 5 + seeded milestone checks at Floors 15, 30, and 60.
+- **What to Observe:**
+  - Do new players understand Neural Chair, Blue Caches, Logic Shields, and Neural Scars from the inline callouts without opening the Manual?
+  - Do post-dive `!` alerts naturally guide players to Workbench upgrades and Crew Request claims?
+  - Does the 4-Seal Blast Door + Wake-Up Broadcast feel like a rewarding milestone payoff at Floor 60?
+- **Exit Criteria to Advance:**
+  - Zero confusing jargon or wall-of-text stalls; all 4 onboarding callouts dismiss cleanly and persist.
+  - End-to-end `<App />` integration tests verify Crew Request claims, callout persistence, Wake-Up Broadcast persistence, and `shieldBreaks` propagation.
+
+---
+
 ## Phase 6: Deep Sub-Strata Expansion (Category 6 — Tiers 13–20 & Advanced Inputs)
 
 **Goal:** Build Tiers 13–20 (Floors 61–100 from `curriculum-extension-plan.md`) *native* to the new architecture from day one—so every new tier launches with Friendly Numbers, Combo Chains, Conceptual Generators, distance-aware floor layouts, and targeted tactile inputs already baked in.
@@ -345,4 +384,5 @@ Each phase below ends with a **mandatory Playtest Gate**. Do not start the next 
 | **4** | **Signal Sweep Mode** (Brainstorm D) | `SAVE_SCHEMA_VERSION` allow-list update (`activeReconBuff`, `reconRewardAvailable`, archetype stats) | Signal Sweep tab inside `SimulatorStation.tsx`, Timer/Relaxed toggle, 1-per-dive Recon Buff picker & HUD badge; full keyboard flow | *"Is pure conceptual fluency fun in a 3-minute sprint?"* |
 | **4.5** | **Conceptual Variety & Spaced Repetition** | 8th archetype (`EFFECT_OF_CHANGE`), 72+ tier templates (6+/tier) + cross-tier pool; Leitner `conceptSchedule` in `storage.ts` allow-list | Shared across Meditation/Focus Scan/Locks/Shields/Sweep; universal anti-repeat dedup; zero-nag silent spaced repetition | *"Are repeats gone, and do missed concepts resurface naturally?"* |
 | **5** | **Neural Loadout Chips & Mastery** | `unlockedChips`, `equippedChips`, `sectorMastery` allow-list migration; `GardenStation` lifetime fix | 2-slot Chip Picker (`DiveStation`); Sector Mastery readout; code-splitting + component tests | *"Do loadout chips deepen build identity without menu bloat or avoidance?"* |
+| **5.5** | **Cradle Hub, Crew Requests & Narrative (Slices 1–4)** | `SAVE_SCHEMA_VERSION = 7` (`claimedCrewRequests`, `seenOnboardingCallouts`, `fieldProgress`, `floor60ApexCleared`, `wakeUpBroadcastSeen`) | Cold-open, 5 Living Props, staggered crew, 12 Field Requests + `!` alerts, 4 contextual callouts, 4 Architect Key Seals + Wake-Up Broadcast, Title Case sector/enemy names | *"Does the Cradle feel alive and teach mechanics naturally without walls of text?"* |
 | **6** | **Deep Sub-Strata** (Cat. 6) | Native Friendly + Combo + Conceptual Tiers 13–20 | 5-file `InputType` pipeline for structured Algebra/Radical slots, Interactive Graph (keyboard parity), Systems Terminal | *"Does the system scale cleanly to 8th-grade math?"* |

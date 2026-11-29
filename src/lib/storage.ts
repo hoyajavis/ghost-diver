@@ -5,8 +5,11 @@ import {
   ArchetypeAccuracyMap,
   ConceptScheduleMap,
   ConceptualArchetype,
+  CrewRequestId,
+  FieldProgressStats,
   LeitnerBox,
   NeuralChipId,
+  OnboardingCalloutId,
   PlayerStats,
   ProblemMetricSummary,
   ReconBuffType,
@@ -22,7 +25,7 @@ import {
 import { clampFloor } from './dungeonLogic';
 import { MAX_EQUIPPED_CHIPS, NEURAL_CHIP_IDS } from './loadoutChips';
 
-export const SAVE_SCHEMA_VERSION = 6;
+export const SAVE_SCHEMA_VERSION = 7;
 
 const SLOT_IDS = [1, 2, 3] as const;
 const SAVE_KEY_PREFIX = 'ghost_diver_save_';
@@ -54,6 +57,41 @@ export const VALID_CONCEPTUAL_ARCHETYPES = new Set<ConceptualArchetype>([
 
 export const VALID_NEURAL_CHIPS = new Set<NeuralChipId>(NEURAL_CHIP_IDS);
 
+export const CREW_REQUEST_IDS: readonly CrewRequestId[] = [
+  'ARIS_1',
+  'ARIS_2',
+  'ARIS_3',
+  'DIVER77_1',
+  'DIVER77_2',
+  'DIVER77_3',
+  'ANALYST_1',
+  'ANALYST_2',
+  'ANALYST_3',
+  'BOTANIST_1',
+  'BOTANIST_2',
+  'BOTANIST_3',
+] as const;
+
+export const ONBOARDING_CALLOUT_IDS: readonly OnboardingCalloutId[] = [
+  'LOGIC_SHIELD',
+  'BLUE_CACHE',
+  'NEURAL_SCAR',
+  'LOADOUT_CHIP',
+] as const;
+
+export const VALID_CREW_REQUEST_IDS = new Set<CrewRequestId>(CREW_REQUEST_IDS);
+export const VALID_ONBOARDING_CALLOUT_IDS = new Set<OnboardingCalloutId>(ONBOARDING_CALLOUT_IDS);
+
+export const INITIAL_FIELD_PROGRESS: FieldProgressStats = {
+  divesCompleted: 0,
+  combatsWon: 0,
+  apexDefeated: 0,
+  shieldBreaks: 0,
+  blueCachesOpened: 0,
+  scarsCleared: 0,
+  signalSweepsCompleted: 0,
+};
+
 export interface PersistedSaveData {
   schemaVersion: number;
   anonymousId: string;
@@ -75,6 +113,11 @@ export interface PersistedSaveData {
   equippedChips: NeuralChipId[];
   sectorMastery: SectorMasteryMap;
   lifetimeShardsExtracted: number;
+  fieldProgress: FieldProgressStats;
+  claimedCrewRequests: CrewRequestId[];
+  seenOnboardingCallouts: OnboardingCalloutId[];
+  floor60ApexCleared: boolean;
+  wakeUpBroadcastSeen: boolean;
 }
 
 export const INITIAL_STATS: PlayerStats = {
@@ -106,6 +149,11 @@ export const INITIAL_STATS: PlayerStats = {
   equippedChips: [],
   sectorMastery: {},
   lifetimeShardsExtracted: 0,
+  fieldProgress: { ...INITIAL_FIELD_PROGRESS },
+  claimedCrewRequests: [],
+  seenOnboardingCallouts: [],
+  floor60ApexCleared: false,
+  wakeUpBroadcastSeen: false,
 };
 
 export const INITIAL_TELEMETRY: AnonymizedPlayerTelemetry = {
@@ -349,6 +397,41 @@ export function sanitizeSectorMastery(raw: unknown): SectorMasteryMap {
   return result;
 }
 
+export function sanitizeFieldProgress(raw: unknown): FieldProgressStats {
+  if (!isRecord(raw)) {
+    return { ...INITIAL_FIELD_PROGRESS };
+  }
+  return {
+    divesCompleted: toNonNegativeInt(raw.divesCompleted, 0),
+    combatsWon: toNonNegativeInt(raw.combatsWon, 0),
+    apexDefeated: toNonNegativeInt(raw.apexDefeated, 0),
+    shieldBreaks: toNonNegativeInt(raw.shieldBreaks, 0),
+    blueCachesOpened: toNonNegativeInt(raw.blueCachesOpened, 0),
+    scarsCleared: toNonNegativeInt(raw.scarsCleared, 0),
+    signalSweepsCompleted: toNonNegativeInt(raw.signalSweepsCompleted, 0),
+  };
+}
+
+export function sanitizeCrewRequestIds(raw: unknown): CrewRequestId[] {
+  return Array.from(
+    new Set(
+      toStringArray(raw).filter((id): id is CrewRequestId =>
+        VALID_CREW_REQUEST_IDS.has(id as CrewRequestId)
+      )
+    )
+  );
+}
+
+export function sanitizeOnboardingCalloutIds(raw: unknown): OnboardingCalloutId[] {
+  return Array.from(
+    new Set(
+      toStringArray(raw).filter((id): id is OnboardingCalloutId =>
+        VALID_ONBOARDING_CALLOUT_IDS.has(id as OnboardingCalloutId)
+      )
+    )
+  );
+}
+
 function estimateLegacyUpgradeSpend(upgrades: UpgradeLevels): number {
   const triangularSpend = (level: number): number => {
     const safe = toNonNegativeInt(level, 0);
@@ -378,6 +461,13 @@ export function hydrateSaveData(raw: unknown): PlayerStats | null {
   const unlockedChips = sanitizeUnlockedChips(raw.unlockedChips);
   const equippedChips = sanitizeEquippedChips(raw.equippedChips, unlockedChips);
   const sectorMastery = sanitizeSectorMastery(raw.sectorMastery);
+  const fieldProgress = sanitizeFieldProgress(raw.fieldProgress);
+  const claimedCrewRequests = sanitizeCrewRequestIds(raw.claimedCrewRequests);
+  const seenOnboardingCallouts = sanitizeOnboardingCalloutIds(raw.seenOnboardingCallouts);
+  const floor60ApexCleared =
+    typeof raw.floor60ApexCleared === 'boolean' ? raw.floor60ApexCleared : false;
+  const wakeUpBroadcastSeen =
+    typeof raw.wakeUpBroadcastSeen === 'boolean' ? raw.wakeUpBroadcastSeen : false;
   const lifetimeShardsExtracted =
     typeof raw.lifetimeShardsExtracted === 'number' &&
     Number.isFinite(raw.lifetimeShardsExtracted)
@@ -391,7 +481,7 @@ export function hydrateSaveData(raw: unknown): PlayerStats | null {
     ...INITIAL_STATS,
     knowledge,
     hintPacks: toNonNegativeInt(raw.hintPacks, 0),
-    neuralScars: toStringArray(raw.neuralScars),
+    neuralScars: Array.from(new Set(toStringArray(raw.neuralScars))),
     maxExtractedFloor: clampFloor(toNonNegativeInt(raw.maxExtractedFloor, 1)),
     upgrades,
     unlockedLore: Array.from(new Set(toStringArray(raw.unlockedLore))),
@@ -407,6 +497,11 @@ export function hydrateSaveData(raw: unknown): PlayerStats | null {
     equippedChips,
     sectorMastery,
     lifetimeShardsExtracted,
+    fieldProgress,
+    claimedCrewRequests,
+    seenOnboardingCallouts,
+    floor60ApexCleared,
+    wakeUpBroadcastSeen,
     maxHp,
     maxFp,
     hp: maxHp,
@@ -451,6 +546,13 @@ export function toPersistedSaveData(
     equippedChips,
     sectorMastery: sanitizeSectorMastery(stats.sectorMastery),
     lifetimeShardsExtracted: toNonNegativeInt(stats.lifetimeShardsExtracted, 0),
+    fieldProgress: sanitizeFieldProgress(stats.fieldProgress),
+    claimedCrewRequests: sanitizeCrewRequestIds(stats.claimedCrewRequests),
+    seenOnboardingCallouts: sanitizeOnboardingCalloutIds(stats.seenOnboardingCallouts),
+    floor60ApexCleared:
+      typeof stats.floor60ApexCleared === 'boolean' ? stats.floor60ApexCleared : false,
+    wakeUpBroadcastSeen:
+      typeof stats.wakeUpBroadcastSeen === 'boolean' ? stats.wakeUpBroadcastSeen : false,
   };
 }
 

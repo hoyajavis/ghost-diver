@@ -1,9 +1,10 @@
 import React from 'react';
-import { NeuralChipId, PlayerStats } from '../../types';
+import { NeuralChipId, OnboardingCalloutId, PlayerStats } from '../../types';
 import { clampFloor, getDiveCost, MAX_FLOOR, MAX_TIER } from '../../lib/dungeonLogic';
 import { MAX_EQUIPPED_CHIPS, NEURAL_CHIP_MAP, NEURAL_CHIPS } from '../../lib/loadoutChips';
 import { getScarName } from '../../lib/scarData';
 import { getReconBuffOption } from '../../lib/signalSweepLogic';
+import { OnboardingCallout } from '../OnboardingCallout';
 import { Activity, ChevronLeft, ChevronRight, Cpu, Database, Lock, Sparkles } from 'lucide-react';
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
   onHealScar: (scar: string) => void;
   onCalibrateScar: (scar: string) => void;
   onToggleEquipChip: (chipId: NeuralChipId) => void;
+  onDismissCallout?: (calloutId: OnboardingCalloutId) => void;
 }
 
 export const DiveStation: React.FC<Props> = ({
@@ -24,6 +26,7 @@ export const DiveStation: React.FC<Props> = ({
   onHealScar,
   onCalibrateScar,
   onToggleEquipChip,
+  onDismissCallout,
 }) => {
   const maxUnlocked = clampFloor(stats.maxExtractedFloor);
   const clampedFloor = Math.max(1, Math.min(maxUnlocked, selectedFloor));
@@ -135,6 +138,15 @@ export const DiveStation: React.FC<Props> = ({
           </div>
         </div>
 
+        {stats.unlockedChips.length > 0 && (
+          <OnboardingCallout
+            calloutId="LOADOUT_CHIP"
+            seenCallouts={stats.seenOnboardingCallouts}
+            onDismiss={onDismissCallout}
+            accent="cyan"
+          />
+        )}
+
         <div className="space-y-1.5">
           {NEURAL_CHIPS.map((chip) => {
             const isUnlocked = stats.unlockedChips.includes(chip.id);
@@ -197,6 +209,12 @@ export const DiveStation: React.FC<Props> = ({
           <div className="text-xs text-neon-magenta font-bold uppercase tracking-wider">
             Active Neural Scars
           </div>
+          <OnboardingCallout
+            calloutId="NEURAL_SCAR"
+            seenCallouts={stats.seenOnboardingCallouts}
+            onDismiss={onDismissCallout}
+            accent="magenta"
+          />
           {stats.neuralScars.map((scar, i) => (
             <div
               key={`${scar}-${i}`}

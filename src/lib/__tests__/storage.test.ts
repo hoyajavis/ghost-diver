@@ -79,6 +79,18 @@ describe('storage schema hydration', () => {
     expect(hydrated?.neuralScars).toEqual(['THE_BLUR']);
   });
 
+  it('deduplicates duplicate neuralScars immediately in hydrateSaveData symmetrically with toPersistedSaveData', () => {
+    const hydrated = hydrateSaveData({
+      neuralScars: ['THE_BLUR', 'STATIC_EYE', 'THE_BLUR', 123, 'STATIC_EYE'],
+    });
+
+    expect(hydrated).not.toBeNull();
+    expect(hydrated?.neuralScars).toEqual(['THE_BLUR', 'STATIC_EYE']);
+
+    const persisted = toPersistedSaveData(hydrated!);
+    expect(persisted.neuralScars).toEqual(['THE_BLUR', 'STATIC_EYE']);
+  });
+
   it('clamps maxExtractedFloor to 1..60 in both hydrateSaveData and toPersistedSaveData', () => {
     const hydratedHigh = hydrateSaveData({ maxExtractedFloor: 150 });
     expect(hydratedHigh?.maxExtractedFloor).toBe(60);
@@ -106,15 +118,15 @@ describe('storage schema hydration', () => {
     expect(hydrated?.unlockedDemos).toEqual(['3-1', '3-2']);
   });
 
-  it('serializes persisted save data with schemaVersion 6, anonymousId, coarse UTC day, and v6 defaults', () => {
-    expect(SAVE_SCHEMA_VERSION).toBe(6);
+  it('serializes persisted save data with schemaVersion 7, anonymousId, coarse UTC day, and v7 defaults', () => {
+    expect(SAVE_SCHEMA_VERSION).toBe(7);
     const persisted = toPersistedSaveData({
       ...INITIAL_STATS,
       knowledge: 500,
       maxExtractedFloor: 15,
     });
 
-    expect(persisted.schemaVersion).toBe(6);
+    expect(persisted.schemaVersion).toBe(7);
     expect(persisted.anonymousId).toMatch(/^gd-[a-f0-9]{8}-[a-f0-9]{4}$/);
     expect(persisted.updatedAtDay).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(persisted.knowledge).toBe(500);
@@ -128,6 +140,19 @@ describe('storage schema hydration', () => {
     expect(persisted.equippedChips).toEqual([]);
     expect(persisted.sectorMastery).toEqual({});
     expect(persisted.lifetimeShardsExtracted).toBe(0);
+    expect(persisted.fieldProgress).toEqual({
+      divesCompleted: 0,
+      combatsWon: 0,
+      apexDefeated: 0,
+      shieldBreaks: 0,
+      blueCachesOpened: 0,
+      scarsCleared: 0,
+      signalSweepsCompleted: 0,
+    });
+    expect(persisted.claimedCrewRequests).toEqual([]);
+    expect(persisted.seenOnboardingCallouts).toEqual([]);
+    expect(persisted.floor60ApexCleared).toBe(false);
+    expect(persisted.wakeUpBroadcastSeen).toBe(false);
   });
 
   it('migrates schema v3, v4, and v5 payloads to v6 defaults cleanly with lifetimeShardsExtracted backfill', () => {
@@ -360,7 +385,7 @@ describe('storage schema hydration', () => {
     saveSlot(2, dirtyStats as unknown as typeof INITIAL_STATS);
     const exported = exportAnonymizedCacheData();
     const serialized = JSON.stringify(exported);
-    expect(exported.schemaVersion).toBe(6);
+    expect(exported.schemaVersion).toBe(7);
     expect(exported.conceptMasteryDistribution).toEqual({
       totalTracked: 1,
       byBox: { '0': 0, '1': 0, '2': 1, '3': 0, '4': 0 },
@@ -372,6 +397,152 @@ describe('storage schema hydration', () => {
     expect(serialized).not.toContain('student-mastery-pii');
     expect(serialized).not.toContain('FAKE_CHIP_PII');
     expect(serialized).not.toContain('INVALID_BUFF');
+  });
+
+  it('migrates v6 saves cleanly to v7 defaults and round-trips v7 fields', () => {
+    const hydratedV6 = hydrateSaveData({
+      schemaVersion: 6,
+      knowledge: 400,
+      maxExtractedFloor: 20,
+      unlockedChips: ['OVERCLOCK_CHIP'],
+      equippedChips: ['OVERCLOCK_CHIP'],
+      sectorMastery: { 1: { proceduralCorrect: 8, conceptualCorrect: 5 } },
+      lifetimeShardsExtracted: 950,
+    });
+
+    expect(hydratedV6).not.toBeNull();
+    expect(hydratedV6?.fieldProgress).toEqual({
+      divesCompleted: 0,
+      combatsWon: 0,
+      apexDefeated: 0,
+      shieldBreaks: 0,
+      blueCachesOpened: 0,
+      scarsCleared: 0,
+      signalSweepsCompleted: 0,
+    });
+    expect(hydratedV6?.claimedCrewRequests).toEqual([]);
+    expect(hydratedV6?.seenOnboardingCallouts).toEqual([]);
+    expect(hydratedV6?.floor60ApexCleared).toBe(false);
+    expect(hydratedV6?.wakeUpBroadcastSeen).toBe(false);
+
+    saveSlot(1, {
+      ...INITIAL_STATS,
+      knowledge: 700,
+      maxExtractedFloor: 60,
+      fieldProgress: {
+        divesCompleted: 9,
+        combatsWon: 24,
+        apexDefeated: 5,
+        shieldBreaks: 8,
+        blueCachesOpened: 3,
+        scarsCleared: 2,
+        signalSweepsCompleted: 4,
+      },
+      claimedCrewRequests: ['ARIS_1', 'DIVER77_1', 'ANALYST_1'],
+      seenOnboardingCallouts: ['LOGIC_SHIELD', 'BLUE_CACHE'],
+      floor60ApexCleared: true,
+      wakeUpBroadcastSeen: true,
+    });
+
+    const slots = loadSlots();
+    expect(slots[0].stats?.fieldProgress).toEqual({
+      divesCompleted: 9,
+      combatsWon: 24,
+      apexDefeated: 5,
+      shieldBreaks: 8,
+      blueCachesOpened: 3,
+      scarsCleared: 2,
+      signalSweepsCompleted: 4,
+    });
+    expect(slots[0].stats?.claimedCrewRequests).toEqual(['ARIS_1', 'DIVER77_1', 'ANALYST_1']);
+    expect(slots[0].stats?.seenOnboardingCallouts).toEqual(['LOGIC_SHIELD', 'BLUE_CACHE']);
+    expect(slots[0].stats?.floor60ApexCleared).toBe(true);
+    expect(slots[0].stats?.wakeUpBroadcastSeen).toBe(true);
+  });
+
+  it('sanitizes v7 fieldProgress, allow-listed request/callout IDs, boolean flags, and strips PII', () => {
+    const dirtyV7Payload = {
+      schemaVersion: 7,
+      fieldProgress: {
+        divesCompleted: 4.9,
+        combatsWon: -7,
+        apexDefeated: Number.NaN,
+        shieldBreaks: 'invalid',
+        blueCachesOpened: 2,
+        scarsCleared: 1,
+        signalSweepsCompleted: 3,
+        playerEmail: 'jane@example.com',
+      },
+      claimedCrewRequests: ['ARIS_1', 'ARIS_1', 'FAKE_REQ', 'jane@example.com', 'BOTANIST_2'],
+      seenOnboardingCallouts: ['NEURAL_SCAR', 'NEURAL_SCAR', 'GOD_TIP', 'student@school.edu'],
+      floor60ApexCleared: 'true',
+      wakeUpBroadcastSeen: 1,
+    };
+
+    const hydrated = hydrateSaveData(dirtyV7Payload);
+    expect(hydrated?.fieldProgress).toEqual({
+      divesCompleted: 4,
+      combatsWon: 0,
+      apexDefeated: 0,
+      shieldBreaks: 0,
+      blueCachesOpened: 2,
+      scarsCleared: 1,
+      signalSweepsCompleted: 3,
+    });
+    expect(hydrated?.claimedCrewRequests).toEqual(['ARIS_1', 'BOTANIST_2']);
+    expect(hydrated?.seenOnboardingCallouts).toEqual(['NEURAL_SCAR']);
+    expect(hydrated?.floor60ApexCleared).toBe(false);
+    expect(hydrated?.wakeUpBroadcastSeen).toBe(false);
+
+    const persisted = toPersistedSaveData({
+      ...INITIAL_STATS,
+      fieldProgress: {
+        divesCompleted: -1,
+        combatsWon: 5.7,
+        apexDefeated: 2,
+        shieldBreaks: 3,
+        blueCachesOpened: 1,
+        scarsCleared: 0,
+        signalSweepsCompleted: 2,
+        extraSecret: 'Jane Doe',
+      } as unknown as typeof INITIAL_STATS.fieldProgress,
+      claimedCrewRequests: [
+        'ARIS_1',
+        'ARIS_1',
+        'PII_REQUEST' as never,
+      ],
+      seenOnboardingCallouts: [
+        'LOADOUT_CHIP',
+        'LOADOUT_CHIP',
+        'PII_CALLOUT' as never,
+      ],
+      floor60ApexCleared: 'yes' as unknown as boolean,
+      wakeUpBroadcastSeen: undefined,
+    });
+
+    expect(persisted.fieldProgress).toEqual({
+      divesCompleted: 0,
+      combatsWon: 5,
+      apexDefeated: 2,
+      shieldBreaks: 3,
+      blueCachesOpened: 1,
+      scarsCleared: 0,
+      signalSweepsCompleted: 2,
+    });
+    expect(persisted.fieldProgress).not.toHaveProperty('extraSecret');
+    expect(persisted.claimedCrewRequests).toEqual(['ARIS_1']);
+    expect(persisted.seenOnboardingCallouts).toEqual(['LOADOUT_CHIP']);
+    expect(persisted.floor60ApexCleared).toBe(false);
+    expect(persisted.wakeUpBroadcastSeen).toBe(false);
+
+    saveSlot(3, {
+      ...INITIAL_STATS,
+      claimedCrewRequests: ['ARIS_1', 'jane@example.com' as never],
+      seenOnboardingCallouts: ['LOGIC_SHIELD', 'Jane Doe' as never],
+    });
+    const serialized = JSON.stringify(exportAnonymizedCacheData());
+    expect(serialized).not.toContain('jane@example.com');
+    expect(serialized).not.toContain('Jane Doe');
   });
 
   it('strictly strips non-allowlisted PII fields from persisted and exported data', () => {

@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   AnonymizedCacheProfile,
+  CrewRequestId,
   GameState,
   PlayerStats,
   DungeonState,
@@ -10,6 +11,7 @@ import {
   SaveSlot,
   ReconBuffType,
   NeuralChipId,
+  OnboardingCalloutId,
 } from '../types';
 import { generateFloor } from '../lib/mapGen';
 import {
@@ -48,8 +50,12 @@ import {
 } from '../lib/loadoutChips';
 import { LORE_ENTRIES } from '../lib/lore';
 import { getRandomScar } from '../lib/scarData';
+import { claimCrewRequestReward } from '../lib/crewRequests';
+import { getBlastDoorSeals } from '../lib/cradleProps';
 import {
+  INITIAL_FIELD_PROGRESS,
   INITIAL_STATS,
+  VALID_ONBOARDING_CALLOUT_IDS,
   hydrateSaveData,
   loadSlots,
   saveSlot,
@@ -77,6 +83,18 @@ export function useGameEngine() {
   const [cacheProfile, setCacheProfile] = useState<AnonymizedCacheProfile>(() =>
     getAnonymizedCacheProfile()
   );
+  const gameStateRef = useRef<GameState>(gameState);
+  const moveLockRef = useRef<boolean>(false);
+
+  const transitionGameState = (nextState: GameState) => {
+    gameStateRef.current = nextState;
+    setGameState(nextState);
+  };
+
+  useEffect(() => {
+    gameStateRef.current = gameState;
+    moveLockRef.current = false;
+  }, [gameState, dungeon]);
 
   // Load all slots and anonymized cache profile on mount
   useEffect(() => {
@@ -95,7 +113,7 @@ export function useGameEngine() {
     setLastDefeatInflictedScar(false);
     setShowColdOpen(isFreshSlot);
     setCurrentSlot(id);
-    setGameState('HOME');
+    transitionGameState('HOME');
   };
 
   const handleDismissColdOpen = () => {
@@ -150,17 +168,25 @@ export function useGameEngine() {
     stats.equippedChips,
     stats.sectorMastery,
     stats.lifetimeShardsExtracted,
+    stats.fieldProgress,
+    stats.claimedCrewRequests,
+    stats.seenOnboardingCallouts,
+    stats.floor60ApexCleared,
+    stats.wakeUpBroadcastSeen,
     currentSlot,
     gameState,
   ]);
 
   const startDive = (startFloor: number = 1) => {
+    if (gameStateRef.current === 'DUNGEON') return;
     const safeFloor = clampFloor(startFloor);
     const cost = getDiveCost(safeFloor);
     if (stats.knowledge < cost) return;
 
+    transitionGameState('DUNGEON');
     setLastDefeatInflictedScar(false);
     setStats((prev) => {
+      if (prev.knowledge < cost) return prev;
       const startFp =
         prev.activeReconBuff === 'START_FP_20' ? Math.min(prev.maxFp, RECON_START_FP_BONUS) : 0;
       const initialRunBuffs =
@@ -189,7 +215,6 @@ export function useGameEngine() {
     setActiveLockedChest(null);
     setDungeonAlert(null);
     setDungeon(generateFloor(safeFloor, startTier));
-    setGameState('DUNGEON');
   };
 
   const applyChestReward = (_chest: Chest) => {
@@ -201,7 +226,7 @@ export function useGameEngine() {
   };
 
   const handleMove = (dx: number, dy: number) => {
-    if (gameState !== 'DUNGEON' || !dungeon) return;
+    if (gameStateRef.current !== 'DUNGEON' || moveLockRef.current || !dungeon) return;
 
     const newX = dungeon.playerPos.x + dx;
     const newY = dungeon.playerPos.y + dy;
@@ -212,6 +237,7 @@ export function useGameEngine() {
     // Wall check
     if (dungeon.walls.some((w) => w.x === newX && w.y === newY)) return;
 
+    moveLockRef.current = true;
     setDungeonAlert(null);
 
     // Enemy check
@@ -227,7 +253,7 @@ export function useGameEngine() {
         }
         return prev;
       });
-      setGameState('COMBAT');
+      transitionGameState('COMBAT');
       return;
     }
 
@@ -239,13 +265,13 @@ export function useGameEngine() {
       if (!chest.opened) {
         if (chest.type === 'BLUE' && chest.locked !== false) {
           setActiveLockedChest(chest);
-          setGameState('LOCK_MODAL');
+          transitionGameState('LOCK_MODAL');
           return;
         }
         chestToOpen = chest;
         const message = applyChestReward(chest);
         setLootMessage({ text: message, type: 'CHEST' });
-        setGameState('CHEST_LOOT');
+        transitionGameState('CHEST_LOOT');
       }
     }
 
@@ -265,18 +291,21 @@ export function useGameEngine() {
         });
 
         setLootMessage({ text: `Data Log Recovered: ${loreEntry?.title ?? log.loreId}`, type: 'LOG' });
-        setGameState('CHEST_LOOT');
+        transitionGameState('CHEST_LOOT');
       }
     }
 
     // Stairs check
     if (newX === dungeon.stairs.x && newY === dungeon.stairs.y) {
       if (isFloorExitLocked(dungeon)) {
-        setDungeonAlert('Exit Node Locked — Defeat the Floor 5 Apex Sentinel to unlock!');
+        moveLockRef.current = false;
+        setDungeonAlert(
+          `Exit Node Locked — Defeat the Floor ${dungeon.floor} Apex Sentinel to unlock!`
+        );
         return;
       }
       if (dungeon.floor % 5 === 0) {
-        setGameState('SANCTUARY');
+        transitionGameState('SANCTUARY');
       } else {
         setDungeon(generateFloor(dungeon.floor + 1, dungeon.tier));
       }
@@ -350,11 +379,16 @@ export function useGameEngine() {
       if (currentTier >= 2) {
         nextUnlocked = unlockChipIfNeeded(nextUnlocked, 'NEURAL_DAMPENER').unlockedChips;
       }
+      const prevProgress = prev.fieldProgress ?? INITIAL_FIELD_PROGRESS;
       return {
         ...prev,
         runHintPacks: prev.runHintPacks + 1,
         runBuffs: [...prev.runBuffs, 'ATK_UP'],
         unlockedChips: nextUnlocked,
+        fieldProgress: {
+          ...prevProgress,
+          blueCachesOpened: prevProgress.blueCachesOpened + 1,
+        },
       };
     });
     setActiveLockedChest(null);
@@ -379,10 +413,14 @@ export function useGameEngine() {
     setGameState('DUNGEON');
   };
 
-  const handleCombatWin = (knowledgeGained: number) => {
+  const handleCombatWin = (knowledgeGained: number, meta?: { shieldBreaks?: number }) => {
     if (!dungeon || !currentEnemy) return;
     const defeatedApex = isApexEnemy(currentEnemy);
     const currentTier = dungeon.tier;
+    const shieldBreaksDelta =
+      typeof meta?.shieldBreaks === 'number' && Number.isFinite(meta.shieldBreaks)
+        ? Math.max(0, Math.floor(meta.shieldBreaks))
+        : 0;
 
     setStats((prev) => {
       let nextUnlocked = prev.unlockedChips;
@@ -392,10 +430,19 @@ export function useGameEngine() {
           nextUnlocked = unlockChipIfNeeded(nextUnlocked, 'SYNC_MATRIX').unlockedChips;
         }
       }
+      const prevProgress = prev.fieldProgress ?? INITIAL_FIELD_PROGRESS;
       return {
         ...prev,
         runKnowledge: prev.runKnowledge + knowledgeGained,
         unlockedChips: nextUnlocked,
+        floor60ApexCleared:
+          Boolean(prev.floor60ApexCleared) || (defeatedApex && dungeon.floor >= 60),
+        fieldProgress: {
+          ...prevProgress,
+          combatsWon: prevProgress.combatsWon + 1,
+          apexDefeated: prevProgress.apexDefeated + (defeatedApex ? 1 : 0),
+          shieldBreaks: prevProgress.shieldBreaks + shieldBreaksDelta,
+        },
       };
     });
 
@@ -455,6 +502,8 @@ export function useGameEngine() {
         prev.fp,
         prev.equippedChips
       );
+      const prevProgress = prev.fieldProgress ?? INITIAL_FIELD_PROGRESS;
+      const extractedFloor = dungeon?.floor ?? 1;
       return {
         ...prev,
         knowledge: prev.knowledge + banked.total,
@@ -463,8 +512,13 @@ export function useGameEngine() {
         runKnowledge: 0,
         runHintPacks: 0,
         runBuffs: [],
-        maxExtractedFloor: getNextUnlockedFloor(dungeon?.floor ?? 1, prev.maxExtractedFloor),
+        maxExtractedFloor: getNextUnlockedFloor(extractedFloor, prev.maxExtractedFloor),
         reconRewardAvailable: true,
+        floor60ApexCleared: Boolean(prev.floor60ApexCleared) || extractedFloor >= 60,
+        fieldProgress: {
+          ...prevProgress,
+          divesCompleted: prevProgress.divesCompleted + 1,
+        },
       };
     });
     recordTelemetryEvent('EXTRACTION', extraction.total);
@@ -486,6 +540,9 @@ export function useGameEngine() {
   const handleHealScar = (scarToHeal: string) => {
     if (stats.knowledge >= 50) {
       setStats((prev) => {
+        if (prev.knowledge < 50) {
+          return prev;
+        }
         const newScars = [...prev.neuralScars];
         const index = newScars.indexOf(scarToHeal);
         if (index === -1) {
@@ -493,11 +550,16 @@ export function useGameEngine() {
         }
         newScars.splice(index, 1);
         const nextUnlocked = unlockChipIfNeeded(prev.unlockedChips, 'NEURAL_DAMPENER').unlockedChips;
+        const prevProgress = prev.fieldProgress ?? INITIAL_FIELD_PROGRESS;
         return {
           ...prev,
           knowledge: prev.knowledge - 50,
           neuralScars: newScars,
           unlockedChips: nextUnlocked,
+          fieldProgress: {
+            ...prevProgress,
+            scarsCleared: prevProgress.scarsCleared + 1,
+          },
         };
       });
     }
@@ -512,10 +574,15 @@ export function useGameEngine() {
       }
       newScars.splice(index, 1);
       const nextUnlocked = unlockChipIfNeeded(prev.unlockedChips, 'NEURAL_DAMPENER').unlockedChips;
+      const prevProgress = prev.fieldProgress ?? INITIAL_FIELD_PROGRESS;
       return {
         ...prev,
         neuralScars: newScars,
         unlockedChips: nextUnlocked,
+        fieldProgress: {
+          ...prevProgress,
+          scarsCleared: prevProgress.scarsCleared + 1,
+        },
       };
     });
   };
@@ -622,6 +689,7 @@ export function useGameEngine() {
       const nextUnlocked = summary.rewardEligible
         ? unlockChipIfNeeded(prev.unlockedChips, 'PATTERN_LENS').unlockedChips
         : prev.unlockedChips;
+      const prevProgress = prev.fieldProgress ?? INITIAL_FIELD_PROGRESS;
       return {
         ...prev,
         archetypeStats: mergeArchetypeStats(prev.archetypeStats, outcomes),
@@ -629,6 +697,10 @@ export function useGameEngine() {
         conceptStepCounter: spacedRep.conceptStepCounter,
         sectorMastery: nextMastery,
         unlockedChips: nextUnlocked,
+        fieldProgress: {
+          ...prevProgress,
+          signalSweepsCompleted: prevProgress.signalSweepsCompleted + 1,
+        },
       };
     });
   };
@@ -640,6 +712,34 @@ export function useGameEngine() {
         ...prev,
         activeReconBuff: buff,
         reconRewardAvailable: false,
+      };
+    });
+  };
+
+  const handleClaimCrewRequest = (requestId: CrewRequestId) => {
+    setStats((prev) => claimCrewRequestReward(requestId, prev) ?? prev);
+  };
+
+  const handleDismissCallout = (calloutId: OnboardingCalloutId) => {
+    if (!VALID_ONBOARDING_CALLOUT_IDS.has(calloutId)) return;
+    setStats((prev) => {
+      const existing = prev.seenOnboardingCallouts ?? [];
+      if (existing.includes(calloutId)) return prev;
+      return {
+        ...prev,
+        seenOnboardingCallouts: [...existing, calloutId],
+      };
+    });
+  };
+
+  const handleTriggerWakeUpBroadcast = () => {
+    setStats((prev) => {
+      if (!getBlastDoorSeals(prev).allUnlocked || prev.wakeUpBroadcastSeen) {
+        return prev;
+      }
+      return {
+        ...prev,
+        wakeUpBroadcastSeen: true,
       };
     });
   };
@@ -684,5 +784,8 @@ export function useGameEngine() {
     handleRecordConceptOutcome,
     handleRecordArchetypeStats,
     handleClaimReconBuff,
+    handleClaimCrewRequest,
+    handleDismissCallout,
+    handleTriggerWakeUpBroadcast,
   };
 }

@@ -62,6 +62,9 @@ export default function App() {
     handleRecordConceptOutcome,
     handleRecordArchetypeStats,
     handleClaimReconBuff,
+    handleClaimCrewRequest,
+    handleDismissCallout,
+    handleTriggerWakeUpBroadcast,
   } = useGameEngine();
 
   const dampenerBlockedScar =
@@ -97,6 +100,9 @@ export default function App() {
                 onRecordConceptOutcome={handleRecordConceptOutcome}
                 onRecordArchetypeStats={handleRecordArchetypeStats}
                 onClaimReconBuff={handleClaimReconBuff}
+                onClaimCrewRequest={handleClaimCrewRequest}
+                onDismissCallout={handleDismissCallout}
+                onTriggerWakeUpBroadcast={handleTriggerWakeUpBroadcast}
                 onLogout={() => {
                   handleDismissColdOpen();
                   setGameState('TITLE');
@@ -138,6 +144,8 @@ export default function App() {
                       onSuccess={handleBlueCacheSuccess}
                       onMiss={handleBlueCacheFail}
                       onClose={handleBlueCacheClose}
+                      seenCallouts={stats.seenOnboardingCallouts}
+                      onDismissCallout={handleDismissCallout}
                     />
                   </Suspense>
                 )}
@@ -154,6 +162,8 @@ export default function App() {
               onWin={handleCombatWin}
               onLose={handleCombatLose}
               onUpdateStats={setStats}
+              seenCallouts={stats.seenOnboardingCallouts}
+              onDismissCallout={handleDismissCallout}
             />
           )}
 

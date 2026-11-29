@@ -1,7 +1,13 @@
 import React, { useState, useRef } from 'react';
-import { ConceptScheduleMap, ConceptualArchetype, MathProblem } from '../types';
+import {
+  ConceptScheduleMap,
+  ConceptualArchetype,
+  MathProblem,
+  OnboardingCalloutId,
+} from '../types';
 import { generateProblem } from '../lib/mathEngine';
 import { ConceptOutcome } from '../lib/conceptSpacedRep';
+import { formatSectorName } from '../lib/enemyData';
 import {
   BLUE_CACHE_FAIL_DAMAGE,
   COMBO_STEP_ADVANCE_MS,
@@ -18,6 +24,7 @@ import { validateAnswer } from '../lib/answerValidator';
 import { recordProblemTelemetry } from '../lib/storage';
 import { useCombatInput } from '../hooks/useCombatInput';
 import { useSafeTimeout } from '../hooks/useSafeTimeout';
+import { OnboardingCallout } from './OnboardingCallout';
 import { ProblemPromptCard } from './ProblemPromptCard';
 import { ProblemInputRouter } from './inputs/ProblemInputRouter';
 import { Lock, X } from 'lucide-react';
@@ -33,6 +40,8 @@ export interface LockModalProps {
   onSuccess: () => void;
   onMiss: (damage: number) => void;
   onClose: () => void;
+  seenCallouts?: OnboardingCalloutId[];
+  onDismissCallout?: (id: OnboardingCalloutId) => void;
 }
 
 const LOCK_RETRY_DELAY_MS = 1200;
@@ -76,6 +85,8 @@ export const LockModal: React.FC<LockModalProps> = ({
   onSuccess,
   onMiss,
   onClose,
+  seenCallouts,
+  onDismissCallout,
 }) => {
   const [problem, setProblem] = useState<MathProblem>(() =>
     drawFreshLockProblem(tier, conceptSchedule, conceptStepCounter)
@@ -243,9 +254,9 @@ export const LockModal: React.FC<LockModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="lock-modal-title"
-      className="absolute inset-0 z-50 bg-gb-0/90 backdrop-blur-sm flex items-center justify-center p-4 font-mono"
+      className="absolute inset-0 z-50 bg-gb-0/90 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4 font-mono"
     >
-      <div className="w-full max-w-md max-h-[92vh] overflow-y-auto custom-scrollbar bg-gb-1 border-2 border-neon-cyan p-4 sm:p-5 gb-border dither shadow-[0_0_30px_rgba(0,243,255,0.25)] space-y-3">
+      <div className="w-full max-w-md max-h-[92vh] overflow-y-auto custom-scrollbar bg-gb-1 border-2 border-neon-cyan p-3.5 sm:p-5 gb-border dither shadow-[0_0_30px_rgba(0,243,255,0.25)] space-y-2.5 sm:space-y-3">
         <div className="flex items-center justify-between gap-2 border-b border-neon-cyan/30 pb-2.5">
           <div className="flex items-center gap-2 text-neon-cyan min-w-0">
             <Lock className="w-4 h-4 shrink-0" />
@@ -253,7 +264,7 @@ export const LockModal: React.FC<LockModalProps> = ({
               id="lock-modal-title"
               className="text-sm sm:text-base font-black italic uppercase tracking-tight truncate"
             >
-              Blue Cache · Sector {tier}
+              Blue Cache · {formatSectorName(tier)}
             </h2>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -265,12 +276,19 @@ export const LockModal: React.FC<LockModalProps> = ({
               onClick={handleClose}
               disabled={feedback !== 'IDLE'}
               aria-label="Step back from Blue Cache"
-              className="min-h-9 min-w-9 flex items-center justify-center text-gb-3 hover:text-neon-cyan disabled:opacity-40 transition-colors"
+              className="min-h-10 min-w-10 flex items-center justify-center text-gb-3 hover:text-neon-cyan disabled:opacity-40 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
         </div>
+
+        <OnboardingCallout
+          calloutId="BLUE_CACHE"
+          seenCallouts={seenCallouts}
+          onDismiss={onDismissCallout}
+          accent="cyan"
+        />
 
         <ProblemPromptCard
           problem={problem}

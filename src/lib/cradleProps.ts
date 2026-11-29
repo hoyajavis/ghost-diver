@@ -1,8 +1,16 @@
-import { PlayerStats, Position } from '../types';
+import {
+  ArchitectKeySeal,
+  BlastDoorSealsStatus,
+  PlayerStats,
+  Position,
+  WakeUpBroadcastSlide,
+} from '../types';
 import { calculateGardenRestoration } from './loadoutChips';
-import { countArrivedCrew, isStationUnlocked } from './cradleUnlocks';
+import { countArrivedCrew, getTotalClaimedCrewRequests, isStationUnlocked } from './cradleUnlocks';
+import { formatSectorName } from './enemyData';
 
 export const CRADLE_GRID_SIZE = 5;
+export const ARCHITECT_KEY_SEAL_FLOORS = [5, 15, 30, 60] as const;
 
 export type CradlePropId =
   | 'MAIN_POWER_CONDUIT'
@@ -402,15 +410,17 @@ export function getPropLines(propId: CradlePropId, stats: PlayerStats): string[]
           'Through the periscope, the old city sits quiet under gray clouds. Empty server towers blink in the distance.';
       }
 
+      const sealStatus = getBlastDoorSeals(stats);
       let doorLine: string;
-      if (stats.maxExtractedFloor >= 30) {
-        doorLine = `The heavy steel bolts feel warm to the touch. Somewhere deep below Floor ${stats.maxExtractedFloor}, the Architect’s exit lock is listening.`;
-      } else if (stats.maxExtractedFloor >= 5) {
+      if (sealStatus.allUnlocked) {
         doorLine =
-          'Thick steel keeps the bunker sealed and safe. Every extraction brings you closer to opening a real door back out.';
+          'SEALS · 4/4 UNLOCKED! All four Architect Key Seals click open—trigger the Wake-Up Broadcast to unseal the door.';
       } else {
-        doorLine =
-          'Six inches of solid steel stand between the Cradle and the quiet world outside. The manual wheel is locked tight for now.';
+        const nextLocked = sealStatus.seals.find((s) => !s.unlocked);
+        const nextHint = nextLocked
+          ? ` Next key seal awaits on Floor ${nextLocked.floor} (${nextLocked.sectorName}).`
+          : '';
+        doorLine = `SEALS · ${sealStatus.unlockedCount}/${sealStatus.totalCount} aligned across the steel bolts.${nextHint}`;
       }
 
       const ambientLine =
@@ -438,8 +448,10 @@ function getPropStatusTag(propId: CradlePropId, stats: PlayerStats): string {
       return stats.activeReconBuff ? 'RECON ARMED' : 'VENTS IDLE';
     case 'SPARE_RIG_LOCKER':
       return `CHIPS · ${stats.equippedChips.length}/2`;
-    case 'SEALED_BLAST_DOOR':
-      return `SURFACE · ${restorationPercent}%`;
+    case 'SEALED_BLAST_DOOR': {
+      const seals = getBlastDoorSeals(stats);
+      return `SEALS · ${seals.unlockedCount}/${seals.totalCount} · ${restorationPercent}%`;
+    }
   }
 }
 
@@ -557,4 +569,89 @@ export function inspectCradleTile(
     return inspectCradleProp(prop.id, stats, inspectCount);
   }
   return null;
+}
+
+export function getBlastDoorSeals(stats: PlayerStats): BlastDoorSealsStatus {
+  const seals: ArchitectKeySeal[] = [
+    {
+      floor: 5,
+      name: 'Perimeter Seal',
+      sectorName: formatSectorName(1),
+      unlocked: stats.maxExtractedFloor >= 5,
+    },
+    {
+      floor: 15,
+      name: 'Vault Seal',
+      sectorName: formatSectorName(3),
+      unlocked: stats.maxExtractedFloor >= 15,
+    },
+    {
+      floor: 30,
+      name: 'Quantum Seal',
+      sectorName: formatSectorName(6),
+      unlocked: stats.maxExtractedFloor >= 30,
+    },
+    {
+      floor: 60,
+      name: 'Abyssal Seal',
+      sectorName: formatSectorName(12),
+      unlocked: Boolean(stats.floor60ApexCleared || stats.wakeUpBroadcastSeen),
+    },
+  ];
+
+  const unlockedCount = seals.filter((seal) => seal.unlocked).length;
+  return {
+    seals,
+    unlockedCount,
+    totalCount: seals.length,
+    allUnlocked: unlockedCount === seals.length,
+  };
+}
+
+export function getWakeUpBroadcastSlides(): readonly WakeUpBroadcastSlide[] {
+  return [
+    {
+      id: 'ARCHITECT_SIGNAL',
+      sender: 'THE_ARCHITECT // LOG_777',
+      timestamp: 'KEY_SEALS_4/4',
+      headline: 'Four Logic Locks Aligned',
+      body: 'All four Architect Key Seals click open across the Cradle blast door, flooding the bunker console with a hidden signal.',
+      subtext:
+        'From Floor 5 to Floor 60, every Apex Sentinel you defeated carried a piece of the exit key.',
+      accent: 'cyan',
+    },
+    {
+      id: 'ARCHITECT_CONFESSION',
+      sender: 'THE_ARCHITECT // LOG_777',
+      timestamp: 'DECRYPTED_VOICE',
+      headline: 'I Never Meant to Lock the Door',
+      body: 'I built this digital vault to keep everyone safe from the fire, then hid the exit key behind locks only clear minds could solve.',
+      subtext:
+        'You followed the logic locks all the way through the deep strata. Now the real door can open.',
+      accent: 'magenta',
+    },
+    {
+      id: 'SURFACE_AWAKENING',
+      sender: 'CRADLE_SYS // ALL_CREW_SYNC',
+      timestamp: 'SURFACE_DAWN',
+      headline: 'The Wake-Up Broadcast Begins',
+      body: 'The Cradle blasts the Architect’s wake-up signal across the grid while bright green shoots break through the concrete above.',
+      subtext:
+        'The blast door unseals to fresh air—and your crew is ready whenever you want to dive deeper.',
+      accent: 'green',
+    },
+  ];
+}
+
+export function getBotanistFloraTier(stats: PlayerStats): 0 | 1 | 2 | 3 {
+  const claimed = stats.claimedCrewRequests ?? [];
+  let count = 0;
+  if (claimed.includes('BOTANIST_1')) count += 1;
+  if (claimed.includes('BOTANIST_2')) count += 1;
+  if (claimed.includes('BOTANIST_3')) count += 1;
+  return Math.min(3, count) as 0 | 1 | 2 | 3;
+}
+
+export function getCradleConduitBonus(stats: PlayerStats): number {
+  return getTotalClaimedCrewRequests(stats);
 }

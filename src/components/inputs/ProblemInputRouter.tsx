@@ -1,7 +1,7 @@
 import React from 'react';
 import { InputType } from '../../types';
 import { CombatActionBar, CombatActionBarProps } from './CombatActionBar';
-import { CoordinateInput } from './CoordinateInput';
+import { CoordinateGrid } from '../CoordinateGrid';
 import { DefaultInput } from './DefaultInput';
 import { FractionInput } from './FractionInput';
 import { MultipleChoiceInput } from './MultipleChoiceInput';
@@ -89,10 +89,11 @@ export const ProblemInputRouter: React.FC<Props> = ({
 
     if (currentInputType === 'COORDINATE') {
       return (
-        <CoordinateInput
-          input={input}
-          setInput={setInput}
+        <CoordinateGrid
+          value={input}
+          onChange={setInput}
           onSubmit={() => onSubmit()}
+          disabled={disabled}
         />
       );
     }

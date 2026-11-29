@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { MathProblem, SolvedBreadcrumb, StrikeMode } from '../types';
 import { generateProblem } from '../lib/mathEngine';
-import { ENEMY_TIERS } from '../lib/enemyData';
+import { formatEnemyName, formatSectorName } from '../lib/enemyData';
 import {
   COMBO_STEP_ADVANCE_MS,
   formatMultiSelectAnswer,
@@ -241,14 +241,14 @@ export const TrainingSim: React.FC<Props> = ({ variantId, onClose }) => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="training-sim-title"
-      className="absolute inset-0 z-50 bg-gb-0/95 backdrop-blur-sm flex flex-col items-center justify-center p-4 font-mono"
+      className="absolute inset-0 z-50 bg-gb-0/95 backdrop-blur-sm flex flex-col items-center justify-center p-2.5 sm:p-4 font-mono"
     >
-      <div className="w-full max-w-md max-h-[92vh] overflow-y-auto custom-scrollbar bg-gb-1 border-2 border-purple-400 p-5 shadow-[0_0_30px_rgba(168,85,247,0.3)]">
+      <div className="w-full max-w-md max-h-[92vh] overflow-y-auto custom-scrollbar bg-gb-1 border-2 border-purple-400 p-4 sm:p-5 shadow-[0_0_30px_rgba(168,85,247,0.3)]">
         <div className="flex justify-between items-center mb-4 border-b border-purple-400/30 pb-3 gap-2">
           <div className="flex items-center gap-2 text-purple-300 min-w-0">
             <BrainCircuit className="w-5 h-5 shrink-0" />
-            <h2 id="training-sim-title" className="text-base font-black italic tracking-tight uppercase truncate">
-              {ENEMY_TIERS[tier]?.variants[variant]?.fullName || `Simulation T${tier} V${variant}`}
+            <h2 id="training-sim-title" className="text-sm sm:text-base font-black italic tracking-tight uppercase truncate">
+              {formatEnemyName(tier, variant) || `${formatSectorName(tier)} Simulation`}
             </h2>
           </div>
           <button
@@ -279,7 +279,7 @@ export const TrainingSim: React.FC<Props> = ({ variantId, onClose }) => {
                       type="button"
                       disabled={feedback !== 'IDLE'}
                       onClick={() => applyStrikeMode('COMBO')}
-                      className={`px-2.5 py-1.5 transition-colors disabled:opacity-40 ${
+                      className={`min-h-9 sm:min-h-10 px-2.5 py-1.5 transition-colors disabled:opacity-40 ${
                         strikeMode === 'COMBO'
                           ? 'bg-purple-500 text-gb-0'
                           : 'text-gb-2 hover:text-gb-3'
@@ -291,7 +291,7 @@ export const TrainingSim: React.FC<Props> = ({ variantId, onClose }) => {
                       type="button"
                       disabled={feedback !== 'IDLE'}
                       onClick={() => applyStrikeMode('DIRECT')}
-                      className={`px-2.5 py-1.5 flex items-center gap-1 transition-colors disabled:opacity-40 ${
+                      className={`min-h-9 sm:min-h-10 px-2.5 py-1.5 flex items-center gap-1 transition-colors disabled:opacity-40 ${
                         strikeMode === 'DIRECT'
                           ? 'bg-amber-400 text-gb-0'
                           : 'text-gb-2 hover:text-gb-3'
@@ -311,7 +311,7 @@ export const TrainingSim: React.FC<Props> = ({ variantId, onClose }) => {
                     type="button"
                     onClick={handleToggleClue}
                     aria-pressed={showClue}
-                    className={`px-2.5 py-1.5 border text-xs font-bold flex items-center gap-1 transition-colors ${
+                    className={`min-h-9 sm:min-h-10 px-2.5 py-1.5 border text-xs font-bold flex items-center gap-1 transition-colors ${
                       showClue
                         ? 'border-amber-400 bg-amber-400/20 text-amber-200'
                         : 'border-gb-3 bg-gb-0 text-gb-2 hover:text-amber-200 hover:border-amber-400/60'

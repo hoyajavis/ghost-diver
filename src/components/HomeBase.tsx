@@ -1,5 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { NeuralChipId, PlayerStats, Position, ReconBuffType } from '../types';
+import {
+  CrewRequestId,
+  NeuralChipId,
+  OnboardingCalloutId,
+  PlayerStats,
+  Position,
+  ReconBuffType,
+} from '../types';
 import { SignalSweepNodeOutcome } from '../lib/signalSweepLogic';
 import { ConceptOutcome } from '../lib/conceptSpacedRep';
 import {
@@ -8,6 +15,9 @@ import {
   CradleAccent,
   CradleInspectTargetId,
   CradlePropId,
+  getBlastDoorSeals,
+  getBotanistFloraTier,
+  getCradleConduitBonus,
   getCradleFloorGrid,
   getCradlePropAt,
   inspectCradleProp,
@@ -19,7 +29,10 @@ import {
   countArrivedCrew,
   getAllStationUnlockStatuses,
   getStationResident,
+  getStationVisualTier,
 } from '../lib/cradleUnlocks';
+import { getStationAlerts } from '../lib/crewRequests';
+import { WakeUpBroadcastModal } from './WakeUpBroadcastModal';
 import { TrainingSim } from './TrainingSim';
 import { ScarCalibrationModal } from './ScarCalibrationModal';
 import { SignalSweep } from './SignalSweep';
@@ -54,6 +67,8 @@ import {
   Eye,
   ChevronRight,
   Lock,
+  Radio,
+  Sprout,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -69,6 +84,9 @@ interface Props {
   onRecordConceptOutcome: (outcome: ConceptOutcome) => void;
   onRecordArchetypeStats: (outcomes: readonly SignalSweepNodeOutcome[]) => void;
   onClaimReconBuff: (buff: ReconBuffType) => void;
+  onClaimCrewRequest?: (requestId: CrewRequestId) => void;
+  onDismissCallout?: (calloutId: OnboardingCalloutId) => void;
+  onTriggerWakeUpBroadcast?: () => void;
   onLogout: () => void;
 }
 
@@ -184,6 +202,9 @@ export const HomeBase: React.FC<Props> = ({
   onRecordConceptOutcome,
   onRecordArchetypeStats,
   onClaimReconBuff,
+  onClaimCrewRequest,
+  onDismissCallout,
+  onTriggerWakeUpBroadcast,
   onLogout,
 }) => {
   const [playerPos, setPlayerPos] = useState<Position>({ x: 2, y: 3 });
@@ -198,10 +219,28 @@ export const HomeBase: React.FC<Props> = ({
   const [inspectCounts, setInspectCounts] = useState<Partial<Record<CradleInspectTargetId, number>>>(
     {}
   );
+  const [showWakeUpModal, setShowWakeUpModal] = useState(false);
+  const [autoTriggeredWakeUp, setAutoTriggeredWakeUp] = useState(false);
 
   const floorGrid = useMemo(() => getCradleFloorGrid(stats), [stats]);
   const stationUnlocks = useMemo(() => getAllStationUnlockStatuses(stats), [stats]);
   const arrivedCrewCount = useMemo(() => countArrivedCrew(stats), [stats]);
+  const stationAlerts = useMemo(() => getStationAlerts(stats), [stats]);
+  const blastDoorSeals = useMemo(() => getBlastDoorSeals(stats), [stats]);
+  const botanistFloraTier = useMemo(() => getBotanistFloraTier(stats), [stats]);
+  const cradleConduitBonus = useMemo(() => getCradleConduitBonus(stats), [stats]);
+
+  useEffect(() => {
+    if (!isOverlayOpen && blastDoorSeals.allUnlocked && !stats.wakeUpBroadcastSeen && !autoTriggeredWakeUp) {
+      setShowWakeUpModal(true);
+      setAutoTriggeredWakeUp(true);
+    }
+  }, [isOverlayOpen, blastDoorSeals.allUnlocked, stats.wakeUpBroadcastSeen, autoTriggeredWakeUp]);
+
+  const handleCompleteWakeUpBroadcast = useCallback(() => {
+    setShowWakeUpModal(false);
+    onTriggerWakeUpBroadcast?.();
+  }, [onTriggerWakeUpBroadcast]);
 
   const activeReadout = useMemo(() => {
     if (offlineStationHintId && !stationUnlocks[offlineStationHintId].unlocked) {
@@ -288,7 +327,15 @@ export const HomeBase: React.FC<Props> = ({
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (isOverlayOpen || activeSimTier !== null || calibratingScar !== null || signalSweepConfig !== null) return;
+      if (
+        isOverlayOpen ||
+        showWakeUpModal ||
+        activeSimTier !== null ||
+        calibratingScar !== null ||
+        signalSweepConfig !== null
+      ) {
+        return;
+      }
 
       if (activeStation !== 'NONE') {
         if (e.key === 'Escape') setActiveStation('NONE');
@@ -350,6 +397,7 @@ export const HomeBase: React.FC<Props> = ({
     },
     [
       isOverlayOpen,
+      showWakeUpModal,
       activeSimTier,
       calibratingScar,
       signalSweepConfig,
@@ -416,6 +464,7 @@ export const HomeBase: React.FC<Props> = ({
           </div>
 
           <div
+            data-flora-tier={botanistFloraTier}
             className="grid bg-gb-1/85 border-2 border-gb-3 gb-border shadow-[0_0_40px_rgba(0,0,0,0.45)] aspect-square flex-shrink-0 overflow-hidden relative"
             style={{
               gridTemplateColumns: `repeat(${GRID_SIZE}, minmax(0, 1fr))`,
@@ -436,7 +485,11 @@ export const HomeBase: React.FC<Props> = ({
               const hasTileEntity = Boolean(station || prop || isCradleSysTile);
 
               const conduitColor = floorZone.conduitPowered
-                ? 'bg-neon-cyan/45 shadow-[0_0_6px_rgba(0,243,255,0.35)]'
+                ? cradleConduitBonus >= 6
+                  ? 'bg-neon-cyan/75 shadow-[0_0_10px_rgba(0,243,255,0.55)]'
+                  : cradleConduitBonus >= 1
+                    ? 'bg-neon-cyan/60 shadow-[0_0_8px_rgba(0,243,255,0.45)]'
+                    : 'bg-neon-cyan/45 shadow-[0_0_6px_rgba(0,243,255,0.35)]'
                 : 'bg-neon-cyan/20';
 
               const mossBg =
@@ -485,15 +538,23 @@ export const HomeBase: React.FC<Props> = ({
                     </div>
                   )}
 
-                  {/* Architectural Floor Layer: Green-Print Moss Accents */}
-                  {floorZone.mossStage !== 'NONE' && (
+                  {/* Architectural Floor Layer: Green-Print Moss & Botanist Flora Accents */}
+                  {(floorZone.mossStage !== 'NONE' || (botanistFloraTier > 0 && y >= 3)) && (
                     <div aria-hidden="true" className="absolute inset-0 pointer-events-none z-0">
-                      <span className="absolute bottom-1 left-1 w-1.5 h-1.5 rounded-full bg-neon-green/45" />
+                      {floorZone.mossStage !== 'NONE' && (
+                        <span className="absolute bottom-1 left-1 w-1.5 h-1.5 rounded-full bg-neon-green/45" />
+                      )}
                       {floorZone.mossStage === 'LUSH' && (
                         <>
                           <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-neon-green/55" />
                           <span className="absolute bottom-1 right-2 w-1 h-1 rounded-full bg-neon-green/60" />
                         </>
+                      )}
+                      {((botanistFloraTier >= 1 && y === 4 && (x === 1 || x === 3)) ||
+                        (botanistFloraTier >= 2 &&
+                          ((y === 4 && (x === 0 || x === 4)) || (y === 3 && x === 2))) ||
+                        (botanistFloraTier >= 3 && y === 3 && (x === 1 || x === 3))) && (
+                        <Sprout className="w-2.5 h-2.5 text-neon-green/75 absolute top-0.5 left-0.5" />
                       )}
                     </div>
                   )}
@@ -503,9 +564,24 @@ export const HomeBase: React.FC<Props> = ({
                     const isUnlocked = stationUnlocks[stationKey].unlocked;
                     const resident = getStationResident(stationKey, stats);
                     const hasArrivedResident = Boolean(isUnlocked && resident?.arrived);
+                    const visualTier = getStationVisualTier(stationKey, stats);
+                    const alertStatus = isUnlocked ? stationAlerts[stationKey] : { hasAlert: false };
+                    const hasAlert = Boolean(isUnlocked && alertStatus.hasAlert);
+                    const tileBorderClass = !isUnlocked
+                      ? 'border-dashed border-gb-3/35 bg-gb-0/50'
+                      : isPlayer
+                        ? 'border-neon-cyan bg-gb-0/90 shadow-[0_0_10px_rgba(0,243,255,0.35)]'
+                        : visualTier >= 3
+                          ? 'border-neon-green bg-gb-0/90 shadow-[0_0_12px_rgba(57,255,20,0.35)]'
+                          : visualTier === 2
+                            ? 'border-neon-cyan/80 bg-gb-0/85 shadow-[0_0_10px_rgba(0,243,255,0.25)]'
+                            : visualTier === 1
+                              ? 'border-neon-cyan/55 bg-gb-0/75 shadow-[0_0_6px_rgba(0,243,255,0.18)]'
+                              : 'border-gb-3/30 bg-gb-0/60';
                     return (
                       <button
                         type="button"
+                        data-visual-tier={visualTier}
                         aria-label={
                           isUnlocked ? `Open ${station.label}` : `${station.label} (Standby)`
                         }
@@ -518,15 +594,7 @@ export const HomeBase: React.FC<Props> = ({
                           openOrInspectStation(stationKey);
                         }}
                       >
-                        <div
-                          className={`relative p-1.5 rounded-sm border ${
-                            !isUnlocked
-                              ? 'border-dashed border-gb-3/35 bg-gb-0/50'
-                              : isPlayer
-                                ? 'border-neon-cyan bg-gb-0/90'
-                                : 'border-gb-3/30 bg-gb-0/60'
-                          }`}
-                        >
+                        <div className={`relative p-1.5 rounded-sm border ${tileBorderClass}`}>
                           {station.icon}
                           {!isUnlocked ? (
                             <span
@@ -534,6 +602,14 @@ export const HomeBase: React.FC<Props> = ({
                               className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-gb-0 border border-gb-3/50 flex items-center justify-center"
                             >
                               <Lock className="w-2 h-2 text-gb-2" />
+                            </span>
+                          ) : hasAlert ? (
+                            <span
+                              aria-label={`${station.label} alert`}
+                              title={alertStatus.reason}
+                              className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-amber-400 text-gb-0 text-[10px] font-black leading-none flex items-center justify-center animate-pulse shadow-[0_0_8px_rgba(251,191,36,0.85)]"
+                            >
+                              !
                             </span>
                           ) : hasArrivedResident ? (
                             <span
@@ -619,6 +695,26 @@ export const HomeBase: React.FC<Props> = ({
                       >
                         {prop.shortLabel}
                       </span>
+                      {prop.id === 'SEALED_BLAST_DOOR' && (
+                        <div
+                          className="flex items-center gap-0.5 mt-0.5"
+                          aria-label={`Architect Key Seals: ${blastDoorSeals.unlockedCount} of ${blastDoorSeals.totalCount} unlocked`}
+                        >
+                          {blastDoorSeals.seals.map((seal) => (
+                            <span
+                              key={seal.floor}
+                              data-seal-floor={seal.floor}
+                              data-seal-unlocked={seal.unlocked ? 'true' : 'false'}
+                              title={`Floor ${seal.floor} ${seal.name}: ${seal.unlocked ? 'Unlocked' : 'Sealed'}`}
+                              className={`w-1.5 h-1.5 rounded-[1px] ${
+                                seal.unlocked
+                                  ? 'bg-neon-green shadow-[0_0_4px_rgba(57,255,20,0.85)]'
+                                  : 'bg-gb-0 border border-gb-3/50'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      )}
                     </button>
                   ) : null}
 
@@ -669,6 +765,37 @@ export const HomeBase: React.FC<Props> = ({
             <p className="text-xs sm:text-sm text-gb-3 font-sans leading-snug">
               {activeReadout.text}
             </p>
+            {selectedInspectId === 'SEALED_BLAST_DOOR' && !offlineStationHintId && (
+              <div className="pt-1.5 border-t border-gb-3/25 space-y-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10px] font-mono tabular-nums">
+                  {blastDoorSeals.seals.map((seal) => (
+                    <div
+                      key={seal.floor}
+                      className={`px-1.5 py-1 border flex items-center justify-between gap-1 ${
+                        seal.unlocked
+                          ? 'border-neon-green/60 bg-neon-green/10 text-neon-green'
+                          : 'border-gb-3/30 bg-gb-1/50 text-gb-2'
+                      }`}
+                    >
+                      <span className="font-bold">F{seal.floor}</span>
+                      <span className="truncate">{seal.unlocked ? 'OPEN' : 'SEALED'}</span>
+                    </div>
+                  ))}
+                </div>
+                {blastDoorSeals.allUnlocked && (
+                  <button
+                    type="button"
+                    onClick={() => setShowWakeUpModal(true)}
+                    className="w-full min-h-9 px-3 py-1.5 bg-neon-green text-gb-0 hover:bg-neon-cyan text-[11px] font-black uppercase tracking-wider gb-border-sm flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <Radio className="w-3.5 h-3.5 shrink-0" />
+                    {stats.wakeUpBroadcastSeen
+                      ? 'Replay Wake-Up Broadcast'
+                      : 'Open Wake-Up Broadcast'}
+                  </button>
+                )}
+              </div>
+            )}
           </section>
 
           {/* Interaction Prompt (Clickable button!) */}
@@ -824,9 +951,20 @@ export const HomeBase: React.FC<Props> = ({
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-gb-3 truncate">
-                          {station.label}
-                        </span>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="text-xs font-bold text-gb-3 truncate">
+                            {station.label}
+                          </span>
+                          {isUnlocked && stationAlerts[key].hasAlert && (
+                            <span
+                              aria-label={`${station.label} sidebar alert`}
+                              title={stationAlerts[key].reason}
+                              className="px-1.5 py-0.5 rounded-full bg-amber-400 text-gb-0 text-[10px] font-black leading-none animate-pulse shrink-0"
+                            >
+                              !
+                            </span>
+                          )}
+                        </div>
                         {!isUnlocked ? (
                           <span className="text-[10px] font-mono uppercase text-gb-2 border border-gb-3/35 px-1 py-0.5 shrink-0">
                             Standby
@@ -920,6 +1058,7 @@ export const HomeBase: React.FC<Props> = ({
                   onHealScar={onHealScar}
                   onCalibrateScar={(scar) => setCalibratingScar(scar)}
                   onToggleEquipChip={onToggleEquipChip}
+                  onDismissCallout={onDismissCallout}
                 />
               )}
 
@@ -928,6 +1067,7 @@ export const HomeBase: React.FC<Props> = ({
                   stats={stats}
                   resident={getStationResident('UPGRADES', stats)}
                   onUpgrade={onUpgrade}
+                  onClaimCrewRequest={onClaimCrewRequest}
                 />
               )}
 
@@ -938,6 +1078,8 @@ export const HomeBase: React.FC<Props> = ({
                   maxExtractedFloor={stats.maxExtractedFloor}
                   initialTab={archivistTab}
                   resident={getStationResident('LORE', stats)}
+                  stats={stats}
+                  onClaimCrewRequest={onClaimCrewRequest}
                 />
               )}
 
@@ -946,6 +1088,8 @@ export const HomeBase: React.FC<Props> = ({
                   lifetimeShardsExtracted={stats.lifetimeShardsExtracted}
                   sectorMastery={stats.sectorMastery}
                   resident={getStationResident('GARDEN', stats)}
+                  stats={stats}
+                  onClaimCrewRequest={onClaimCrewRequest}
                 />
               )}
 
@@ -958,6 +1102,7 @@ export const HomeBase: React.FC<Props> = ({
                   onUnlockDemo={onUnlockDemo}
                   onRunSim={(variantId) => setActiveSimTier(variantId)}
                   onLaunchSignalSweep={(config) => setSignalSweepConfig(config)}
+                  onClaimCrewRequest={onClaimCrewRequest}
                 />
               )}
 
@@ -1002,6 +1147,10 @@ export const HomeBase: React.FC<Props> = ({
             onClose={() => setSignalSweepConfig(null)}
           />
         )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showWakeUpModal && <WakeUpBroadcastModal onComplete={handleCompleteWakeUpBroadcast} />}
       </AnimatePresence>
     </div>
   );

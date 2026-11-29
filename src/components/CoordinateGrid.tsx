@@ -4,16 +4,18 @@ interface Props {
   value: string; // "x,y"
   onChange: (val: string) => void;
   onSubmit: () => void;
+  disabled?: boolean;
 }
 
 const AXIS_VALUES = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
 const Y_VALUES = [5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5];
 
-export const CoordinateGrid: React.FC<Props> = ({ value, onChange, onSubmit }) => {
+export const CoordinateGrid: React.FC<Props> = ({ value, onChange, onSubmit, disabled = false }) => {
   const [hovered, setHovered] = useState<[number, number] | null>(null);
   const [x, y] = value ? value.split(',').map(Number) : [null, null];
 
   const handleCellClick = (cx: number, cy: number) => {
+    if (disabled) return;
     onChange(`${cx},${cy}`);
   };
 
@@ -54,10 +56,11 @@ export const CoordinateGrid: React.FC<Props> = ({ value, onChange, onSubmit }) =
                     type="button"
                     aria-label={`Plot coordinate (${cx}, ${cy})`}
                     aria-pressed={isSelected}
+                    disabled={disabled}
                     onClick={() => handleCellClick(cx, cy)}
                     onMouseEnter={() => setHovered([cx, cy])}
                     onMouseLeave={() => setHovered(null)}
-                    className={`w-full aspect-square border border-gb-3/25 ${bgClass} transition-colors flex items-center justify-center relative`}
+                    className={`w-full aspect-square border border-gb-3/25 ${bgClass} transition-colors flex items-center justify-center relative disabled:opacity-50 disabled:cursor-not-allowed`}
                   >
                     {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-gb-0 border border-gb-3" />}
                     {!isSelected && isOrigin && <div className="w-1.5 h-1.5 rounded-full bg-gb-0" />}
@@ -96,7 +99,7 @@ export const CoordinateGrid: React.FC<Props> = ({ value, onChange, onSubmit }) =
         <button
           type="button"
           onClick={onSubmit}
-          disabled={!value}
+          disabled={disabled || !value}
           className="min-h-11 bg-gb-3 text-gb-0 px-5 text-xs font-black uppercase tracking-wider disabled:opacity-30 hover:bg-neon-cyan transition-colors gb-border-sm"
         >
           Plot

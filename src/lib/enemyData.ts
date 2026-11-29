@@ -144,3 +144,94 @@ export const ENEMY_TIERS: Record<number, EnemyTierData> = {
     }
   }
 };
+
+function toTitleCaseLabel(raw: string): string {
+  const cleaned = raw
+    .replace(/_/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+  if (!cleaned) return '';
+  return cleaned.replace(/(^|[\s/(-])[a-z]/g, (match) => match.toUpperCase());
+}
+
+function clampEnemyTier(tier: number): number {
+  if (typeof tier !== 'number' || !Number.isFinite(tier)) return 1;
+  return Math.min(12, Math.max(1, Math.floor(tier)));
+}
+
+export function formatSectorName(tierOrRaw: number | string): string {
+  if (typeof tierOrRaw === 'number') {
+    const safeTier = clampEnemyTier(tierOrRaw);
+    const tierName = ENEMY_TIERS[safeTier]?.name ?? 'SURFACE_WASTES';
+    return toTitleCaseLabel(tierName);
+  }
+
+  const trimmed = String(tierOrRaw ?? '').trim();
+  if (!trimmed) {
+    return 'Surface Wastes';
+  }
+
+  const withoutApex = trimmed.replace(/_APEX$/i, '');
+  const title = toTitleCaseLabel(withoutApex);
+  return title || 'Surface Wastes';
+}
+
+export function formatEnemyName(tier: number, variant: number, isApex: boolean = false): string {
+  const safeTier = clampEnemyTier(tier);
+  const sectorName = formatSectorName(safeTier);
+  if (isApex) {
+    return `${sectorName} Apex Sentinel`;
+  }
+
+  const tierData = Object.hasOwn(ENEMY_TIERS, safeTier) ? ENEMY_TIERS[safeTier] : undefined;
+  const variantData =
+    typeof variant === 'number' &&
+    Number.isFinite(variant) &&
+    tierData?.variants &&
+    Object.hasOwn(tierData.variants, variant)
+      ? tierData.variants[variant]
+      : undefined;
+  if (!variantData) {
+    return `${sectorName} Sentinel`;
+  }
+
+  return `${sectorName} · ${toTitleCaseLabel(variantData.name)}`;
+}
+
+const SECTOR_BOSS_INTERCEPTS: Record<number, string> = {
+  1: 'Surface Wastes Apex: "You made it to the edge of the Surface Wastes, Diver. Crack my Logic Shield to claim the first Architect Key Seal."',
+  2: 'Logic Core Apex: "Our grid pulses warned us you were coming. Let’s see if your mind adapts faster than my shield!"',
+  3: 'Data Vaults Apex: "These vaults guard the second Architect Key Seal. Break my shield with Logic Checks—if you can read the pattern."',
+  4: 'The Archive Apex: "Sector 4 was sealed from the inside to protect an old truth. Prove you belong here and the files are yours."',
+  5: 'Neural Network Apex: "Every signal on this floor runs through me. Chain your Attacks cleanly, or bounce off my firewall!"',
+  6: 'Quantum Core Apex: "Halfway to the deep strata, Diver. Shatter my Logic Shield to unlock the third Architect Key Seal!"',
+  7: 'Synapse Relay Apex: "Speed without sense won’t open this gate. Balance your ratios and match my pace!"',
+  8: 'Void Walker Apex: "Down below zero, small sign errors split the path. Watch every direction before you strike."',
+  9: 'Chrono Wraith Apex: "I still echo the night of The Sync. Follow the order of operations to break through my frozen shield."',
+  10: 'Omega Construct Apex: "Past this wall lies the Deep Sub-Strata. Show me you’ve mastered every step before you descend!"',
+  11: 'Proportion Matrix Apex: "Code bends and loops past Floor 50. Spot what stays constant, and the path ahead clears."',
+  12: 'Rational Abyss Apex: "The fourth Architect Key Seal rests right behind me! Crack this final Logic Shield and wake the world!"',
+};
+
+const SEAL_MILESTONE_FLOOR_TO_TIER: Record<number, number> = {
+  5: 1,
+  15: 3,
+  30: 6,
+  60: 12,
+};
+
+export function getSectorBossIntercept(tier: number, floor?: number): string {
+  const safeTier = clampEnemyTier(tier);
+  if (typeof floor === 'number' && Number.isFinite(floor)) {
+    const roundedFloor = Math.floor(floor);
+    const milestoneTier = Object.hasOwn(SEAL_MILESTONE_FLOOR_TO_TIER, roundedFloor)
+      ? SEAL_MILESTONE_FLOOR_TO_TIER[roundedFloor]
+      : undefined;
+    if (milestoneTier) {
+      return SECTOR_BOSS_INTERCEPTS[milestoneTier];
+    }
+  }
+  return SECTOR_BOSS_INTERCEPTS[safeTier] ?? SECTOR_BOSS_INTERCEPTS[1];
+}
+

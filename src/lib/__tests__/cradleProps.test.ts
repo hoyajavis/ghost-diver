@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { PlayerStats } from '../../types';
 import {
+  ARCHITECT_KEY_SEAL_FLOORS,
   CRADLE_GRID_SIZE,
   CRADLE_PROPS,
   CRADLE_SYS_POSITION,
+  getBlastDoorSeals,
+  getBotanistFloraTier,
+  getCradleConduitBonus,
   getCradleFloorGrid,
   getCradleFloorZone,
   getCradlePropAt,
   getCradleSysLines,
   getMossStageAt,
   getPropLines,
+  getWakeUpBroadcastSlides,
   inspectCradleProp,
   inspectCradleTile,
   isCradleSysAt,
@@ -283,5 +288,60 @@ describe('cradleProps', () => {
     expect(inspectCradleTile(2, 2, makeStats(), 1)?.text).toBe(allLines[1]);
     expect(inspectCradleTile(2, 0, makeStats(), 0)?.id).toBe('MAIN_POWER_CONDUIT');
     expect(inspectCradleTile(1, 1, makeStats(), 0)).toBeNull();
+  });
+
+  it('tracks the 4 Architect Key Seals (Floors 5, 15, 30, 60), Blast Door line 1 readout, and Wake-Up Broadcast slides', () => {
+    expect(ARCHITECT_KEY_SEAL_FLOORS).toEqual([5, 15, 30, 60]);
+
+    const f0 = getBlastDoorSeals(makeStats({ maxExtractedFloor: 1 }));
+    expect(f0.unlockedCount).toBe(0);
+    expect(f0.totalCount).toBe(4);
+    expect(f0.allUnlocked).toBe(false);
+    expect(inspectCradleProp('SEALED_BLAST_DOOR', makeStats({ maxExtractedFloor: 1 }), 1).text).toMatch(
+      /SEALS · 0\/4/i
+    );
+
+    const f5 = getBlastDoorSeals(makeStats({ maxExtractedFloor: 6 }));
+    expect(f5.unlockedCount).toBe(1);
+    expect(f5.seals[0].unlocked).toBe(true);
+    expect(f5.seals[1].unlocked).toBe(false);
+
+    const f15 = getBlastDoorSeals(makeStats({ maxExtractedFloor: 16 }));
+    expect(f15.unlockedCount).toBe(2);
+    expect(f15.seals[1].unlocked).toBe(true);
+
+    const f30 = getBlastDoorSeals(makeStats({ maxExtractedFloor: 60, floor60ApexCleared: false }));
+    expect(f30.unlockedCount).toBe(3);
+    expect(f30.allUnlocked).toBe(false);
+    expect(f30.seals[3].unlocked).toBe(false);
+
+    const f60 = getBlastDoorSeals(makeStats({ maxExtractedFloor: 60, floor60ApexCleared: true }));
+    expect(f60.unlockedCount).toBe(4);
+    expect(f60.allUnlocked).toBe(true);
+    expect(f60.seals[3].unlocked).toBe(true);
+    expect(
+      inspectCradleProp('SEALED_BLAST_DOOR', makeStats({ maxExtractedFloor: 60, floor60ApexCleared: true }), 1).text
+    ).toMatch(/SEALS · 4\/4 UNLOCKED/i);
+
+    const viaSeen = getBlastDoorSeals(makeStats({ maxExtractedFloor: 31, wakeUpBroadcastSeen: true }));
+    expect(viaSeen.allUnlocked).toBe(true);
+
+    const slides = getWakeUpBroadcastSlides();
+    expect(slides).toHaveLength(3);
+    expect(slides[0].sender).toContain('LOG_777');
+    expect(slides[1].sender).toContain('LOG_777');
+    expect(slides[2].headline).toMatch(/Wake-Up Broadcast/i);
+  });
+
+  it('derives Botanist flora tier and Cradle conduit bonus from claimed crew requests', () => {
+    const base = makeStats();
+    expect(getBotanistFloraTier(base)).toBe(0);
+    expect(getCradleConduitBonus(base)).toBe(0);
+
+    const upgraded = makeStats({
+      claimedCrewRequests: ['ARIS_1', 'BOTANIST_1', 'BOTANIST_2'],
+    });
+    expect(getBotanistFloraTier(upgraded)).toBe(2);
+    expect(getCradleConduitBonus(upgraded)).toBe(3);
   });
 });

@@ -5,6 +5,7 @@ import { getAtkUpStacks, isApexEnemy } from '../lib/combatLogic';
 import { isFloorExitLocked } from '../lib/dungeonLogic';
 import { NEURAL_CHIP_MAP } from '../lib/loadoutChips';
 import { RECON_BUFF_RUN_TOKENS } from '../lib/signalSweepLogic';
+import { formatSectorName } from '../lib/enemyData';
 import {
   Cpu,
   ArrowUp,
@@ -191,7 +192,7 @@ export const Dungeon: React.FC<Props> = ({
             const hasStaticEye = !enemyIsApex && stats.neuralScars.includes('STATIC_EYE');
             content = enemyIsApex ? (
               <div
-                title="Floor 5 Apex Sentinel"
+                title={`Floor ${dungeon.floor} Apex Sentinel`}
                 className="w-full h-full bg-neon-magenta/20 border-2 border-amber-400 flex items-center justify-center rounded-sm shadow-[0_0_12px_rgba(255,0,255,0.65)] relative"
               >
                 <Skull className="w-4 h-4 text-neon-magenta" />
@@ -253,7 +254,7 @@ export const Dungeon: React.FC<Props> = ({
   return (
     <div className="flex flex-col h-full bg-gb-0 text-gb-3 scanlines terminal-text overflow-hidden">
       {/* Top HUD */}
-      <header className="flex flex-wrap items-center justify-between gap-3 px-3 py-2 bg-gb-1 border-b-2 border-gb-3 shadow-lg z-10 shrink-0 tabular-nums">
+      <header className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-3 py-2 bg-gb-1 border-b-2 border-gb-3 shadow-lg z-10 shrink-0 tabular-nums">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex flex-col gap-0.5">
             <div className="flex justify-between gap-2 text-xs font-bold leading-none">
@@ -315,11 +316,13 @@ export const Dungeon: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 ml-auto">
-          <div className="flex items-center gap-1.5 bg-gb-0 px-2.5 py-1.5 gb-border-sm text-xs font-bold whitespace-nowrap">
-            <span className="text-gb-2">Sector {dungeon.tier}</span>
-            <span className="text-gb-3/50" aria-hidden="true">·</span>
-            <span className="text-neon-cyan">Floor {dungeon.floor}</span>
+        <div className="flex items-center gap-2 ml-auto min-w-0 max-w-full">
+          <div className="flex items-center gap-1.5 bg-gb-0 px-2.5 py-1.5 gb-border-sm text-xs font-bold min-w-0">
+            <span className="text-gb-2 truncate">
+              Sector {dungeon.tier}: {formatSectorName(dungeon.tier)}
+            </span>
+            <span className="text-gb-3/50 shrink-0" aria-hidden="true">·</span>
+            <span className="text-neon-cyan whitespace-nowrap shrink-0">Floor {dungeon.floor}</span>
           </div>
           <button
             type="button"
@@ -510,7 +513,7 @@ export const Dungeon: React.FC<Props> = ({
             <div className="bg-gb-0 border border-gb-3 p-3 gb-border-sm space-y-1.5 text-xs text-gb-2 font-sans">
               <p><span className="font-mono font-bold text-gb-3">WASD / Arrows</span> — Move Diver</p>
               <p><span className="font-mono font-bold text-gb-3">Esc</span> — System Menu &amp; Eject</p>
-              <p>Step onto the magenta Exit Node to advance. Floor 5 opens a Secure Node.</p>
+              <p>Step onto the magenta Exit Node to advance. Every 5th floor opens a Secure Node.</p>
             </div>
           </div>
         </aside>

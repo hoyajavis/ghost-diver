@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { SectorMasteryMap } from '../../types';
-import { ENEMY_TIERS } from '../../lib/enemyData';
+import { CrewRequestId, PlayerStats, SectorMasteryMap } from '../../types';
+import { formatSectorName } from '../../lib/enemyData';
 import { getTierForFloor, MAX_TIER } from '../../lib/dungeonLogic';
 import { LORE_ENTRIES } from '../../lib/lore';
 import { BarChart3, Terminal } from 'lucide-react';
 import { CrewResidentStatus } from '../../lib/cradleUnlocks';
 import { CrewResidentBanner } from './CrewResidentBanner';
+import { CrewRequestCard } from './CrewRequestCard';
 
 interface Props {
   unlockedLore: string[];
@@ -13,6 +14,8 @@ interface Props {
   maxExtractedFloor: number;
   initialTab?: 'MASTERY' | 'LOGS';
   resident?: CrewResidentStatus | null;
+  stats?: PlayerStats;
+  onClaimCrewRequest?: (requestId: CrewRequestId) => void;
 }
 
 export const ArchivistStation: React.FC<Props> = ({
@@ -21,6 +24,8 @@ export const ArchivistStation: React.FC<Props> = ({
   maxExtractedFloor,
   initialTab = 'LOGS',
   resident,
+  stats,
+  onClaimCrewRequest,
 }) => {
   const [activeTab, setActiveTab] = useState<'MASTERY' | 'LOGS'>(initialTab);
   const [showAllSectors, setShowAllSectors] = useState(false);
@@ -39,6 +44,14 @@ export const ArchivistStation: React.FC<Props> = ({
         Archivist Terminal
       </h3>
       {resident && <CrewResidentBanner resident={resident} />}
+      {stats && (
+        <CrewRequestCard
+          residentId="DIVER_77"
+          stats={stats}
+          accent="cyan"
+          onClaim={onClaimCrewRequest}
+        />
+      )}
 
       {/* 2-Tab Switcher */}
       <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Archivist views">
@@ -95,11 +108,7 @@ export const ArchivistStation: React.FC<Props> = ({
             const total = entry.proceduralCorrect + entry.conceptualCorrect;
             const procPct = total > 0 ? Math.round((entry.proceduralCorrect / total) * 100) : 0;
             const concPct = total > 0 ? 100 - procPct : 0;
-            const rawSectorName = ENEMY_TIERS[tier]?.name ?? `SECTOR_${tier}`;
-            const sectorName = rawSectorName
-              .toLowerCase()
-              .replace(/_/g, ' ')
-              .replace(/\b\w/g, (ch) => ch.toUpperCase());
+            const sectorName = formatSectorName(tier);
 
             return (
               <div

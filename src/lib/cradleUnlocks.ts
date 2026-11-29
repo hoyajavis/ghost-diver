@@ -1,6 +1,6 @@
-import { PlayerStats } from '../types';
+import { CrewRequestId, PlayerStats } from '../types';
 import { calculateGardenRestoration } from './loadoutChips';
-import { CradleAccent } from './cradleProps';
+import type { CradleAccent } from './cradleProps';
 
 export type CradleStationId = 'DIVE' | 'UPGRADES' | 'LORE' | 'GARDEN' | 'GUIDE' | 'TRAINING';
 
@@ -48,7 +48,8 @@ export function isStationUnlocked(stationId: CradleStationId, stats: PlayerStats
         stats.knowledge > 0 ||
         stats.lifetimeShardsExtracted > 0 ||
         stats.neuralScars.length > 0 ||
-        stats.maxExtractedFloor > 0 ||
+        stats.maxExtractedFloor >= 2 ||
+        (stats.fieldProgress?.divesCompleted ?? 0) > 0 ||
         totalUpgrades > 0
       );
     case 'LORE':
@@ -60,7 +61,6 @@ export function isStationUnlocked(stationId: CradleStationId, stats: PlayerStats
     case 'TRAINING':
       return (
         stats.maxExtractedFloor >= 5 ||
-        stats.reconRewardAvailable ||
         stats.activeReconBuff !== null ||
         stats.unlockedDemos.length > 0 ||
         Object.keys(stats.archetypeStats).length > 0
@@ -164,6 +164,7 @@ export function getCrewResidentStatus(
     stats.sectorMastery
   );
   const totalUpgrades = stats.upgrades.hp + stats.upgrades.fp + stats.upgrades.hints;
+  const claimed = stats.claimedCrewRequests ?? [];
 
   switch (residentId) {
     case 'CRADLE_SYS':
@@ -186,9 +187,18 @@ export function getCrewResidentStatus(
       if (stats.neuralScars.length > 0) {
         dialogue =
           'I see static on your link. Patch that Neural Scar at the Neural Chair, or let me reinforce your rig HP right here.';
+      } else if (claimed.includes('ARIS_3')) {
+        dialogue =
+          'All bench diagnostics are online and your link is crystal clear. No matter how deep you dive, this rig can take the static.';
       } else if (totalUpgrades === 0) {
         dialogue =
           'Dr. Aris Thorne, online. Bring me Knowledge Shards and I will wire more HP, Focus, and Hint Packs into your rig.';
+      } else if (claimed.includes('ARIS_2')) {
+        dialogue =
+          'Bench floodlights are bright and your frame is holding strong. Clear any lingering static and we are ready for the deep sectors.';
+      } else if (claimed.includes('ARIS_1')) {
+        dialogue =
+          'Clean work on those perimeter Sentinels. Stack a few upgrades into your frame whenever you have spare Shards.';
       } else if (stats.knowledge >= 100) {
         dialogue = `You have ${stats.knowledge} Shards ready to spend. A quick upgrade now pays off big against the next Apex Boss.`;
       } else {
@@ -215,9 +225,18 @@ export function getCrewResidentStatus(
       if (stats.unlockedLore.includes('LOG_777')) {
         dialogue =
           'You found the Architect’s confession! Keep cracking the deep strata—there really is a way to wake everyone up.';
+      } else if (claimed.includes('DIVER77_3')) {
+        dialogue =
+          'Deep Signal Decoder is humming cleanly. Keep pulling Data Logs past Sector 4—the Architect left a trail straight to the surface.';
       } else if (stats.unlockedLore.length === 0) {
         dialogue =
           'Diver 77 here. The terminal is awake—watch for glowing green Data Logs on dungeon floors so we can piece the past together.';
+      } else if (claimed.includes('DIVER77_2')) {
+        dialogue =
+          'That Blue Cache code fit right into our archive array. Push toward Floor 15 and let’s uncover what Sector 4 hid.';
+      } else if (claimed.includes('DIVER77_1')) {
+        dialogue =
+          'Archive Bay 1 is lit and spinning. Keep an eye out for locked Blue Caches off the main path on your next dive.';
       } else if (stats.maxExtractedFloor >= 16) {
         dialogue =
           'Sector 4’s files were locked from the inside. You are getting close to whatever the Archivist tried to hide.';
@@ -244,6 +263,15 @@ export function getCrewResidentStatus(
       if (stats.activeReconBuff) {
         dialogue =
           'Combat Analyst V here. Your Recon Buff is locked in—go test it on the next Sentinel patrol.';
+      } else if (claimed.includes('ANALYST_3')) {
+        dialogue =
+          'Apex Sim Matrix is synced to your battle data. You are not just dodging the grid anymore—you are outsmarting every gatekeeper.';
+      } else if (claimed.includes('ANALYST_2')) {
+        dialogue =
+          'Tactical holoscreen is locked onto Apex patterns now. Bring down two Gatekeepers and this simulator will run at full capacity.';
+      } else if (claimed.includes('ANALYST_1')) {
+        dialogue =
+          'Sim telemetry is calibrated! Next time an Apex Sentinel raises a Logic Shield, shatter it cleanly with Logic Checks.';
       } else if (stats.reconRewardAvailable) {
         dialogue =
           'Analyst V online! Run a 10-node Signal Sweep before you dive to arm a free Recon Buff.';
@@ -270,6 +298,15 @@ export function getCrewResidentStatus(
       let dialogue: string;
       if (restorationPercent >= 75) {
         dialogue = `Botanist AI Core online. Restoration is at ${restorationPercent}%—our green signal is breaking through to the surface!`;
+      } else if (claimed.includes('BOTANIST_3')) {
+        dialogue =
+          'The bioluminescent canopy is thriving! Even through the periscope, real green shoots are answering our signal outside.';
+      } else if (claimed.includes('BOTANIST_2')) {
+        dialogue =
+          'Green-Print ferns are reaching toward the walkway now. Push restoration to 40% and watch the canopy awaken.';
+      } else if (claimed.includes('BOTANIST_1')) {
+        dialogue =
+          'First moss runners are taking root along the stone. Keep pairing fast Attacks with sharp Logic Checks.';
       } else if (restorationPercent >= 40) {
         dialogue =
           'Roots are spreading under the bunker tiles now. Every extracted Shard strengthens our anchor to the real world.';
@@ -320,4 +357,54 @@ export function countArrivedCrew(stats: PlayerStats): number {
     'BOTANIST_AI_CORE',
   ];
   return ids.filter((id) => getCrewResidentStatus(id, stats).arrived).length;
+}
+
+const RESIDENT_REQUEST_MAP: Record<CrewResidentId, readonly CrewRequestId[]> = {
+  CRADLE_SYS: [],
+  DR_ARIS_THORNE: ['ARIS_1', 'ARIS_2', 'ARIS_3'],
+  DIVER_77: ['DIVER77_1', 'DIVER77_2', 'DIVER77_3'],
+  COMBAT_ANALYST_V: ['ANALYST_1', 'ANALYST_2', 'ANALYST_3'],
+  BOTANIST_AI_CORE: ['BOTANIST_1', 'BOTANIST_2', 'BOTANIST_3'],
+};
+
+const ALL_VALID_REQUEST_IDS = new Set<CrewRequestId>([
+  'ARIS_1',
+  'ARIS_2',
+  'ARIS_3',
+  'DIVER77_1',
+  'DIVER77_2',
+  'DIVER77_3',
+  'ANALYST_1',
+  'ANALYST_2',
+  'ANALYST_3',
+  'BOTANIST_1',
+  'BOTANIST_2',
+  'BOTANIST_3',
+]);
+
+export function getTotalClaimedCrewRequests(stats: PlayerStats): number {
+  const claimed = stats.claimedCrewRequests ?? [];
+  const validUnique = new Set<CrewRequestId>();
+  for (const id of claimed) {
+    if (ALL_VALID_REQUEST_IDS.has(id)) {
+      validUnique.add(id);
+    }
+  }
+  return validUnique.size;
+}
+
+export function getStationVisualTier(
+  stationId: CradleStationId,
+  stats: PlayerStats
+): 0 | 1 | 2 | 3 {
+  if (!isStationUnlocked(stationId, stats)) {
+    return 0;
+  }
+  const claimed = new Set(stats.claimedCrewRequests ?? []);
+  const resident = getStationResident(stationId, stats);
+  if (!resident) {
+    return 0;
+  }
+  const count = RESIDENT_REQUEST_MAP[resident.id].filter((id) => claimed.has(id)).length;
+  return Math.min(3, count) as 0 | 1 | 2 | 3;
 }

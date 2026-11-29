@@ -55,6 +55,62 @@ export interface SectorMasteryEntry {
 
 export type SectorMasteryMap = Record<number, SectorMasteryEntry>;
 
+export type CrewRequestId =
+  | 'ARIS_1'
+  | 'ARIS_2'
+  | 'ARIS_3'
+  | 'DIVER77_1'
+  | 'DIVER77_2'
+  | 'DIVER77_3'
+  | 'ANALYST_1'
+  | 'ANALYST_2'
+  | 'ANALYST_3'
+  | 'BOTANIST_1'
+  | 'BOTANIST_2'
+  | 'BOTANIST_3';
+
+export type OnboardingCalloutId =
+  | 'LOGIC_SHIELD'
+  | 'BLUE_CACHE'
+  | 'NEURAL_SCAR'
+  | 'LOADOUT_CHIP';
+
+export interface FieldProgressStats {
+  divesCompleted: number;
+  combatsWon: number;
+  apexDefeated: number;
+  shieldBreaks: number;
+  blueCachesOpened: number;
+  scarsCleared: number;
+  signalSweepsCompleted: number;
+}
+
+export type ArchitectKeySealFloor = 5 | 15 | 30 | 60;
+
+export interface ArchitectKeySeal {
+  floor: ArchitectKeySealFloor;
+  name: string;
+  sectorName: string;
+  unlocked: boolean;
+}
+
+export interface BlastDoorSealsStatus {
+  seals: ArchitectKeySeal[];
+  unlockedCount: number;
+  totalCount: number;
+  allUnlocked: boolean;
+}
+
+export interface WakeUpBroadcastSlide {
+  id: string;
+  sender: string;
+  timestamp: string;
+  headline: string;
+  body: string;
+  subtext: string;
+  accent: 'cyan' | 'green' | 'magenta';
+}
+
 export interface PlayerStats {
   hp: number;
   maxHp: number;
@@ -80,6 +136,11 @@ export interface PlayerStats {
   equippedChips: NeuralChipId[];
   sectorMastery: SectorMasteryMap;
   lifetimeShardsExtracted: number;
+  fieldProgress?: FieldProgressStats;
+  claimedCrewRequests?: CrewRequestId[];
+  seenOnboardingCallouts?: OnboardingCalloutId[];
+  floor60ApexCleared?: boolean;
+  wakeUpBroadcastSeen?: boolean;
 }
 
 export interface Position {

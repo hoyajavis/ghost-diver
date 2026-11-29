@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   CombatMode,
   ConceptualArchetype,
+  OnboardingCalloutId,
   PlayerStats,
   Enemy,
   MathProblem,
@@ -10,7 +11,7 @@ import {
 import { generateProblem } from '../lib/mathEngine';
 import { applyConceptOutcomeToStats } from '../lib/conceptSpacedRep';
 import { ConceptualGenerationOptions } from '../lib/generators/conceptual';
-import { ENEMY_TIERS } from '../lib/enemyData';
+import { formatEnemyName, formatSectorName, getSectorBossIntercept } from '../lib/enemyData';
 import {
   advanceSyncOnConceptual,
   APEX_INTRO_MS,
@@ -59,6 +60,7 @@ import { recordProblemTelemetry } from '../lib/storage';
 import { Cpu, Crown, Shield, ShieldAlert, Skull, Zap, User, Settings, X, LogOut } from 'lucide-react';
 import { ProblemInputRouter } from './inputs/ProblemInputRouter';
 import { ProblemPromptCard } from './ProblemPromptCard';
+import { OnboardingCallout } from './OnboardingCallout';
 import { motion, AnimatePresence } from 'motion/react';
 import { useCombatInput } from '../hooks/useCombatInput';
 import { useSafeTimeout } from '../hooks/useSafeTimeout';
@@ -69,9 +71,11 @@ interface Props {
   tier: number;
   floor: number;
   slotId?: number | null;
-  onWin: (knowledgeGained: number) => void;
+  onWin: (knowledgeGained: number, meta?: { shieldBreaks?: number }) => void;
   onLose: () => void;
   onUpdateStats: (newStats: PlayerStats) => void;
+  seenCallouts?: OnboardingCalloutId[];
+  onDismissCallout?: (id: OnboardingCalloutId) => void;
 }
 
 interface PendingParryState {
@@ -97,6 +101,8 @@ export const Combat: React.FC<Props> = ({
   onWin,
   onLose,
   onUpdateStats,
+  seenCallouts,
+  onDismissCallout,
 }) => {
   const isApex = isApexEnemy(enemy);
   const isBossIntro = isApex || floor % 5 === 0;
@@ -138,6 +144,13 @@ export const Combat: React.FC<Props> = ({
   );
   const [syncState, setSyncState] = useState<SyncMatrixState>(INITIAL_SYNC_MATRIX_STATE);
   const bestSyncShardBonusRef = useRef<number>(0);
+  const shieldBreaksRef = useRef<number>(0);
+  const statsRef = useRef<PlayerStats>(stats);
+  statsRef.current = stats;
+  const commitStats = (nextStats: PlayerStats) => {
+    statsRef.current = nextStats;
+    onUpdateStats(nextStats);
+  };
   const [pendingParry, setPendingParry] = useState<PendingParryState | null>(null);
   const [hintShieldActive, setHintShieldActive] = useState(false);
   const effectiveShieldActive = hintShieldActive || hasReconShield;
@@ -153,8 +166,6 @@ export const Combat: React.FC<Props> = ({
   const totalHints = getTotalHints(stats);
   const problemStartTimeRef = useRef<number>(Date.now());
   const hadWrongAttemptRef = useRef<boolean>(false);
-  const statsRef = useRef<PlayerStats>(stats);
-  statsRef.current = stats;
 
   // Encounter-scoped anti-repeat tracking for conceptual checks (Shield Break, Focus Scan, Meditation)
   const seenConceptQuestionsRef = useRef<Set<string>>(
@@ -294,8 +305,7 @@ export const Combat: React.FC<Props> = ({
     displayProblem.question.includes('≥');
 
   const diverLabel = `Diver 0${slotId ?? 1}`;
-  const enemyDisplayName =
-    ENEMY_TIERS[tier]?.variants[enemy.variant]?.fullName || enemy.type || `Sentinel T${tier}`;
+  const enemyDisplayName = formatEnemyName(tier, enemy.variant, isApex);
 
   const scheduleNextProblem = (
     nextMode: CombatMode,
@@ -371,20 +381,21 @@ export const Combat: React.FC<Props> = ({
     });
 
     if (pendingParry) {
+      const latestStats = statsRef.current;
       const activeParry = pendingParry;
       const finalDamage = calculateParryDamage(activeParry.rawDamage, isCorrect);
-      const newPlayerHp = Math.max(0, stats.hp - finalDamage);
+      const newPlayerHp = Math.max(0, latestStats.hp - finalDamage);
       const isDefeat = newPlayerHp <= 0;
 
       emitProblemTelemetry(isCorrect, 'SHIELD_BREAK', activeParry.parryProblem);
       if (isCorrect) {
-        setSyncState((prev) => advanceSyncOnConceptual(prev, stats.equippedChips));
+        setSyncState((prev) => advanceSyncOnConceptual(prev, latestStats.equippedChips));
       }
 
-      onUpdateStats(
+      commitStats(
         withConceptOutcome(
           {
-            ...stats,
+            ...latestStats,
             hp: newPlayerHp,
           },
           'SHIELD_BREAK',
@@ -487,13 +498,14 @@ export const Combat: React.FC<Props> = ({
                   : `Critical Hit: -${res.damage} INT${syncSuffix}`
         );
 
+        const latestStats = statsRef.current;
         const completedProblem = res.isVictory || !res.advanceToNextStep;
-        onUpdateStats({
-          ...stats,
-          fp: Math.min(stats.maxFp, stats.fp + res.fpGain),
+        commitStats({
+          ...latestStats,
+          fp: Math.min(latestStats.maxFp, latestStats.fp + res.fpGain),
           sectorMastery: completedProblem
-            ? recordSectorMastery(stats.sectorMastery, tier, 'PROCEDURAL')
-            : stats.sectorMastery,
+            ? recordSectorMastery(latestStats.sectorMastery, tier, 'PROCEDURAL')
+            : latestStats.sectorMastery,
         });
 
         if (res.isVictory) {
@@ -511,7 +523,8 @@ export const Combat: React.FC<Props> = ({
                 isApex,
                 equippedChips: stats.equippedChips,
                 syncShardBonus: victorySyncBonus,
-              })
+              }),
+              { shieldBreaks: shieldBreaksRef.current }
             );
           }, res.delayMs);
           return;
@@ -547,12 +560,13 @@ export const Combat: React.FC<Props> = ({
         if (res.bonusEnemyDamage > 0) {
           setCurrentEnemyHp((prevHp) => Math.max(1, prevHp - res.bonusEnemyDamage));
         }
+        const latestStats = statsRef.current;
         const lensDamageTag = res.bonusEnemyDamage > 0 ? ` · -${res.bonusEnemyDamage} INT` : '';
-        onUpdateStats(
+        commitStats(
           withConceptOutcome(
             {
-              ...stats,
-              fp: Math.min(stats.maxFp, stats.fp + res.fpGain),
+              ...latestStats,
+              fp: Math.min(latestStats.maxFp, latestStats.fp + res.fpGain),
             },
             'SHIELD_BREAK',
             problem,
@@ -561,6 +575,7 @@ export const Combat: React.FC<Props> = ({
         );
 
         if (res.shieldBroken) {
+          shieldBreaksRef.current += 1;
           setIsVulnerable(true);
           setPhaseBanner('SHIELD BROKEN — 2× VULNERABLE');
           setFeedbackMessage(
@@ -577,17 +592,19 @@ export const Combat: React.FC<Props> = ({
       }
 
       if (mode === 'FOCUS_SCAN') {
+        const latestStats = statsRef.current;
         emitProblemTelemetry(!hadWrongAttemptRef.current, 'FOCUS_SCAN', problem);
-        const res = applyFocusScanSuccess(stats, shieldLayers, patrolBaseHp);
-        setSyncState((prev) => advanceSyncOnConceptual(prev, stats.equippedChips));
+        const res = applyFocusScanSuccess(latestStats, shieldLayers, patrolBaseHp);
+        setSyncState((prev) => advanceSyncOnConceptual(prev, latestStats.equippedChips));
         if (res.bonusEnemyDamage > 0) {
           setCurrentEnemyHp((prevHp) => Math.max(1, prevHp - res.bonusEnemyDamage));
         }
         const lensDamageTag = res.bonusEnemyDamage > 0 ? ` · -${res.bonusEnemyDamage} INT` : '';
-        onUpdateStats(withConceptOutcome(res.nextStats, 'FOCUS_SCAN', problem, true));
+        commitStats(withConceptOutcome(res.nextStats, 'FOCUS_SCAN', problem, true));
         setShieldLayers(res.newShieldLayers);
 
         if (res.shieldBroken) {
+          shieldBreaksRef.current += 1;
           setIsVulnerable(true);
           setPhaseBanner('SHIELD BROKEN — 2× VULNERABLE');
           setFeedbackMessage(
@@ -606,31 +623,33 @@ export const Combat: React.FC<Props> = ({
         return;
       }
 
+      const latestStats = statsRef.current;
       emitProblemTelemetry(!hadWrongAttemptRef.current, 'MEDITATION', problem);
-      setSyncState((prev) => advanceSyncOnConceptual(prev, stats.equippedChips));
-      onUpdateStats(withConceptOutcome(applyMeditationRecovery(stats), 'MEDITATION', problem, true));
+      setSyncState((prev) => advanceSyncOnConceptual(prev, latestStats.equippedChips));
+      commitStats(withConceptOutcome(applyMeditationRecovery(latestStats), 'MEDITATION', problem, true));
       setFeedbackMessage(`Emergency Heal Complete: +${MEDITATION_HEAL_AMOUNT} HP`);
       const nextModeAfterHeal: CombatMode = shieldLayers > 0 ? 'SHIELD_BREAK' : 'ATTACK';
-      scheduleNextProblem(nextModeAfterHeal, PROBLEM_ADVANCE_MS, stats.runBuffs);
+      scheduleNextProblem(nextModeAfterHeal, PROBLEM_ADVANCE_MS, latestStats.runBuffs);
       return;
     }
 
     hadWrongAttemptRef.current = true;
 
+    const latestStats = statsRef.current;
     const res = resolveWrongAttack({
       problem,
       mode,
       turn,
       tier,
       isApex,
-      currentPlayerHp: stats.hp,
+      currentPlayerHp: latestStats.hp,
       shieldActive: effectiveShieldActive,
     });
 
     const canParry = hasPatternLens && !effectiveShieldActive && !pendingParry && res.damage > 0;
     if (canParry) {
       if (mode !== 'ATTACK') {
-        onUpdateStats(withConceptOutcome(stats, mode, problem, false));
+        commitStats(withConceptOutcome(latestStats, mode, problem, false));
       }
       const parryProblem = generateCombatProblem('SHIELD_BREAK');
       setPendingParry({
@@ -651,20 +670,20 @@ export const Combat: React.FC<Props> = ({
     setFeedback('WRONG');
     setIsAttacking('ENEMY');
 
-    let nextRunBuffs = stats.runBuffs;
+    let nextRunBuffs = latestStats.runBuffs;
     if (res.shieldAbsorbed) {
       if (hintShieldActive) {
         setHintShieldActive(false);
       } else if (hasReconShield) {
-        nextRunBuffs = removeRunBuff(stats.runBuffs, RECON_BUFF_RUN_TOKENS.FREE_SHIELD);
+        nextRunBuffs = removeRunBuff(latestStats.runBuffs, RECON_BUFF_RUN_TOKENS.FREE_SHIELD);
       }
     }
 
     setTurn(res.nextTurn);
-    onUpdateStats(
+    commitStats(
       withConceptOutcome(
         {
-          ...stats,
+          ...latestStats,
           hp: res.newPlayerHp,
           runBuffs: nextRunBuffs,
         },
@@ -774,8 +793,9 @@ export const Combat: React.FC<Props> = ({
       return;
     }
 
+    const latestStats = statsRef.current;
     const hintResult = applyTacticalHint({
-      stats,
+      stats: latestStats,
       problem,
       turn,
       currentEnemyHp,
@@ -804,7 +824,7 @@ export const Combat: React.FC<Props> = ({
       );
 
       const completedProblem = res.isVictory || !res.advanceToNextStep;
-      onUpdateStats({
+      commitStats({
         ...statsAfterHint,
         fp: Math.min(statsAfterHint.maxFp, statsAfterHint.fp + res.fpGain),
         sectorMastery: completedProblem
@@ -823,7 +843,8 @@ export const Combat: React.FC<Props> = ({
               isApex,
               equippedChips: statsAfterHint.equippedChips,
               syncShardBonus: bestSyncShardBonusRef.current,
-            })
+            }),
+            { shieldBreaks: shieldBreaksRef.current }
           );
         }, res.delayMs);
         return;
@@ -845,7 +866,7 @@ export const Combat: React.FC<Props> = ({
       return;
     }
 
-    onUpdateStats(statsAfterHint);
+    commitStats(statsAfterHint);
     setFeedbackMessage('Tactical Shield Armed · Next Counter-Hit Blocked');
   };
 
@@ -937,6 +958,11 @@ export const Combat: React.FC<Props> = ({
               <div className="text-base md:text-xl text-gb-2 tracking-widest uppercase">
                 {enemyDisplayName}
               </div>
+              {isBossIntro && (
+                <p className="text-xs sm:text-sm text-gb-3 leading-snug max-w-md mx-auto mt-2 font-sans normal-case">
+                  {getSectorBossIntercept(tier, floor)}
+                </p>
+              )}
               <div className="text-xs text-gb-2/70 mt-3 uppercase tracking-wider">
                 Tap or press Enter to engage
               </div>
@@ -954,8 +980,8 @@ export const Combat: React.FC<Props> = ({
 
         <div className="flex flex-col items-center justify-center min-w-0">
           <span className="text-[11px] lg:text-xs text-gb-2 leading-tight">Depth</span>
-          <span className="text-xs sm:text-sm font-bold text-neon-cyan whitespace-nowrap">
-            Sector {tier} · F{floor}
+          <span className="text-xs sm:text-sm font-bold text-neon-cyan truncate max-w-full">
+            {formatSectorName(tier)} · F{floor}
           </span>
         </div>
 
@@ -963,7 +989,7 @@ export const Combat: React.FC<Props> = ({
           <div className="flex flex-col items-end min-w-0">
             <span className="text-[11px] lg:text-xs text-gb-2 leading-tight">Target</span>
             <span className="text-xs sm:text-sm font-bold text-neon-magenta truncate max-w-full">
-              {enemy.type}
+              {enemyDisplayName}
             </span>
           </div>
           <button
@@ -1311,12 +1337,14 @@ export const Combat: React.FC<Props> = ({
                   key="idle"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="text-gb-2 text-[11px] lg:text-xs text-center"
+                  className="text-gb-2 text-[11px] lg:text-xs leading-snug text-center"
                 >
                   {feedbackMessage ??
-                    (mode === 'SHIELD_BREAK'
-                      ? 'Crack the Apex Logic Shield with conceptual checks.'
-                      : 'Solve the problem to breach Sentinel shields.')}
+                    (isBossIntro && mode === 'SHIELD_BREAK'
+                      ? getSectorBossIntercept(tier, floor)
+                      : mode === 'SHIELD_BREAK'
+                        ? 'Crack the Apex Logic Shield with conceptual checks.'
+                        : 'Solve the problem to breach Sentinel shields.')}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -1326,6 +1354,14 @@ export const Combat: React.FC<Props> = ({
         {/* Right / Bottom: Problem & Input Terminal */}
         <div className="lg:col-span-6 flex-1 min-h-0 overflow-y-auto custom-scrollbar p-2 lg:p-6 bg-gb-1 border-t-2 lg:border-t-0 border-gb-3 dither flex flex-col justify-start lg:justify-center">
           <div className="w-full max-w-md mx-auto flex flex-col gap-1.5 lg:gap-3">
+            {mode === 'SHIELD_BREAK' && !isIntro && !pendingParry && (
+              <OnboardingCallout
+                calloutId="LOGIC_SHIELD"
+                seenCallouts={seenCallouts ?? stats.seenOnboardingCallouts}
+                onDismiss={onDismissCallout}
+                accent="cyan"
+              />
+            )}
             {syncMultiplierDisplay !== null && (
               <div className="flex justify-end">
                 <span

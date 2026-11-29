@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ConceptualArchetype, PlayerStats } from '../../types';
+import { ConceptualArchetype, CrewRequestId, PlayerStats } from '../../types';
 import { ENEMY_TIERS } from '../../lib/enemyData';
 import {
   ARCHETYPE_LABELS,
@@ -10,6 +10,7 @@ import {
 import { BrainCircuit, Clock, Lock, Play, Radio, Sparkles, Unlock } from 'lucide-react';
 import { CrewResidentStatus } from '../../lib/cradleUnlocks';
 import { CrewResidentBanner } from './CrewResidentBanner';
+import { CrewRequestCard } from './CrewRequestCard';
 
 interface Props {
   stats: PlayerStats;
@@ -17,6 +18,7 @@ interface Props {
   onUnlockDemo: (variantId: string) => void;
   onRunSim: (variantId: string) => void;
   onLaunchSignalSweep: (options: { timed: boolean }) => void;
+  onClaimCrewRequest?: (requestId: CrewRequestId) => void;
 }
 
 export const SimulatorStation: React.FC<Props> = ({
@@ -25,6 +27,7 @@ export const SimulatorStation: React.FC<Props> = ({
   onUnlockDemo,
   onRunSim,
   onLaunchSignalSweep,
+  onClaimCrewRequest,
 }) => {
   const [activeTab, setActiveTab] = useState<'SWEEP' | 'SENTINEL'>('SWEEP');
   const [timed, setTimed] = useState<boolean>(true);
@@ -49,6 +52,12 @@ export const SimulatorStation: React.FC<Props> = ({
         Combat Simulator
       </h3>
       {resident && <CrewResidentBanner resident={resident} />}
+      <CrewRequestCard
+        residentId="COMBAT_ANALYST_V"
+        stats={stats}
+        accent="purple"
+        onClaim={onClaimCrewRequest}
+      />
 
       {/* Two-Tab Navigation */}
       <div className="grid grid-cols-2 gap-1.5" role="tablist" aria-label="Simulator modes">

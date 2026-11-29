@@ -5,6 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MotionConfig, MotionGlobalConfig } from 'motion/react';
 import { Combat } from '../Combat';
+import { Dungeon } from '../Dungeon';
+import { LockModal } from '../LockModal';
+import { TrainingSim } from '../TrainingSim';
 import {
   APEX_INTRO_MS,
   COMBO_STEP_ADVANCE_MS,
@@ -13,8 +16,9 @@ import {
   PATROL_INTRO_MS,
   PROBLEM_ADVANCE_MS,
 } from '../../lib/combatLogic';
+import { formatEnemyName, getSectorBossIntercept } from '../../lib/enemyData';
 import { INITIAL_STATS, resetMemoryCacheForTests } from '../../lib/storage';
-import { Enemy, MathProblem, PlayerStats } from '../../types';
+import { DungeonState, Enemy, MathProblem, OnboardingCalloutId, PlayerStats } from '../../types';
 
 MotionGlobalConfig.skipAnimations = true;
 
@@ -112,6 +116,8 @@ interface RenderCombatOptions {
   tier?: number;
   floor?: number;
   skipIntroImmediately?: boolean;
+  seenCallouts?: OnboardingCalloutId[];
+  onDismissCallout?: (id: OnboardingCalloutId) => void;
 }
 
 function renderCombat(options: RenderCombatOptions = {}) {
@@ -139,6 +145,8 @@ function renderCombat(options: RenderCombatOptions = {}) {
             onUpdateStats(next);
             setStats(next);
           }}
+          seenCallouts={options.seenCallouts}
+          onDismissCallout={options.onDismissCallout}
         />
       </MotionConfig>
     );
@@ -459,5 +467,183 @@ describe('Combat', () => {
     const reopened = screen.getByRole('dialog');
     fireEvent.click(within(reopened).getByRole('button', { name: /Force Disconnect/i }));
     expect(onLose).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders LOGIC_SHIELD OnboardingCallout on SHIELD_BREAK, dismisses with callback, hides when seen, and omits on patrol ATTACK', () => {
+    const onDismissCallout = vi.fn();
+
+    // 1. Patrol ATTACK does not render LOGIC_SHIELD callout
+    const rPatrol = renderCombat({
+      enemy: makePatrolEnemy(),
+      skipIntroImmediately: true,
+      onDismissCallout,
+    });
+    expect(screen.queryByRole('note', { name: 'Logic Shield tip' })).not.toBeInTheDocument();
+    rPatrol.unmount();
+
+    // 2. Apex SHIELD_BREAK renders LOGIC_SHIELD callout and calls onDismissCallout on dismiss
+    const rApex = renderCombat({
+      enemy: makeApexEnemy(),
+      floor: 5,
+      skipIntroImmediately: true,
+      onDismissCallout,
+    });
+    expect(screen.getByRole('note', { name: 'Logic Shield tip' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss Logic Shield tip' }));
+    expect(onDismissCallout).toHaveBeenCalledWith('LOGIC_SHIELD');
+    expect(screen.queryByRole('note', { name: 'Logic Shield tip' })).not.toBeInTheDocument();
+    rApex.unmount();
+
+    // 3. Hides when seenCallouts includes LOGIC_SHIELD
+    renderCombat({
+      enemy: makeApexEnemy(),
+      floor: 5,
+      skipIntroImmediately: true,
+      seenCallouts: ['LOGIC_SHIELD'],
+      onDismissCallout,
+    });
+    expect(screen.queryByRole('note', { name: 'Logic Shield tip' })).not.toBeInTheDocument();
+  });
+
+  it('displays Title Case sector/enemy names, Apex boss intercepts in intro & idle banner, and reports shieldBreaks in onWin', async () => {
+    vi.useFakeTimers();
+    const expectedIntercept = getSectorBossIntercept(1, 5);
+
+    // 1. Patrol win reports { shieldBreaks: 0 } and Title Case names (no underscores)
+    const rPatrol = renderCombat({
+      enemy: makePatrolEnemy({ hp: 30, maxHp: 30, variant: 1 }),
+      tier: 1,
+      floor: 1,
+    });
+    expect(screen.getByText('Surface Wastes · F1')).toBeInTheDocument();
+    expect(screen.getAllByText('Surface Wastes · Place Value').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/SURFACE_WASTES/)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Skip battle intro' }));
+    fireEvent.click(screen.getByRole('button', { name: /Direct Strike/i }));
+    submitNumericKeys('4');
+    act(() => {
+      vi.advanceTimersByTime(PROBLEM_ADVANCE_MS + 500);
+    });
+    expect(rPatrol.onWin).toHaveBeenCalledWith(expect.any(Number), { shieldBreaks: 0 });
+    rPatrol.unmount();
+
+    // 2. Apex encounter shows boss intercept in intro and idle banner, and reports { shieldBreaks: 1 } on win
+    const rApex = renderCombat({
+      enemy: makeApexEnemy({ hp: 30, maxHp: 30, shieldLayers: 1, maxShieldLayers: 1 }),
+      tier: 1,
+      floor: 5,
+    });
+    expect(screen.getByText(expectedIntercept)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Skip battle intro' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(50);
+    });
+    expect(screen.getByText(expectedIntercept)).toBeInTheDocument();
+    expect(screen.getAllByText('Surface Wastes Apex Sentinel').length).toBeGreaterThan(0);
+
+    // Break the 1-layer shield
+    fireEvent.click(screen.getByRole('button', { name: /1\/2/ }));
+    act(() => {
+      vi.advanceTimersByTime(1250);
+    });
+
+    // Defeat the Apex in 2x Vulnerable ATTACK mode using Direct Strike
+    fireEvent.click(screen.getByRole('button', { name: /Direct Strike/i }));
+    submitNumericKeys('4');
+    act(() => {
+      vi.advanceTimersByTime(PROBLEM_ADVANCE_MS + 500);
+    });
+
+    expect(rApex.onWin).toHaveBeenCalledTimes(1);
+    expect(rApex.onWin).toHaveBeenCalledWith(expect.any(Number), { shieldBreaks: 1 });
+  });
+});
+
+describe('Dungeon, LockModal & TrainingSim M3 Polish', () => {
+  it('Dungeon renders Title Case sector name and dynamic Floor Apex Sentinel title', () => {
+    const dungeon: DungeonState = {
+      floor: 15,
+      tier: 3,
+      gridSize: 7,
+      walls: [],
+      enemies: [makeApexEnemy({ pos: { x: 4, y: 4 } })],
+      chests: [],
+      logs: [],
+      stairs: { x: 6, y: 6 },
+      playerPos: { x: 0, y: 0 },
+    };
+
+    render(
+      <MotionConfig reducedMotion="always">
+        <Dungeon
+          dungeon={dungeon}
+          stats={makeStats()}
+          onMove={vi.fn()}
+          onEject={vi.fn()}
+        />
+      </MotionConfig>
+    );
+
+    expect(screen.getByText('Sector 3: Data Vaults')).toBeInTheDocument();
+    expect(screen.getByText('Floor 15')).toBeInTheDocument();
+    expect(screen.getByTitle('Floor 15 Apex Sentinel')).toBeInTheDocument();
+    expect(screen.queryByTitle('Floor 5 Apex Sentinel')).not.toBeInTheDocument();
+  });
+
+  it('LockModal renders Title Case sector name and BLUE_CACHE OnboardingCallout lifecycle', () => {
+    const onDismissCallout = vi.fn();
+
+    const r1 = render(
+      <MotionConfig reducedMotion="always">
+        <LockModal
+          tier={1}
+          playerHp={100}
+          playerMaxHp={100}
+          onSuccess={vi.fn()}
+          onMiss={vi.fn()}
+          onClose={vi.fn()}
+          onDismissCallout={onDismissCallout}
+        />
+      </MotionConfig>
+    );
+
+    expect(screen.getByText('Blue Cache · Surface Wastes')).toBeInTheDocument();
+    expect(screen.getByRole('note', { name: 'Blue Cache tip' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss Blue Cache tip' }));
+    expect(onDismissCallout).toHaveBeenCalledWith('BLUE_CACHE');
+    expect(screen.queryByRole('note', { name: 'Blue Cache tip' })).not.toBeInTheDocument();
+    r1.unmount();
+
+    render(
+      <MotionConfig reducedMotion="always">
+        <LockModal
+          tier={1}
+          playerHp={100}
+          playerMaxHp={100}
+          onSuccess={vi.fn()}
+          onMiss={vi.fn()}
+          onClose={vi.fn()}
+          seenCallouts={['BLUE_CACHE']}
+          onDismissCallout={onDismissCallout}
+        />
+      </MotionConfig>
+    );
+
+    expect(screen.queryByRole('note', { name: 'Blue Cache tip' })).not.toBeInTheDocument();
+  });
+
+  it('TrainingSim renders Title Case enemy name without underscores', () => {
+    render(
+      <MotionConfig reducedMotion="always">
+        <TrainingSim variantId="1-1" onClose={vi.fn()} />
+      </MotionConfig>
+    );
+
+    const title = screen.getByRole('heading', { level: 2 });
+    expect(title).toHaveTextContent(formatEnemyName(1, 1));
+    expect(title.textContent).not.toMatch(/_/);
   });
 });

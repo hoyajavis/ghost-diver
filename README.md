@@ -1,6 +1,7 @@
 # Ghost Diver: The Extraction Academy
 
 > **Play Now:** **[https://hoyajavis.github.io/ghost-diver/](https://hoyajavis.github.io/ghost-diver/)**  
+> **For Teachers & Parents:** **[Read the Non-Technical Educator Guide](EDUCATOR_GUIDE.md)**  
 > *No accounts, no sign-in, no tracking — runs locally in your browser on mobile phones, Chromebooks, and desktops.*
 
 *Ghost Diver: The Extraction Academy* is an **educational extraction roguelike** for **Grade 4–8 learners (ages 10–14)**. Humanity is asleep inside a locked digital vault—jack in from **The Cradle Bunker**, crack Sentinel math ciphers, extract **Knowledge Shards**, and uncover the Architect's exit key.
@@ -37,8 +38,9 @@ npx vitest run --config e2e/vitest.e2e.config.ts
 
 ---
 
-## Architecture & Design Docs
+## Educator & Design Docs
 
+- [`EDUCATOR_GUIDE.md`](EDUCATOR_GUIDE.md) — Non-technical guide for teachers, tutors, and parents (classroom setup, privacy, math skills, and curriculum map)
 - [`narrative-design-framework.md`](narrative-design-framework.md) — Tone, Grade 6–8 reading-level, and engineering guardrails
 - [`baseline-lore.md`](baseline-lore.md) — Canonical worldbuilding, Growing Crew roster, and Cradle stations
 - [`gameplay-pacing-roadmap.md`](gameplay-pacing-roadmap.md) — Phased gameplay, pacing, and curriculum roadmap

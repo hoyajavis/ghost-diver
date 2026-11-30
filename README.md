@@ -40,7 +40,7 @@ npx vitest run --config e2e/vitest.e2e.config.ts
 
 ## Educator & Design Docs
 
-- [`EDUCATOR_GUIDE.md`](EDUCATOR_GUIDE.md) — Non-technical guide for teachers, tutors, and parents (classroom setup, privacy, math skills, and curriculum map)
+- [`EDUCATOR_GUIDE.md`](EDUCATOR_GUIDE.md) — Educator guide covering pedagogy, conceptual reasoning archetypes, classroom uses, and CCSS-M curriculum alignment (Grades 4–8)
 - [`narrative-design-framework.md`](narrative-design-framework.md) — Tone, Grade 6–8 reading-level, and engineering guardrails
 - [`baseline-lore.md`](baseline-lore.md) — Canonical worldbuilding, Growing Crew roster, and Cradle stations
 - [`gameplay-pacing-roadmap.md`](gameplay-pacing-roadmap.md) — Phased gameplay, pacing, and curriculum roadmap

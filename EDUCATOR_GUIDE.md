@@ -1,108 +1,82 @@
-# Educator & Parent Guide — Ghost Diver: The Extraction Academy
+# Educator Guide: Pedagogy & Curriculum Alignment — Ghost Diver
 
 > **Play in any browser:** **[https://hoyajavis.github.io/ghost-diver/](https://hoyajavis.github.io/ghost-diver/)**  
-> *Works on Chromebooks, iPads, phones, and desktop browsers — no accounts, no downloads, and no student logins.*
+> *Designed for Grades 4–8 (ages 9–14). No student accounts or logins required.*
 
-*Ghost Diver: The Extraction Academy* is a math extraction roguelike for **Grades 4–8 (ages 9–14)**. Instead of pausing a game to answer flashcard popups, **math is the gameplay**: students solve fast mental-math problems and conceptual reasoning checks to explore a sci-fi datascape, crack Sentinel shields, and bring back Knowledge Shards to rebuild their home base.
-
----
-
-## 1. Two-Minute Classroom Setup
-
-1. Have students open **[https://hoyajavis.github.io/ghost-diver/](https://hoyajavis.github.io/ghost-diver/)** on their device.
-2. On the title screen, have each student choose **Slot 01**, **Slot 02**, or **Slot 03** (up to 3 separate save files per device—handy for shared classroom Chromebooks or siblings at home).
-3. New slots play a short **3-slide story briefing** explaining the world, then drop the student into **The Cradle Bunker** (their home base).
-4. From the bunker, students tap **Neural Chair** (`Dive`) and press **Start Dive** to begin Floor 1.
-
-**Controls:** Students can play completely by **touch/mouse** (tapping tiles and the on-screen number pad) or by **keyboard** (`WASD`/Arrow keys to move, `Enter`/`Space` to interact, number keys to answer).
+*Ghost Diver: The Extraction Academy* is a math-driven extraction roguelike built around a single instructional premise: **math is the core gameplay, not an interruption.** Students explore a sci-fi datascape, solve mental-math and conceptual-reasoning challenges to overcome obstacles, and choose when to safely bank their progress.
 
 ---
 
-## 2. Student Privacy & Classroom Safety
+## 1. Pedagogical Design
 
-- **Zero Accounts & Zero PII:** There is no sign-up, no email, no student name field, and no server tracking.
-- **Stored Locally on the Device:** Save slots live in the browser's local storage on that specific Chromebook, tablet, or computer.
-- **No Ads or External Links:** The game contains no advertisements, chat, or third-party trackers.
-- **Resetting Shared Devices:** On the Title Screen, students or teachers can delete individual slots (`Trash` icon) or open **Cache & Privacy** to clear all local data between classes.
+### A. Balancing Procedural Fluency & Conceptual Understanding
+Rather than drilling isolated facts, every run pairs two distinct modes of mathematical thinking:
 
----
+1. **Attacks *(Procedural Fluency & Structure)***
+   - Every prompt uses **mental-math-friendly numbers** solvable in **3–12 seconds** without scratch paper, keeping attention on mathematical structure rather than tedious arithmetic.
+   - **Combo Chains (Default Scaffolding):** Multi-step problems are broken into explicit, sequential steps (e.g., *Step 1: Find the common denominator* → *Step 2: Add the numerators*). Students see how complex procedures are built from simple moves.
+   - **Direct Strike (Optional Mastery Mode):** Confident students can toggle to *Direct Strike* to solve a multi-step problem in one shot for bonus rewards. If they miss, the game drops them back to *Step 1* of the Combo Chain so they receive immediate structural support rather than a dead end.
+   - **Tactical Hint Packs:** Offer just-in-time strategy clues when a student gets stuck, modeling the reasoning needed for the current step.
 
-## 3. What Math Skills Does It Practice?
+2. **Logic Checks *(Conceptual Reasoning & Number Sense)***
+   - Students cannot rely on memorization alone. To scan enemies, unlock bonus **Blue Caches**, crack **Apex Boss Logic Shields**, or recover from setbacks, they solve **Logic Checks** drawn from **8 conceptual archetypes**:
 
-Every problem is designed to be solved **mentally in 3–12 seconds** without scratch paper, balancing two complementary kinds of thinking:
+   | Reasoning Skill | What Students Practice | Example Classroom Prompt |
+   | :--- | :--- | :--- |
+   | **Magnitude Estimation** | Judging reasonableness and scale before computing | *"Is `48 × 19` closer to `100`, `1,000`, or `10,000`?"* |
+   | **Benchmark Comparison** | Comparing numbers/fractions against friendly anchors (`0`, `1/2`, `1`) | *"Compare `5/8` and `3/7` using `1/2` as a benchmark."* |
+   | **Spot the Glitch** | Error analysis—diagnosing a common misconception in worked math | *"A student wrote `1/3 + 1/4 = 2/7`. Which step has the glitch?"* |
+   | **First-Step Strategy** | Identifying the smartest opening move in an equation or expression | *"What is the best first step to solve `3x + 5 = 20`?"* |
+   | **Sign Prediction** | Predicting positive, negative, or zero without full calculation | *"Will `(-12) × (-4) × (-1)` be positive or negative?"* |
+   | **Equivalence & Structure** | Recognizing equivalent forms and algebraic properties | *"Which expression equals `4(x + 3)`?"* |
+   | **Visual Quadrants** | Connecting ordered pairs `(x, y)` to 4-quadrant coordinate locations | *"Which quadrant holds `(-5, 3)`?"* |
+   | **Effect of Change** | Reasoning about how changing one variable affects an output | *"If the denominator doubles while the numerator stays the same, what happens to the fraction?"* |
 
-### A. Attacks *(Computational Fluency)*
-Used to defeat Sentinels in combat.
-- **Combo Chains (Default):** Multi-step problems broken into clear, bite-sized steps (e.g., *Step 1: Find the common denominator*, *Step 2: Add the numerators*). Builds confidence and shows students how to structure multi-step math.
-- **Direct Strike (Optional Risk/Reward):** Experienced students can switch to *Direct Strike* to solve the whole problem in one shot for bonus Shards—if they miss, it falls back to Step 1 so they still learn the structure.
+3. **No Math Avoidance**
+   - Progression upgrades and **Loadout Chips** let students customize *how* Attacks and Logic Checks work together (for example, chaining a Logic Check into a stronger Attack), but never allow them to bypass either skill.
 
-### B. Logic Checks *(Conceptual Reasoning)*
-Used to **Focus Scan** enemies, crack **Blue Cache** locks, break **Apex Boss Logic Shields**, clear **Neural Scars**, and run **Signal Sweep** sprints. Students practice 8 reasoning skills:
-- **Magnitude Estimation** (reasonable vs. unreasonable answers)
-- **Benchmark Comparison** (`<`, `=`, `>` against friendly anchors like `1/2` or `1`)
-- **Spot the Glitch** (finding the mistake in a worked example)
-- **First-Step Strategy** (choosing the smartest first move)
-- **Sign Prediction** (predicting positive, negative, or zero without full calculation)
-- **Equivalence & Structure** (recognizing equal expressions)
-- **Visual Quadrants** (reading coordinate plane signs and locations)
-- **Effect of Change** (how changing one input changes the result)
-
-> **Why students can't "skip" the math:** Upgrades and Loadout Chips let students customize *how* Attacks and Logic Checks work together, but never let them opt out of either skill.
-
----
-
-## 4. Ways to Use Ghost Diver in Class
-
-### 3-Minute Bell-Ringer / Warm-Up: **Signal Sweep**
-Once a student clears Floor 5 (usually within their first 5–10 minutes of play), the **Combat Simulator** unlocks in their bunker.
-- **Signal Sweep** is a **10-question rapid conceptual sprint** drawn from sectors the student has reached.
-- Students can choose **Arcade Timer** (energetic stopwatch) or **Relaxed Focus** (untimed calm mode—great for students who get anxious with timers).
-- Scoring **70% or higher** arms a free bonus (*Recon Buff*) for their next dungeon dive.
-
-### 10–15 Minute Station Rotation: **Standard Dive**
-- Students launch from the **Neural Chair**, explore floors, and decide at every 5th floor (**Floors 5, 10, 15, ...**) whether to **Extract to Bunker** (banking their Shards safely) or **Descend Deeper** (higher rewards, higher risk).
-- Even if a student is defeated during a run, they keep their unlocked knowledge/story progress and receive a **Neural Scar**—which they can clear **for free** by answering **3 Logic Checks** at the Neural Chair.
-
-### Multi-Week Progression & Motivation
-- **Living Home Base:** As students play, new stations power on, 5 crew characters arrive at the bunker, **Crew Field Requests** give bite-sized 1–2 dive goals, and **The Green-Print** garden grows permanently with every Shard earned.
-- **The 4 Architect Key Seals (Floors 5, 15, 30, 60):** A sealed blast door in the bunker tracks 4 milestone boss victories, giving students a clear long-term goal across the semester.
+### B. Productive Struggle, Risk Assessment & Retention
+- **The 5-Floor Extraction Arc:** Every 5th floor ends with an **Apex Sentinel** (whose shield must be broken with Logic Checks before its core can be breached) followed by a **Secure Node**. Students practice real-time self-assessment: *Should I bank what I earned now, or push deeper?*
+- **Growth-Oriented Setbacks:** Being defeated inflicts a **Neural Scar** rather than a permanent penalty—and students can clear any scar **for free** by completing **3 Logic Checks**, turning recovery into low-stakes conceptual practice.
+- **Invisible Spaced Repetition:** Missed conceptual archetypes quietly resurface more frequently over subsequent encounters, while mastered concepts space out naturally—without flashcards or repetitive "try again" nags.
+- **Spiral Review:** Within each 5-floor Sector, Floors 2–4 blend current-sector skills with spiral review from earlier variants so prior learning stays active.
 
 ---
 
-## 5. Checking Student Progress (Over-the-Shoulder)
+## 2. Classroom & Tutoring Uses
 
-Because everything runs locally without a teacher dashboard, you can check a student's progress in 10 seconds right on their screen inside **The Cradle Bunker**:
+### 3-Minute Warm-Up / Bell-Ringer: **Signal Sweep**
+Once a student clears Floor 5, **Signal Sweep** unlocks inside the bunker's **Combat Simulator**:
+- A **10-question conceptual sprint** pulled from sectors the student has reached.
+- **Differentiated Pacing:** Students can choose **Arcade Timer** (energetic stopwatch) or **Relaxed Focus** (untimed calm mode for students who experience timer anxiety).
+- **Transfer to Gameplay:** Scoring 70% or higher arms a bonus for their next dive, giving students an immediate reason to take the warm-up seriously.
 
-1. **Top Bar & Sidebar:** Shows their **Max Floor** reached (`F5`, `F15`, etc.) and **Knowledge Shards**.
-2. **Archivist Terminal → Sector Mastery:** Displays a bar chart of **Attacks** vs. **Logic Checks** solved in every Sector the student has reached—helping you spot right away if a student is relying only on calculation or avoiding conceptual checks.
-3. **The Green-Print:** Shows their permanent **Restoration %** (which never goes down even when they spend Shards on upgrades).
+### 10–15 Minute Guided Practice / Station Rotation
+- Have students launch a 5-floor dive from the **Neural Chair** and aim to reach and extract at the **Floor 5 Secure Node**.
+- **Built-in Differentiation:** At the **Neural Chair**, students (or teachers) can select **any unlocked starting floor**—starting at Floor 1 for confidence and fluency review, or jumping straight to a target sector (e.g., Floor 16 for Fractions, Floor 31 for Ratios & Percentages, Floor 41 for Pre-Algebra).
 
----
-
-## 6. Curriculum Map by Sector (Floors 1–60)
-
-Students start on **Floor 1** and unlock deeper starting floors as they extract from every 5th floor.
-
-| Sector | Floors | In-Game Zone Name | Math Topics | Typical Grade |
-| :---: | :---: | :--- | :--- | :---: |
-| **1** | 1–5 | Surface Wastes | Place Value (×/÷ 10, 100, 1000), Rounding, Multi-Digit Addition & Subtraction | Grade 4 |
-| **2** | 6–10 | Logic Core | 2×1 Multiplication, Factors, Multiples, Prime vs. Composite | Grade 4 |
-| **3** | 11–15 | Data Vaults | 2×2 Multiplication, Long Division, Interpreting Remainders | Grade 4–5 |
-| **4** | 16–20 | The Archive | Equivalent Fractions, Comparing Fractions, Adding & Subtracting Like Fractions | Grade 4–5 |
-| **5** | 21–25 | Neural Network | Unlike-Denominator Fractions, Multiplying Fractions, Rectangular Prism Volume, Unit Conversions | Grade 5 |
-| **6** | 26–30 | Quantum Core | Decimal Add/Sub, Decimal Mult/Div, Fraction ↔ Decimal Conversions | Grade 5–6 |
-| **7** | 31–35 | Synapse Relay | Ratios, Unit Rates, Percentages | Grade 6 |
-| **8** | 36–40 | Void Walker | Positive & Negative Integer Add/Sub, Absolute Value, 4-Quadrant Coordinate Plane | Grade 6 |
-| **9** | 41–45 | Chrono Wraith | Exponents, Order of Operations, Variable Expressions, One-Step Algebra | Grade 6–7 |
-| **10** | 46–50 | Omega Construct | Two-Step Algebra, Inequalities, Triangle/Parallelogram Area, Mean/Median/Range | Grade 6–7 |
-| **11** | 51–55 | Proportion Matrix | Constant of Proportionality (`k`), Tax & Tip, Simple Interest, Proportional vs. Linear | Grade 7 |
-| **12** | 56–60 | Rational Abyss | Rational Add/Sub, Rational Mult/Div, Multi-Step Rationals, Rules of Signs | Grade 7 |
+### Quick Over-the-Shoulder Formative Assessment
+In the bunker, open **Archivist Terminal → Sector Mastery**:
+- Shows a side-by-side breakdown of **Attacks** (procedural) vs. **Logic Checks** (conceptual) solved in each Sector.
+- Helps you spot at a glance whether a student is leaning heavily on calculation while avoiding conceptual checks—or excelling at estimation while needing support on multi-step procedures.
 
 ---
 
-## 7. Quick Tips for Supporting Students
+## 3. Curriculum & Standards Alignment (Grades 4–8)
 
-- **"I lost all my Shards!"** — Remind them that **extraction every 5 floors** banks Shards permanently. If they push too far and get defeated, only *unbanked* Shards from that run are lost.
-- **"I have a Neural Scar and only 10 Shards!"** — They don't need 50 Shards to fix it! Click **Neural Chair → Recalibrate (Free)** and solve 3 quick Logic Checks.
-- **"The math is too hard / too easy"** — At the **Neural Chair**, students can use the `<` and `>` arrows to pick **any unlocked starting floor**. Starting at Floor 1 is always free and great for a quick confidence boost; jumping to deeper floors costs a small Shard drop fee.
-- **"I'm stuck on a multi-step problem"** — Encourage them to tap **Hint** (if they have a Hint Pack) or read the **Step 1 / Step 2** breadcrumbs, which break the problem into smaller mental steps.
+Each Sector spans **5 floors** and aligns with **Common Core State Standards for Mathematics (CCSS-M)** domains across Grades 4–7 (with Grade 8 readiness in linear/proportional reasoning and rational operations).
+
+| Sector | Floors | Zone Name | Core Mathematical Skills | Conceptual Focus | CCSS-M Alignment |
+| :---: | :---: | :--- | :--- | :--- | :--- |
+| **1** | 1–5 | Surface Wastes | Base-10 place value (`×/÷ 10, 100, 1000`), rounding whole numbers, multi-digit addition & subtraction | Zero as a placeholder; magnitude estimation | **4.NBT.A, 4.NBT.B** |
+| **2** | 6–10 | Logic Core | 2-digit × 1-digit multiplication, factors, multiples, prime vs. composite | Relationship between factors and multiples | **4.OA.B, 4.NBT.B** |
+| **3** | 11–15 | Data Vaults | 2-digit × 2-digit multiplication, long division, interpreting remainders in context | Inverse relationship between multiplication and division | **4.NBT.B, 4.OA.A, 5.NBT.B** |
+| **4** | 16–20 | The Archive | Equivalent fractions, simplifying, comparing fractions (`<, =, >`), like-denominator add/sub | Meaning of numerator vs. denominator; fraction benchmarks | **4.NF.A, 4.NF.B** |
+| **5** | 21–25 | Neural Network | Unlike-denominator add/sub, multiplying fractions by whole numbers, rectangular prism volume, unit conversions | How 2D area scales into 3D volume; common-unit reasoning | **5.NF.A, 5.NF.B, 5.MD.A, 5.MD.C** |
+| **6** | 26–30 | Quantum Core | Multi-digit decimal add/sub, decimal mult/div, fraction ↔ decimal conversions | Place-value shifts when multiplying/dividing decimals | **5.NBT.A, 5.NBT.B, 6.NS.B** |
+| **7** | 31–35 | Synapse Relay | Expressing ratios (`a:b`), unit rates, percentages of whole numbers | Identifying rate language (*"per," "each"*); scaling proportions | **6.RP.A** |
+| **8** | 36–40 | Void Walker | Integer addition & subtraction, absolute value, 4-quadrant coordinate plane | Zero as a relative reference (elevation, temperature); quadrant signs | **6.NS.C, 7.NS.A** |
+| **9** | 41–45 | Chrono Wraith | Squares & cubes (exponents), order of operations, evaluating variable expressions, one-step equations | Operational priority and parentheses; keeping equations balanced | **6.EE.A, 6.EE.B** |
+| **10** | 46–50 | Omega Construct | Two-step equations, one-step inequalities, triangle & parallelogram area, mean/median/range | Impact of outliers on mean vs. median; inequality direction | **6.G.A, 6.SP.B, 7.EE.B** |
+| **11** | 51–55 | Proportion Matrix | Constant of proportionality (`k`), tax & tip, simple interest, proportional vs. linear relationships | Distinguishing proportional (`y = kx`) from non-proportional (`y = mx + b`) growth | **7.RP.A** |
+| **12** | 56–60 | Rational Abyss | Signed rational add/sub, rational mult/div, multi-step rational operations, rules of signs | Predicting sign and magnitude across negative fractions/decimals | **7.NS.A, 7.EE.B** |

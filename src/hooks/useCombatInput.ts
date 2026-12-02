@@ -133,9 +133,16 @@ export function useCombatInput({
       if (
         currentInputType === 'FRACTION' ||
         currentInputType === 'RATIO' ||
-        currentInputType === 'ALGEBRA_EXPR'
+        currentInputType === 'ALGEBRA_EXPR' ||
+        currentInputType === 'RADICAL_EXP' ||
+        currentInputType === 'SLOPE_INTERCEPT'
       ) {
-        const allowedKeyPattern = currentInputType === 'RATIO' ? /^[0-9]$/ : /^[0-9\-]$/;
+        const allowedKeyPattern =
+          currentInputType === 'RATIO'
+            ? /^[0-9]$/
+            : currentInputType === 'RADICAL_EXP' && fractionFocus === 'num'
+              ? /^[0-9.\-]$/
+              : /^[0-9\-]$/;
         if (allowedKeyPattern.test(e.key)) {
           setFractionInput(prev => ({
             ...prev,
@@ -149,7 +156,10 @@ export function useCombatInput({
         } else if (
           e.key === '/' ||
           e.key === ':' ||
-          (currentInputType === 'ALGEBRA_EXPR' && (e.key === 'Tab' || e.key.toLowerCase() === 'x'))
+          ((currentInputType === 'ALGEBRA_EXPR' ||
+            currentInputType === 'RADICAL_EXP' ||
+            currentInputType === 'SLOPE_INTERCEPT') &&
+            (e.key === 'Tab' || e.key.toLowerCase() === 'x' || e.key === '^'))
         ) {
           e.preventDefault();
           setFractionFocus(prev => prev === 'num' ? 'den' : 'num');

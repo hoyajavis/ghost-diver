@@ -7,6 +7,8 @@ import { DefaultInput } from './DefaultInput';
 import { FractionInput } from './FractionInput';
 import { MultipleChoiceInput } from './MultipleChoiceInput';
 import { RelationshipInput } from './RelationshipInput';
+import { SciNotationInput } from './SciNotationInput';
+import { SlopeInterceptInput } from './SlopeInterceptInput';
 
 interface Props {
   choices?: string[];
@@ -77,6 +79,32 @@ export const ProblemInputRouter: React.FC<Props> = ({
     if (currentInputType === 'ALGEBRA_EXPR') {
       return (
         <AlgebraExprInput
+          slotInput={fractionInput}
+          slotFocus={fractionFocus}
+          setSlotFocus={setFractionFocus}
+          setSlotInput={setFractionInput}
+          onSubmit={() => onSubmit()}
+          disabled={disabled}
+        />
+      );
+    }
+
+    if (currentInputType === 'RADICAL_EXP') {
+      return (
+        <SciNotationInput
+          slotInput={fractionInput}
+          slotFocus={fractionFocus}
+          setSlotFocus={setFractionFocus}
+          setSlotInput={setFractionInput}
+          onSubmit={() => onSubmit()}
+          disabled={disabled}
+        />
+      );
+    }
+
+    if (currentInputType === 'SLOPE_INTERCEPT') {
+      return (
+        <SlopeInterceptInput
           slotInput={fractionInput}
           slotFocus={fractionFocus}
           setSlotFocus={setFractionFocus}

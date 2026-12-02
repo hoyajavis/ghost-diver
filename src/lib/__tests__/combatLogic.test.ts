@@ -747,13 +747,13 @@ describe('combatLogic', () => {
       );
     }
 
-    const highTiers = [16, 100];
+    const highTiers = [18, 100];
     for (const highTier of highTiers) {
-      expect(calculateEnemyCounterDamage(highTier, false)).toBe(calculateEnemyCounterDamage(15, false));
-      expect(calculateEnemyCounterDamage(highTier, true)).toBe(calculateEnemyCounterDamage(15, true));
-      expect(calculateCombatReward(highTier)).toBe(calculateCombatReward(15));
+      expect(calculateEnemyCounterDamage(highTier, false)).toBe(calculateEnemyCounterDamage(17, false));
+      expect(calculateEnemyCounterDamage(highTier, true)).toBe(calculateEnemyCounterDamage(17, true));
+      expect(calculateCombatReward(highTier)).toBe(calculateCombatReward(17));
       expect(calculateCombatReward({ tier: highTier, directStrikeBonus: true, isApex: true })).toBe(
-        calculateCombatReward({ tier: 15, directStrikeBonus: true, isApex: true })
+        calculateCombatReward({ tier: 17, directStrikeBonus: true, isApex: true })
       );
     }
   });

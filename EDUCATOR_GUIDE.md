@@ -1,7 +1,7 @@
 # Educator Guide: Pedagogy & Curriculum Alignment — Ghost Diver
 
 > **Play in any browser:** **[https://hoyajavis.github.io/ghost-diver/](https://hoyajavis.github.io/ghost-diver/)**  
-> *Currently live: **Grades 4–7 Complete (Floors 1–75)**. Planned Deep Sub-Strata expansion: **Grade 8 (Floors 76–100)**. No student accounts or logins required.*
+> *Currently live: **Grades 4–7 & Grade 8 Foundations (Floors 1–85)**. Planned Deep Sub-Strata finale: **Grade 8 Capstone (Floors 86–100)**. No student accounts or logins required.*
 
 *Ghost Diver: The Extraction Academy* is a math-driven extraction roguelike built around a single instructional premise: **math is the core gameplay, not an interruption.** Students explore a sci-fi datascape, solve mental-math and conceptual-reasoning challenges to overcome obstacles, and choose when to safely bank their progress.
 
@@ -63,9 +63,9 @@ In the bunker, open **Archivist Terminal → Sector Mastery**:
 
 ---
 
-## 3. Currently Live Curriculum & Standards Alignment (Floors 1–75)
+## 3. Currently Live Curriculum & Standards Alignment (Floors 1–85)
 
-Each Sector spans **5 floors** and aligns with **Common Core State Standards for Mathematics (CCSS-M)** across **Grades 4–7 (100% complete)**.
+Each Sector spans **5 floors** and aligns with **Common Core State Standards for Mathematics (CCSS-M)** across **Grades 4–7 (100% complete) and Grade 8 Foundations**.
 
 | Sector | Floors | Zone Name | Core Mathematical Skills | Revisits / Transfers From | CCSS-M Alignment |
 | :---: | :---: | :--- | :--- | :--- | :--- |
@@ -84,14 +84,15 @@ Each Sector spans **5 floors** and aligns with **Common Core State Standards for
 | **13** | 61–65 | Expression Nexus | Factoring linear expressions (`a(x + b)`), negative-coefficient two-step equations, multi-step inequalities, expression equivalence | **S2, S9–10** (Factors/GCF, equation balance & inequalities) | **7.EE.A, 7.EE.B** |
 | **14** | 66–70 | Probability Grid | Simple probability, compound sample spaces, Mean Absolute Deviation (MAD), proportional sampling predictions | **S4, S6, S10** (Fractions, decimals, mean/spread) | **7.SP.A, 7.SP.B, 7.SP.C** |
 | **15** | 71–75 | Geometry Vault | Scale drawings, circle circumference & area (`π ≈ 3`), prism & pyramid volume, cube surface area | **S5, S7** (Prism volume, ratios & unit rates) | **7.G.A, 7.G.B** |
+| **16** | 76–80 | Root Chamber | Square roots, cube roots, scientific notation (`a × 10^n`), estimating irrational roots | **S1, S9** (Base-10 place-value shifts, exponents) | **8.NS.A, 8.EE.A** |
+| **17** | 81–85 | Linear Conduit | Slope (`m`) from two points, slope-intercept form (`y = mx + b`), linear functions, functions vs. relations | **S8, S11** (Coordinate plane, `y = kx` vs. `y = mx + b`) | **8.EE.B, 8.F.A, 8.F.B** |
 
 ---
 
-## 4. On the Roadmap: Deep Sub-Strata (Floors 76–100 — Grade 8, Not Yet Live)
+## 4. On the Roadmap: Deep Sub-Strata Finale (Floors 86–100 — Grade 8 Capstone, Not Yet Live)
 
-The following **Grade 8** tiers are planned in [`gameplay-pacing-roadmap.md`](gameplay-pacing-roadmap.md) (Phases 6B–6C) and are currently locked behind Floor 75:
+The final **Grade 8 Capstone** slice is planned in [`gameplay-pacing-roadmap.md`](gameplay-pacing-roadmap.md) (Phase 6C) and is currently locked behind Floor 85:
 
 | Planned Slice | Tiers / Floors | Target Domains & Skills | Revisits / Transfers From | CCSS-M Alignment |
 | :--- | :---: | :--- | :--- | :--- |
-| **Phase 6B** *(Grade 8 Foundations)* | **T16–17** (F76–85) | Square/cube roots, scientific notation, irrational estimation; slope (`m`), `y = mx + b`, functions vs. relations | **S1** (Base-10 shifts), **S8** (Coordinates), **S9** (Exponents), **S11** (`k` vs. `mx + b`) | **8.EE, 8.F** |
 | **Phase 6C** *(Grade 8 Capstone)* | **T18–20** (F86–100) | Systems of equations; translations, reflections, rotations, dilations; Pythagorean theorem, coordinate distance, cones/cylinders/spheres, scatter plots | Capstone synthesis across **S8, S10, S15, S16, S17** | **8.EE.C, 8.G, 8.SP** |

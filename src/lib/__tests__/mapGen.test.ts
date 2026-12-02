@@ -236,14 +236,14 @@ describe('mapGen floor generation', () => {
     }
   });
 
-  it('clamps tier > 15 to Tier 15 instead of wrapping back to Tier 1', () => {
-    const dungeon = generateFloor(76, 16, createSeededRng(7616));
-    const tier15Data = ENEMY_TIERS[15];
+  it('clamps tier > 17 to Tier 17 instead of wrapping back to Tier 1', () => {
+    const dungeon = generateFloor(86, 18, createSeededRng(8618));
+    const tier17Data = ENEMY_TIERS[17];
 
-    expect(dungeon.tier).toBe(15);
+    expect(dungeon.tier).toBe(17);
     expect(dungeon.enemies.length).toBeGreaterThan(0);
-    expect(dungeon.enemies[0].type).toBe(tier15Data.name);
-    expect(dungeon.enemies[0].maxHp).toBe(getPatrolBaseHpForTier(15));
+    expect(dungeon.enemies[0].type).toBe(tier17Data.name);
+    expect(dungeon.enemies[0].maxHp).toBe(getPatrolBaseHpForTier(17));
   });
 
   it('sanitizes invalid and non-integer floors to finite integers >= 1 with defined enemy variants and positive HP', () => {

@@ -101,6 +101,27 @@ function parseFactoredLinear(raw: string): { outer: number; inner: number } | nu
   return { outer, inner };
 }
 
+function parseSciNotation(raw: string): { mantissa: number; exponent: number } | null {
+  const cleaned = raw.replace(/\s+/g, '').toLowerCase();
+  const match = cleaned.match(/^(-?\d+(?:\.\d+)?)[×*x]10\^(-?\d+)$/);
+  if (!match) return null;
+  const mantissa = Number(match[1]);
+  const exponent = Number(match[2]);
+  if (!Number.isFinite(mantissa) || !Number.isInteger(exponent)) return null;
+  return { mantissa, exponent };
+}
+
+function parseSlopeIntercept(raw: string): { m: number; b: number } | null {
+  const cleaned = raw.replace(/\s+/g, '').replace(/\+-/g, '-').replace(/--/g, '+').toLowerCase();
+  const match = cleaned.match(/^y=(-?\d*)x(?:([+-]\d+))?$/);
+  if (!match) return null;
+  const mRaw = match[1];
+  const m = mRaw === '' ? 1 : mRaw === '-' ? -1 : Number(mRaw);
+  const b = match[2] !== undefined ? Number(match[2]) : 0;
+  if (!Number.isFinite(m) || !Number.isFinite(b)) return null;
+  return { m, b };
+}
+
 export function validateAnswer(
   submitted: string,
   expected: string | number,
@@ -132,6 +153,23 @@ export function validateAnswer(
     const expExpr = parseFactoredLinear(expTrimmed);
     if (!subExpr || !expExpr) return false;
     return subExpr.outer === expExpr.outer && subExpr.inner === expExpr.inner;
+  }
+
+  if (inputType === 'RADICAL_EXP' || parseSciNotation(expTrimmed) !== null) {
+    const subSci = parseSciNotation(subTrimmed);
+    const expSci = parseSciNotation(expTrimmed);
+    if (!subSci || !expSci) return false;
+    return (
+      Math.abs(subSci.mantissa - expSci.mantissa) < NUMERIC_EPSILON &&
+      subSci.exponent === expSci.exponent
+    );
+  }
+
+  if (inputType === 'SLOPE_INTERCEPT' || parseSlopeIntercept(expTrimmed) !== null) {
+    const subLine = parseSlopeIntercept(subTrimmed);
+    const expLine = parseSlopeIntercept(expTrimmed);
+    if (!subLine || !expLine) return false;
+    return subLine.m === expLine.m && subLine.b === expLine.b;
   }
 
   if (inputType === 'FRACTION' || expTrimmed.includes('/')) {

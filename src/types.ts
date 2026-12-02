@@ -195,7 +195,9 @@ export type InputType =
   | 'RATIO'
   | 'COORDINATE'
   | 'INEQUALITY'
-  | 'ALGEBRA_EXPR';
+  | 'ALGEBRA_EXPR'
+  | 'RADICAL_EXP'
+  | 'SLOPE_INTERCEPT';
 
 export interface SaveSlot {
   id: number;

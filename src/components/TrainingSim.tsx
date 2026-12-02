@@ -11,6 +11,8 @@ import {
 } from '../lib/combatLogic';
 import {
   formatAlgebraExprSlot,
+  formatSciNotationSlot,
+  formatSlopeInterceptSlot,
   getActiveChoices,
   getActiveMultiSelectOptions,
   getCurrentStep,
@@ -143,13 +145,19 @@ export const TrainingSim: React.FC<Props> = ({ variantId, onClose }) => {
       valueToSubmit = `${fractionInput.num}:${fractionInput.den}`;
     } else if (currentInputType === 'ALGEBRA_EXPR' && overrideInput === undefined) {
       valueToSubmit = formatAlgebraExprSlot(fractionInput.num, fractionInput.den);
+    } else if (currentInputType === 'RADICAL_EXP' && overrideInput === undefined) {
+      valueToSubmit = formatSciNotationSlot(fractionInput.num, fractionInput.den);
+    } else if (currentInputType === 'SLOPE_INTERCEPT' && overrideInput === undefined) {
+      valueToSubmit = formatSlopeInterceptSlot(fractionInput.num, fractionInput.den);
     }
 
     if (
       !valueToSubmit ||
       ((currentInputType === 'FRACTION' ||
         currentInputType === 'RATIO' ||
-        currentInputType === 'ALGEBRA_EXPR') &&
+        currentInputType === 'ALGEBRA_EXPR' ||
+        currentInputType === 'RADICAL_EXP' ||
+        currentInputType === 'SLOPE_INTERCEPT') &&
         overrideInput === undefined &&
         (!fractionInput.num || !fractionInput.den))
     ) {

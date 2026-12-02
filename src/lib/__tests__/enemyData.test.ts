@@ -30,6 +30,8 @@ describe('enemyData display formatters and boss intercepts', () => {
       'Expression Nexus',
       'Probability Grid',
       'Geometry Vault',
+      'Root Chamber',
+      'Linear Conduit',
     ];
 
     expected.forEach((title, idx) => {
@@ -45,7 +47,7 @@ describe('enemyData display formatters and boss intercepts', () => {
     // Out-of-range graceful handling
     expect(formatSectorName(0)).toBe('Surface Wastes');
     expect(formatSectorName(-5)).toBe('Surface Wastes');
-    expect(formatSectorName(99)).toBe('Geometry Vault');
+    expect(formatSectorName(99)).toBe('Linear Conduit');
     expect(formatSectorName(Number.NaN)).toBe('Surface Wastes');
     expect(formatSectorName('')).toBe('Surface Wastes');
   });
@@ -58,9 +60,10 @@ describe('enemyData display formatters and boss intercepts', () => {
     expect(formatEnemyName(1, 4, true)).toBe('Surface Wastes Apex Sentinel');
     expect(formatEnemyName(12, 4, true)).toBe('Rational Abyss Apex Sentinel');
     expect(formatEnemyName(15, 4, true)).toBe('Geometry Vault Apex Sentinel');
+    expect(formatEnemyName(17, 4, true)).toBe('Linear Conduit Apex Sentinel');
     expect(formatEnemyName(1, 99, false)).toBe('Surface Wastes Sentinel');
 
-    for (let tier = 1; tier <= 15; tier += 1) {
+    for (let tier = 1; tier <= 17; tier += 1) {
       for (const variantKey of Object.keys(ENEMY_TIERS[tier].variants)) {
         const name = formatEnemyName(tier, Number(variantKey), false);
         expect(name).not.toContain('_');
@@ -79,7 +82,7 @@ describe('enemyData display formatters and boss intercepts', () => {
     expect(formatEnemyName(2, Number.NEGATIVE_INFINITY, false)).toBe('Logic Core Sentinel');
   });
 
-  it('provides concise 1-2 line Grade 6-8 Boss Intercepts across Sectors 1-15 with Architect Key Seal milestones', () => {
+  it('provides concise 1-2 line Grade 6-8 Boss Intercepts across Sectors 1-17 with Architect Key Seal milestones', () => {
     const forbidden = [
       'dissociation',
       'synaptic pathways',
@@ -94,7 +97,7 @@ describe('enemyData display formatters and boss intercepts', () => {
       'RATIONAL_ABYSS',
     ];
 
-    for (let tier = 1; tier <= 15; tier += 1) {
+    for (let tier = 1; tier <= 17; tier += 1) {
       const intercept = getSectorBossIntercept(tier);
       expect(intercept.length).toBeGreaterThan(20);
       expect(intercept.length).toBeLessThan(200);

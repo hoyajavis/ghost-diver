@@ -90,7 +90,7 @@ Purely atmospheric fixtures and reactive floor tiles give the 5×5 Cradle a tact
 
 ## 4. The Datascape: Sectors & Sentinels
 
-Currently active across **15 Sectors (Floors 1–75)**, with **Floors 76–100 (Tiers 16–20)** designated as the remaining **Deep Sub-Strata** (`LOG_333`):
+Currently active across **17 Sectors (Floors 1–85)**, with **Floors 86–100 (Tiers 18–20)** designated as the final **Deep Sub-Strata** capstone (`LOG_333`):
 
 | Sector | Floors | Display Name (`formatSectorName`) · Internal ID (`enemyData.ts`) | Sentinel Domains |
 | :---: | :---: | :--- | :--- |
@@ -109,9 +109,11 @@ Currently active across **15 Sectors (Floors 1–75)**, with **Floors 76–100 (
 | **13** | 61–65 | **Expression Nexus** · `EXPRESSION_NEXUS` *(Deep Sub-Strata, `LOG_333`)* | Factoring Linear Expressions, Neg-Coeff Equations, Multi-Step Inequalities, Expression Equivalence |
 | **14** | 66–70 | **Probability Grid** · `PROBABILITY_GRID` | Simple Probability, Sample Spaces, Mean Absolute Deviation (MAD), Population Sampling |
 | **15** | 71–75 | **Geometry Vault** · `GEOMETRY_VAULT` | Scale Drawings, Circle Circumference & Area (`π ≈ 3`), Prism/Pyramid Volume, Cube Surface Area |
+| **16** | 76–80 | **Root Chamber** · `ROOT_CHAMBER` | Square Roots, Cube Roots, Scientific Notation (`a × 10^n`), Irrational Root Estimation |
+| **17** | 81–85 | **Linear Conduit** · `LINEAR_CONDUIT` | Slope from Two Points, Slope-Intercept Form (`y = mx + b`), Linear Functions, Y-Intercept |
 
 - **Title Case Display Names (`formatSectorName` / `formatEnemyName`):** Player-facing UI in `Dungeon.tsx`, `Combat.tsx`, `LockModal.tsx`, and `ArchivistStation.tsx` renders clean Title Case names (e.g., `Surface Wastes · Place Value`, `Surface Wastes Apex Sentinel`) while preserving internal `enemyData.ts` IDs.
-- **Apex Gatekeepers & Boss Intercepts (`getSectorBossIntercept`):** Every 5th floor (`F5, F10, ..., F75`) is guarded by a crowned **Apex Sentinel** (`*_APEX`) anchored to the **Exit Node**, protected by a segmented **Logic Shield** that must be cracked with conceptual checks before its core (`INT`) becomes `2× VULNERABLE`. Each Sector Apex transmits a 1–2 line **Boss Intercept** during its intro, with milestone Floors `5, 15, 30, 60` highlighting the 4 Architect Key Seals.
+- **Apex Gatekeepers & Boss Intercepts (`getSectorBossIntercept`):** Every 5th floor (`F5, F10, ..., F85`) is guarded by a crowned **Apex Sentinel** (`*_APEX`) anchored to the **Exit Node**, protected by a segmented **Logic Shield** that must be cracked with conceptual checks before its core (`INT`) becomes `2× VULNERABLE`. Each Sector Apex transmits a 1–2 line **Boss Intercept** during its intro, with milestone Floors `5, 15, 30, 60` highlighting the 4 Architect Key Seals.
 - **Secure Nodes (`Sanctuary`):** Located behind each 5th-floor Exit Node—stabilizes the neural link so the Diver can **Extract to Bunker** (banking Shards and Hint Packs) or **Descend Deeper**.
 
 ---

@@ -145,4 +145,27 @@ describe('answerValidator', () => {
       expect(validateAnswer('3x+12', '3(x+4)', { inputType: 'ALGEBRA_EXPR' })).toBe(false);
     });
   });
+
+  describe('RADICAL_EXP scientific notation', () => {
+    it('accepts ×, *, x separators and equivalent mantissa decimals while enforcing exact exponents', () => {
+      expect(validateAnswer('4.5×10^3', '4.5×10^3', { inputType: 'RADICAL_EXP' })).toBe(true);
+      expect(validateAnswer('4.50 * 10^3', '4.5×10^3', { inputType: 'RADICAL_EXP' })).toBe(true);
+      expect(validateAnswer('4x10^-3', '4×10^-3', { inputType: 'RADICAL_EXP' })).toBe(true);
+      expect(validateAnswer('4.5×10^4', '4.5×10^3', { inputType: 'RADICAL_EXP' })).toBe(false);
+      expect(validateAnswer('45×10^2', '4.5×10^3', { inputType: 'RADICAL_EXP' })).toBe(false);
+      expect(validateAnswer('4500', '4.5×10^3', { inputType: 'RADICAL_EXP' })).toBe(false);
+    });
+  });
+
+  describe('SLOPE_INTERCEPT linear equations', () => {
+    it('accepts equivalent slope-intercept formatting including +- and implicit 1/-1 slopes', () => {
+      expect(validateAnswer('y=2x+3', 'y=2x+3', { inputType: 'SLOPE_INTERCEPT' })).toBe(true);
+      expect(validateAnswer('y = 2x + -5', 'y=2x-5', { inputType: 'SLOPE_INTERCEPT' })).toBe(true);
+      expect(validateAnswer('y=1x+4', 'y=x+4', { inputType: 'SLOPE_INTERCEPT' })).toBe(true);
+      expect(validateAnswer('y=-1x-2', 'y=-x-2', { inputType: 'SLOPE_INTERCEPT' })).toBe(true);
+      expect(validateAnswer('y=3x+0', 'y=3x', { inputType: 'SLOPE_INTERCEPT' })).toBe(true);
+      expect(validateAnswer('y=3x+2', 'y=2x+3', { inputType: 'SLOPE_INTERCEPT' })).toBe(false);
+      expect(validateAnswer('2x+3', 'y=2x+3', { inputType: 'SLOPE_INTERCEPT' })).toBe(false);
+    });
+  });
 });

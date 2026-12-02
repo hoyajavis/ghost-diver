@@ -135,7 +135,7 @@ export function calculateSyncMatrixFpBonus(
   return Math.floor(Math.max(0, fp) * SYNC_MATRIX_FP_SHARD_RATIO);
 }
 
-const SECTOR_MASTERY_KEY_REGEX = /^(?:[1-9]|1[0-5])$/;
+const SECTOR_MASTERY_KEY_REGEX = /^(?:[1-9]|1[0-7])$/;
 
 export function recordSectorMastery(
   mastery: SectorMasteryMap,
@@ -164,7 +164,7 @@ export function recordSectorMastery(
     return next;
   }
 
-  const safeTier = Math.min(15, Math.max(1, Math.floor(tier)));
+  const safeTier = Math.min(17, Math.max(1, Math.floor(tier)));
   const current = next[safeTier] ?? { proceduralCorrect: 0, conceptualCorrect: 0 };
   next[safeTier] = {
     proceduralCorrect: current.proceduralCorrect + (kind === 'PROCEDURAL' ? 1 : 0),

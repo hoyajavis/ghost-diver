@@ -36,7 +36,7 @@ const MAX_SOLVE_SAMPLES = 50;
 const MAX_SOLVE_MS = 300_000;
 const TIER_VARIANT_KEY_REGEX = /^\d{1,2}-\d{1,2}$/;
 const ARCHETYPE_KEY_REGEX = /^[A-Z0-9_-]{1,32}$/;
-const SECTOR_MASTERY_KEY_REGEX = /^(?:[1-9]|1[0-5])$/;
+const SECTOR_MASTERY_KEY_REGEX = /^(?:[1-9]|1[0-7])$/;
 
 const VALID_RECON_BUFFS = new Set<ReconBuffType>([
   'START_FP_20',

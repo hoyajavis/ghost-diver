@@ -18,7 +18,7 @@ export type UpgradeType = keyof typeof MAX_UPGRADE_LEVELS;
 
 export const MAX_ENEMIES_PER_FLOOR = 5;
 export const APEX_HP_MULTIPLIER = 1.5;
-export const MAX_TIER = 15;
+export const MAX_TIER = 17;
 export const FLOORS_PER_SECTOR = 5;
 export const MAX_FLOOR = MAX_TIER * FLOORS_PER_SECTOR;
 export const SAFE_SPAWN_MIN_DISTANCE = 3;

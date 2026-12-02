@@ -403,11 +403,11 @@ Prefer **structured slot-based templates** over brittle free-text expression par
 
 ### Phase 6B — Grade 8 Foundations (Tiers 16–17 · Floors 76–85)
 *Outcome: Core Grade 8 algebraic & functional reasoning live.*
-- [ ] **Tier 16 (F76–80) — Roots & Scientific Notation (`8.EE`):** Perfect squares & square roots, perfect cubes & cube roots, standard ↔ scientific notation, estimating irrational roots (`√20`) between consecutive integers.
+- [x] **Tier 16 (F76–80) — Roots & Scientific Notation (`8.EE`):** Perfect squares & square roots, perfect cubes & cube roots, standard ↔ scientific notation, estimating irrational roots (`√20`) between consecutive integers.
   - *Revisits & Applies:* **T1** (Base-10 Place Value shifts) & **T9** (Exponents).
-- [ ] **Tier 17 (F81–85) — Linear Functions (`8.F`, `8.EE`):** Slope (`m`) from two points, writing `y = mx + b`, identifying functions vs. relations (Vertical Line Test), interpreting rate of change as steepness.
+- [x] **Tier 17 (F81–85) — Linear Functions (`8.F`, `8.EE`):** Slope (`m`) from two points, writing `y = mx + b`, identifying functions vs. relations (Vertical Line Test), interpreting rate of change as steepness.
   - *Revisits & Applies:* **T8** (4-Quadrant Coordinate Plane) & **T11** (Constant of Proportionality `k` vs. `y = mx + b`).
-- [ ] **Input & Engine Unlock:** Implement `RADICAL_EXP` (`[__] × 10^[__]`) and `SLOPE_INTERCEPT` (`y = [__]x + [__]`) / interactive `SLOPE_GRAPH` (with arrow-key parity) via the 5-file pipeline; raise floor cap to **Floor 85**.
+- [x] **Input & Engine Unlock:** Implement `RADICAL_EXP` (`[__] × 10^[__]`) and `SLOPE_INTERCEPT` (`y = [__]x + [__]`) structured slot inputs via the 5-file pipeline; raise floor cap to **Floor 85**.
 
 ---
 

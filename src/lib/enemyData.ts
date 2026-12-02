@@ -175,6 +175,28 @@ export const ENEMY_TIERS: Record<number, EnemyTierData> = {
       3: { id: 3, name: 'PRISM & PYRAMID VOLUME', fullName: 'GEOMETRY_VAULT (PRISM & PYRAMID VOLUME)' },
       4: { id: 4, name: 'SURFACE AREA', fullName: 'GEOMETRY_VAULT (SURFACE AREA)' }
     }
+  },
+  16: {
+    tier: 16,
+    name: 'ROOT_CHAMBER',
+    baseHp: 190,
+    variants: {
+      1: { id: 1, name: 'SQUARE ROOTS', fullName: 'ROOT_CHAMBER (SQUARE ROOTS)' },
+      2: { id: 2, name: 'CUBE ROOTS', fullName: 'ROOT_CHAMBER (CUBE ROOTS)' },
+      3: { id: 3, name: 'SCIENTIFIC NOTATION', fullName: 'ROOT_CHAMBER (SCIENTIFIC NOTATION)' },
+      4: { id: 4, name: 'IRRATIONAL ESTIMATES', fullName: 'ROOT_CHAMBER (IRRATIONAL ESTIMATES)' }
+    }
+  },
+  17: {
+    tier: 17,
+    name: 'LINEAR_CONDUIT',
+    baseHp: 205,
+    variants: {
+      1: { id: 1, name: 'SLOPE FROM POINTS', fullName: 'LINEAR_CONDUIT (SLOPE FROM POINTS)' },
+      2: { id: 2, name: 'SLOPE-INTERCEPT FORM', fullName: 'LINEAR_CONDUIT (SLOPE-INTERCEPT FORM)' },
+      3: { id: 3, name: 'LINEAR FUNCTIONS', fullName: 'LINEAR_CONDUIT (LINEAR FUNCTIONS)' },
+      4: { id: 4, name: 'FINDING Y-INTERCEPT', fullName: 'LINEAR_CONDUIT (FINDING Y-INTERCEPT)' }
+    }
   }
 };
 
@@ -190,7 +212,7 @@ function toTitleCaseLabel(raw: string): string {
 
 function clampEnemyTier(tier: number): number {
   if (typeof tier !== 'number' || !Number.isFinite(tier)) return 1;
-  return Math.min(15, Math.max(1, Math.floor(tier)));
+  return Math.min(17, Math.max(1, Math.floor(tier)));
 }
 
 export function formatSectorName(tierOrRaw: number | string): string {
@@ -248,6 +270,8 @@ const SECTOR_BOSS_INTERCEPTS: Record<number, string> = {
   13: 'Expression Nexus Apex: "Welcome to the Deep Sub-Strata, Diver! Pull out the common factor cleanly, or my algebra locks will hold."',
   14: 'Probability Grid Apex: "Odds shift on every floor down here. Read the sample space and prove your luck is really logic!"',
   15: 'Geometry Vault Apex: "Every room in the Cradle was drawn to scale. Measure my walls, crack my shield, and master Sector 15!"',
+  16: 'Root Chamber Apex: "Powers of ten hold these sub-strata together. Trace the roots and shift the decimal cleanly to break my shield!"',
+  17: 'Linear Conduit Apex: "Every signal down here climbs at a steady rate. Read the slope, lock the intercept, and clear Sector 17!"',
 };
 
 const SEAL_MILESTONE_FLOOR_TO_TIER: Record<number, number> = {

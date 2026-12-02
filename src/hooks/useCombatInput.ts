@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { InputType } from '../types';
-import { resolveRelationshipShortcutKey } from '../lib/inputUtils';
+import { isTwoSlotInputType, resolveRelationshipShortcutKey } from '../lib/inputUtils';
 
 interface UseCombatInputProps {
   showSystemMenu: boolean;
@@ -130,13 +130,7 @@ export function useCombatInput({
         return;
       }
 
-      if (
-        currentInputType === 'FRACTION' ||
-        currentInputType === 'RATIO' ||
-        currentInputType === 'ALGEBRA_EXPR' ||
-        currentInputType === 'RADICAL_EXP' ||
-        currentInputType === 'SLOPE_INTERCEPT'
-      ) {
+      if (isTwoSlotInputType(currentInputType)) {
         const allowedKeyPattern =
           currentInputType === 'RATIO'
             ? /^[0-9]$/

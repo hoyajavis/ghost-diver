@@ -1,3 +1,5 @@
+import { clampTier } from './tierBounds';
+
 export interface EnemyVariantData {
   id: number;
   name: string;
@@ -211,8 +213,7 @@ function toTitleCaseLabel(raw: string): string {
 }
 
 function clampEnemyTier(tier: number): number {
-  if (typeof tier !== 'number' || !Number.isFinite(tier)) return 1;
-  return Math.min(17, Math.max(1, Math.floor(tier)));
+  return clampTier(tier);
 }
 
 export function formatSectorName(tierOrRaw: number | string): string {

@@ -1,4 +1,5 @@
 import { NeuralChipId, SectorMasteryMap } from '../types';
+import { clampTier, isValidTierKey } from './tierBounds';
 
 export const MAX_EQUIPPED_CHIPS = 2;
 export const NEURAL_DAMPENER_SCAR_CHANCE = 0.4;
@@ -135,8 +136,6 @@ export function calculateSyncMatrixFpBonus(
   return Math.floor(Math.max(0, fp) * SYNC_MATRIX_FP_SHARD_RATIO);
 }
 
-const SECTOR_MASTERY_KEY_REGEX = /^(?:[1-9]|1[0-7])$/;
-
 export function recordSectorMastery(
   mastery: SectorMasteryMap,
   tier: number,
@@ -144,7 +143,7 @@ export function recordSectorMastery(
 ): SectorMasteryMap {
   const next: SectorMasteryMap = {};
   for (const [key, entry] of Object.entries(mastery)) {
-    if (!SECTOR_MASTERY_KEY_REGEX.test(key) || !entry) {
+    if (!isValidTierKey(key) || !entry) {
       continue;
     }
     const parsedKey = Number(key);
@@ -164,7 +163,7 @@ export function recordSectorMastery(
     return next;
   }
 
-  const safeTier = Math.min(17, Math.max(1, Math.floor(tier)));
+  const safeTier = clampTier(tier);
   const current = next[safeTier] ?? { proceduralCorrect: 0, conceptualCorrect: 0 };
   next[safeTier] = {
     proceduralCorrect: current.proceduralCorrect + (kind === 'PROCEDURAL' ? 1 : 0),
@@ -186,7 +185,7 @@ export function calculateGardenRestoration(
   let totalMasterySolves = 0;
   if (sectorMastery && typeof sectorMastery === 'object') {
     for (const [key, entry] of Object.entries(sectorMastery)) {
-      if (!SECTOR_MASTERY_KEY_REGEX.test(key) || !entry) {
+      if (!isValidTierKey(key) || !entry) {
         continue;
       }
       const proc =

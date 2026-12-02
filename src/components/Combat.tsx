@@ -49,9 +49,7 @@ import { getPatrolBaseHpForTier } from '../lib/dungeonLogic';
 import { hasEquippedChip, NEURAL_CHIP_MAP, recordSectorMastery } from '../lib/loadoutChips';
 import { RECON_BUFF_RUN_TOKENS, removeRunBuff } from '../lib/signalSweepLogic';
 import {
-  formatAlgebraExprSlot,
-  formatSciNotationSlot,
-  formatSlopeInterceptSlot,
+  assembleSubmittedAnswer,
   getActiveChoices,
   getActiveMultiSelectOptions,
   getCurrentStep,
@@ -366,32 +364,16 @@ export const Combat: React.FC<Props> = ({
   const handleSubmit = (overrideInput?: string) => {
     if (feedback !== 'IDLE' || isIntro) return;
 
-    let valueToSubmit = overrideInput !== undefined ? overrideInput : input;
-
-    if (activeMultiSelectOptions && overrideInput === undefined) {
-      valueToSubmit = formatMultiSelectAnswer(selectedOptions);
-    } else if (currentInputType === 'FRACTION' && overrideInput === undefined) {
-      valueToSubmit = `${fractionInput.num}/${fractionInput.den}`;
-    } else if (currentInputType === 'RATIO' && overrideInput === undefined) {
-      valueToSubmit = `${fractionInput.num}:${fractionInput.den}`;
-    } else if (currentInputType === 'ALGEBRA_EXPR' && overrideInput === undefined) {
-      valueToSubmit = formatAlgebraExprSlot(fractionInput.num, fractionInput.den);
-    } else if (currentInputType === 'RADICAL_EXP' && overrideInput === undefined) {
-      valueToSubmit = formatSciNotationSlot(fractionInput.num, fractionInput.den);
-    } else if (currentInputType === 'SLOPE_INTERCEPT' && overrideInput === undefined) {
-      valueToSubmit = formatSlopeInterceptSlot(fractionInput.num, fractionInput.den);
-    }
-
-    if (
-      !valueToSubmit ||
-      ((currentInputType === 'FRACTION' ||
-        currentInputType === 'RATIO' ||
-        currentInputType === 'ALGEBRA_EXPR' ||
-        currentInputType === 'RADICAL_EXP' ||
-        currentInputType === 'SLOPE_INTERCEPT') &&
-        overrideInput === undefined &&
-        (!fractionInput.num || !fractionInput.den))
-    ) {
+    const valueToSubmit = assembleSubmittedAnswer({
+      currentInputType,
+      input,
+      overrideInput,
+      slotInput: fractionInput,
+      selectedOptions,
+      isMultiSelect: Boolean(activeMultiSelectOptions),
+      formatMultiSelect: formatMultiSelectAnswer,
+    });
+    if (!valueToSubmit) {
       return;
     }
 

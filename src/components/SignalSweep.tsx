@@ -6,6 +6,7 @@ import {
   MISS_REVEAL_MS,
 } from '../lib/combatLogic';
 import {
+  assembleSubmittedAnswer,
   getActiveChoices,
   getActiveMultiSelectOptions,
   getExpectedAnswer,
@@ -184,21 +185,16 @@ export const SignalSweep: React.FC<SignalSweepProps> = ({
   const handleSubmit = (overrideInput?: string) => {
     if (phase !== 'PLAYING' || feedback !== 'IDLE') return;
 
-    let valueToSubmit = overrideInput !== undefined ? overrideInput : input;
-    if (activeMultiSelectOptions && overrideInput === undefined) {
-      valueToSubmit = formatMultiSelectAnswer(selectedOptions);
-    } else if (currentInputType === 'FRACTION' && overrideInput === undefined) {
-      valueToSubmit = `${fractionInput.num}/${fractionInput.den}`;
-    } else if (currentInputType === 'RATIO' && overrideInput === undefined) {
-      valueToSubmit = `${fractionInput.num}:${fractionInput.den}`;
-    }
-
-    if (
-      !valueToSubmit ||
-      ((currentInputType === 'FRACTION' || currentInputType === 'RATIO') &&
-        overrideInput === undefined &&
-        (!fractionInput.num || !fractionInput.den))
-    ) {
+    const valueToSubmit = assembleSubmittedAnswer({
+      currentInputType,
+      input,
+      overrideInput,
+      slotInput: fractionInput,
+      selectedOptions,
+      isMultiSelect: Boolean(activeMultiSelectOptions),
+      formatMultiSelect: formatMultiSelectAnswer,
+    });
+    if (!valueToSubmit) {
       return;
     }
 

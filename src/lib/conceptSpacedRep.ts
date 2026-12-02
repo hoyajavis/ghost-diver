@@ -7,12 +7,11 @@ import {
   LeitnerBox,
   PlayerStats,
 } from '../types';
+import { clampConceptTier, isValidConceptTierKey } from './tierBounds';
 
 export const LEITNER_INTERVALS = [1, 3, 6, 12, 24] as const;
 export const MAX_LEITNER_BOX: LeitnerBox = 4;
 export const DUE_CONCEPT_WEIGHT = 0.65;
-
-const CONCEPT_TIER_REGEX = /^(?:0|[1-9]|1[0-7])$/;
 
 export interface ConceptOutcome {
   tier: number;
@@ -31,11 +30,6 @@ export interface WeightedConceptSelectionOptions {
   excludeKeys?: ReadonlySet<string>;
   dueWeight?: number;
   rng?: () => number;
-}
-
-function clampConceptTier(tier: number): number {
-  if (!Number.isFinite(tier)) return 1;
-  return Math.max(0, Math.min(17, Math.floor(tier)));
 }
 
 function toLeitnerBox(value: number): LeitnerBox {
@@ -62,7 +56,7 @@ export function parseConceptKey(
   if (parts.length !== 2) return null;
 
   const [tierRaw, archetypeRaw] = parts;
-  if (!CONCEPT_TIER_REGEX.test(tierRaw)) return null;
+  if (!isValidConceptTierKey(tierRaw)) return null;
   if (!validArchetypes.has(archetypeRaw as ConceptualArchetype)) return null;
 
   return {

@@ -8,6 +8,7 @@ import { Dungeon } from '../src/components/Dungeon';
 import { HomeBase } from '../src/components/HomeBase';
 import { LockModal } from '../src/components/LockModal';
 import { TrainingSim } from '../src/components/TrainingSim';
+import { ENEMY_TIERS } from '../src/lib/enemyData';
 import {
   exportAnonymizedCacheData,
   hydrateSaveData,
@@ -15,6 +16,7 @@ import {
   resetMemoryCacheForTests,
   toPersistedSaveData,
 } from '../src/lib/storage';
+import { MAX_FLOOR, MAX_TIER } from '../src/lib/tierBounds';
 import {
   buildSavePayload,
   closeHomeStation,
@@ -151,7 +153,7 @@ describe('Tier 2 E2E — Boundary & Corner Cases (F1–F10)', () => {
       const high = toPersistedSaveData(
         hydrateSaveData(buildSavePayload({ maxExtractedFloor: 999, floor60ApexCleared: false }))!
       ) as unknown as Record<string, unknown>;
-      expect(high.maxExtractedFloor).toBe(85);
+      expect(high.maxExtractedFloor).toBe(MAX_FLOOR);
       expect(high.floor60ApexCleared).toBe(false);
     });
   });
@@ -567,29 +569,15 @@ describe('Tier 2 E2E — Boundary & Corner Cases (F1–F10)', () => {
       }
     });
 
-    it('F5.B2: zero raw screaming-snake tokens leak in Combat across all 12 sectors', () => {
-      const rawTokens = [
-        'SURFACE_WASTES',
-        'LOGIC_CORE',
-        'DATA_VAULTS',
-        'THE_ARCHIVE',
-        'NEURAL_NETWORK',
-        'QUANTUM_CORE',
-        'SYNAPSE_RELAY',
-        'VOID_WALKER',
-        'CHRONO_WRAITH',
-        'OMEGA_CONSTRUCT',
-        'PROPORTION_MATRIX',
-        'RATIONAL_ABYSS',
-        '_APEX',
-        'PRIME_COMPOSITE',
-      ];
-      for (let tier = 1; tier <= 12; tier++) {
+    it('F5.B2: zero raw screaming-snake tokens leak in Combat across all active sectors', () => {
+      const sectorNames = Array.from({ length: MAX_TIER }, (_, i) => ENEMY_TIERS[i + 1].name);
+      const rawTokens = [...sectorNames, '_APEX', 'PRIME_COMPOSITE'];
+      for (let tier = 1; tier <= MAX_TIER; tier++) {
         const view = renderWithMotion(
           <Combat
             stats={makePlayerStats()}
             enemy={makeEnemy({
-              type: `${rawTokens[tier - 1]}_APEX`,
+              type: `${sectorNames[tier - 1]}_APEX`,
               variant: 1,
               isApex: true,
               shieldLayers: 1,
@@ -611,8 +599,11 @@ describe('Tier 2 E2E — Boundary & Corner Cases (F1–F10)', () => {
       }
     });
 
-    it('F5.B3: zero raw screaming-snake tokens leak in Dungeon across all 12 sectors', () => {
-      for (let tier = 1; tier <= 12; tier++) {
+    it('F5.B3: zero raw screaming-snake tokens leak in Dungeon across all active sectors', () => {
+      const rawPattern = new RegExp(
+        Array.from({ length: MAX_TIER }, (_, i) => ENEMY_TIERS[i + 1].name).join('|')
+      );
+      for (let tier = 1; tier <= MAX_TIER; tier++) {
         const view = renderWithMotion(
           <Dungeon
             dungeon={makeDungeonState({ floor: (tier - 1) * 5 + 1, tier })}
@@ -622,7 +613,7 @@ describe('Tier 2 E2E — Boundary & Corner Cases (F1–F10)', () => {
           />
         );
         const text = document.body.textContent ?? '';
-        expect(text).not.toMatch(/SURFACE_WASTES|LOGIC_CORE|DATA_VAULTS|THE_ARCHIVE|NEURAL_NETWORK|QUANTUM_CORE|SYNAPSE_RELAY|VOID_WALKER|CHRONO_WRAITH|OMEGA_CONSTRUCT|PROPORTION_MATRIX|RATIONAL_ABYSS/);
+        expect(text).not.toMatch(rawPattern);
         view.unmount();
       }
     });

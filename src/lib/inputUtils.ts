@@ -75,6 +75,67 @@ export function formatSlopeInterceptSlot(slope: string, intercept: string): stri
   return `y=${cleanSlope}x+${cleanIntercept}`;
 }
 
+export function isTwoSlotInputType(inputType: InputType): boolean {
+  return (
+    inputType === 'FRACTION' ||
+    inputType === 'RATIO' ||
+    inputType === 'ALGEBRA_EXPR' ||
+    inputType === 'RADICAL_EXP' ||
+    inputType === 'SLOPE_INTERCEPT'
+  );
+}
+
+export interface AssembleSubmittedAnswerParams {
+  currentInputType: InputType;
+  input: string;
+  overrideInput?: string;
+  slotInput: { num: string; den: string };
+  selectedOptions?: string[];
+  isMultiSelect?: boolean;
+  formatMultiSelect?: (selected: string[]) => string;
+}
+
+export function assembleSubmittedAnswer({
+  currentInputType,
+  input,
+  overrideInput,
+  slotInput,
+  selectedOptions = [],
+  isMultiSelect = false,
+  formatMultiSelect = (opts) => opts.join(','),
+}: AssembleSubmittedAnswerParams): string | null {
+  if (overrideInput !== undefined) {
+    return overrideInput ? overrideInput : null;
+  }
+
+  if (isMultiSelect) {
+    const formatted = formatMultiSelect(selectedOptions);
+    return formatted ? formatted : null;
+  }
+
+  if (isTwoSlotInputType(currentInputType)) {
+    if (!slotInput.num || !slotInput.den) {
+      return null;
+    }
+    switch (currentInputType) {
+      case 'FRACTION':
+        return `${slotInput.num}/${slotInput.den}`;
+      case 'RATIO':
+        return `${slotInput.num}:${slotInput.den}`;
+      case 'ALGEBRA_EXPR':
+        return formatAlgebraExprSlot(slotInput.num, slotInput.den) || null;
+      case 'RADICAL_EXP':
+        return formatSciNotationSlot(slotInput.num, slotInput.den) || null;
+      case 'SLOPE_INTERCEPT':
+        return formatSlopeInterceptSlot(slotInput.num, slotInput.den) || null;
+      default:
+        return null;
+    }
+  }
+
+  return input ? input : null;
+}
+
 export function inferInputType(problem: MathProblem, currentStep: MathStep | null): InputType {
   if (currentStep) {
     if (currentStep.inputType) return currentStep.inputType;

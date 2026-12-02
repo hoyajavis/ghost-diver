@@ -33,10 +33,11 @@ const LEGACY_SAVE_KEY_PREFIX = 'extraction_academy_save_';
 const ANON_ID_KEY = 'ghost_diver_anon_id';
 const TELEMETRY_KEY = 'ghost_diver_telemetry_v1';
 const MAX_SOLVE_SAMPLES = 50;
+import { isValidTierKey } from './tierBounds';
+
 const MAX_SOLVE_MS = 300_000;
 const TIER_VARIANT_KEY_REGEX = /^\d{1,2}-\d{1,2}$/;
 const ARCHETYPE_KEY_REGEX = /^[A-Z0-9_-]{1,32}$/;
-const SECTOR_MASTERY_KEY_REGEX = /^(?:[1-9]|1[0-7])$/;
 
 const VALID_RECON_BUFFS = new Set<ReconBuffType>([
   'START_FP_20',
@@ -387,7 +388,7 @@ export function sanitizeSectorMastery(raw: unknown): SectorMasteryMap {
   if (!isRecord(raw)) return {};
   const result: SectorMasteryMap = {};
   for (const [key, value] of Object.entries(raw)) {
-    if (!SECTOR_MASTERY_KEY_REGEX.test(key)) continue;
+    if (!isValidTierKey(key)) continue;
     if (!isRecord(value)) continue;
     const proceduralCorrect = toNonNegativeInt(value.proceduralCorrect, 0);
     const conceptualCorrect = toNonNegativeInt(value.conceptualCorrect, 0);

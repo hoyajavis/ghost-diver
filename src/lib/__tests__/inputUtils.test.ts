@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MathProblem } from '../../types';
 import {
+  assembleSubmittedAnswer,
   getActiveChoices,
   getActiveMultiSelectOptions,
   getCurrentStep,
@@ -9,6 +10,7 @@ import {
   hasProblemSteps,
   INCLUSIVE_RELATIONSHIP_SYMBOLS,
   inferInputType,
+  isTwoSlotInputType,
   RELATIONSHIP_SYMBOLS,
   resolveRelationshipShortcutKey,
 } from '../inputUtils';
@@ -170,5 +172,43 @@ describe('resolveRelationshipShortcutKey', () => {
     expect(resolveRelationshipShortcutKey('5', true, true)).toBeNull();
     expect(resolveRelationshipShortcutKey('Escape', false, false)).toBeNull();
     expect(resolveRelationshipShortcutKey('Escape', true, true)).toBeNull();
+  });
+});
+
+describe('assembleSubmittedAnswer & isTwoSlotInputType', () => {
+  it('identifies all 5 two-slot input types and assembles formatted answers or rejects empty slots', () => {
+    expect(isTwoSlotInputType('FRACTION')).toBe(true);
+    expect(isTwoSlotInputType('RATIO')).toBe(true);
+    expect(isTwoSlotInputType('ALGEBRA_EXPR')).toBe(true);
+    expect(isTwoSlotInputType('RADICAL_EXP')).toBe(true);
+    expect(isTwoSlotInputType('SLOPE_INTERCEPT')).toBe(true);
+    expect(isTwoSlotInputType('NUMPAD')).toBe(false);
+
+    expect(
+      assembleSubmittedAnswer({ currentInputType: 'FRACTION', input: '', slotInput: { num: '3', den: '4' } })
+    ).toBe('3/4');
+    expect(
+      assembleSubmittedAnswer({ currentInputType: 'RATIO', input: '', slotInput: { num: '2', den: '5' } })
+    ).toBe('2:5');
+    expect(
+      assembleSubmittedAnswer({ currentInputType: 'ALGEBRA_EXPR', input: '', slotInput: { num: '3', den: '-4' } })
+    ).toBe('3(x-4)');
+    expect(
+      assembleSubmittedAnswer({ currentInputType: 'RADICAL_EXP', input: '', slotInput: { num: '4.5', den: '-3' } })
+    ).toBe('4.5×10^-3');
+    expect(
+      assembleSubmittedAnswer({ currentInputType: 'SLOPE_INTERCEPT', input: '', slotInput: { num: '-2', den: '5' } })
+    ).toBe('y=-2x+5');
+    expect(
+      assembleSubmittedAnswer({ currentInputType: 'SLOPE_INTERCEPT', input: '', slotInput: { num: '2', den: '' } })
+    ).toBeNull();
+    expect(
+      assembleSubmittedAnswer({
+        currentInputType: 'NUMPAD',
+        input: '',
+        overrideInput: 'Choice A',
+        slotInput: { num: '', den: '' },
+      })
+    ).toBe('Choice A');
   });
 });

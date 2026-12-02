@@ -12,6 +12,7 @@ import { ProblemInputRouter } from '../src/components/inputs/ProblemInputRouter'
 import { useCombatInput } from '../src/hooks/useCombatInput';
 import { validateAnswer } from '../src/lib/answerValidator';
 import { hydrateSaveData, INITIAL_STATS, resetMemoryCacheForTests } from '../src/lib/storage';
+import { MAX_FLOOR } from '../src/lib/tierBounds';
 import { PlayerStats } from '../src/types';
 import {
   advanceTestTime,
@@ -614,11 +615,11 @@ describe('Tier 5 E2E — Adversarial Engine, State-Machine & UI Hardening', () =
     expect(readPersistedSlot(1)?.floor60ApexCleared).toBe(true);
   });
 
-  it('T5.5: Floor 85 Sanctuary blocks descending to Floor 86 while Bank & Exit extracts cleanly', async () => {
+  it('T5.5: MAX_FLOOR Sanctuary blocks descending past max depth while Bank & Exit extracts cleanly', async () => {
     const onBankAndExit = vi.fn();
     const onDiveDeeper = vi.fn();
     const stats = makePlayerStats({
-      maxExtractedFloor: 85,
+      maxExtractedFloor: MAX_FLOOR,
       floor60ApexCleared: true,
       runKnowledge: 120,
     });
@@ -626,7 +627,7 @@ describe('Tier 5 E2E — Adversarial Engine, State-Machine & UI Hardening', () =
     renderWithMotion(
       <Sanctuary
         stats={stats}
-        floor={85}
+        floor={MAX_FLOOR}
         onBankAndExit={onBankAndExit}
         onDiveDeeper={onDiveDeeper}
       />
@@ -663,7 +664,7 @@ describe('Tier 5 E2E — Adversarial Engine, State-Machine & UI Hardening', () =
 
     const hydrated = hydrateSaveData(adversarialRaw);
     expect(hydrated).not.toBeNull();
-    expect(hydrated!.maxExtractedFloor).toBe(85);
+    expect(hydrated!.maxExtractedFloor).toBe(MAX_FLOOR);
     expect(hydrated!.fieldProgress?.divesCompleted).toBe(2);
     expect(hydrated!.fieldProgress?.combatsWon).toBe(0);
     expect(hydrated!.fieldProgress?.shieldBreaks).toBe(0);

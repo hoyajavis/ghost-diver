@@ -356,21 +356,73 @@ Each phase below ends with a **mandatory Playtest Gate**. Do not start the next 
 
 ---
 
-## Phase 6: Deep Sub-Strata Expansion (Category 6 — Tiers 13–20 & Advanced Inputs)
+## Phase 5.6: Curriculum Accuracy & Cross-Sector Interleaving ("Echo Sentinels")
 
-**Goal:** Build Tiers 13–20 (Floors 61–100 from `curriculum-extension-plan.md`) *native* to the new architecture from day one—so every new tier launches with Friendly Numbers, Combo Chains, Conceptual Generators, distance-aware floor layouts, and targeted tactile inputs already baked in.
+**Goal:** Align public educator documentation with live curriculum coverage (**Grades 4–6 + Early Grade 7, Floors 1–60**) and close the cross-sector review gap inside dungeon dives so earlier skills stay active as players push into deeper Sectors.
 
-### Generators, UI & Standardized Input Pipeline (`input_roadmap.md` Alignment)
-- [ ] **Native Tiers 13–20 Generators:** Author procedural + conceptual generators for Tiers 13–20 using mental-friendly bounds, `complexity: 'QUICK' | 'COMBO'`, self-contained `MathStep` breadcrumbs/clues, and tier-matched conceptual archetypes from day one.
-- [ ] **De-Risked Advanced Inputs via the 5-File Pipeline:** Prefer **structured slot-based templates** over brittle free-text expression parsing (`ALGEBRA_EXPR` slots like `[__](x + [__])` and `y = [__]x + [__]`, `RADICAL_EXP` slots like `[__] × 10^[__]`, `SLOPE_GRAPH` Interactive Slope-Intercept / Transformation Grid, and `SYSTEMS` Multi-Line `(x, y)` Terminal):
-  1. Register in `InputType` union (`src/types.ts`).
-  2. Add inference rules in `inferInputType()` (`src/lib/inputUtils.ts`).
-  3. Add deterministic slot/equivalence grading + unit tests in `src/lib/answerValidator.ts`.
-  4. Build responsive touch/desktop input widget in `src/components/inputs/` and mount in `ProblemInputRouter.tsx`.
-  5. Add full keyboard accessibility in `src/hooks/useCombatInput.ts` (including arrow-key point placement & toggle for `SLOPE_GRAPH` so keyboard and touch parity is preserved).
+### Public Docs & Educator Alignment
+- [ ] **Truth-in-Labeling Sync (`README.md`, `EDUCATOR_GUIDE.md`, GitHub repo description):** Clearly distinguish **Currently Live** coverage (Grades 4–6 complete + Grade 7 `7.RP`/`7.NS`, Floors 1–60) from **Planned Deep Sub-Strata** coverage (Grade 7 completion `7.EE`/`7.SP`/`7.G` and Grade 8 `8.EE`/`8.F`/`8.G`/`8.SP`, Floors 61–100).
+- [ ] **Vertical Transfer Mapping (`EDUCATOR_GUIDE.md`):** Add a **"Revisits / Transfers From"** column to the curriculum table showing how higher Sectors apply earlier skills in new contexts (e.g., Ratios → Scale Drawings → Slope; Coordinate Plane → Linear Functions → Transformations) and how within-sector spiral review + Signal Sweep spaced repetition work together.
+
+### Cross-Sector Interleaving in Dives (`mapGen.ts`, `combatLogic.ts`, `Combat.tsx`, `Dungeon.tsx`)
+- [ ] **Echo Sentinels (15–20% on Floors 2–4 of Sector 2+):**
+  - Occasionally spawn one patrol per floor as an **Echo Sentinel** drawn from a strictly earlier Sector (`1 .. tier - 1`), weighted toward Sectors with lower `sectorMastery` or due `conceptSchedule` cards.
+  - Anchor to `LOG_333` (*echoes of older code bleeding through the grid*) with a subtle visual tag (`Echo · Surface Wastes`) and a small bonus Shard payout—providing natural interleaved review *during* dives without adding menu clutter or slowing progression.
+  - Ensure Echo Sentinels never replace Floor 1 Concept Primers or Floor 5 Apex Gatekeepers.
+
+### Playtest Gate 5.6: "Interleaving & Documentation Clarity Check"
+- Verify Echo Sentinels feel like rewarding throwback encounters (not jarring difficulty spikes) and that educators can verify exact live vs. planned grade coverage at a glance.
+
+---
+
+## Phase 6: Deep Sub-Strata Expansion (Floors 61–100 — Tiers 13–20 & Advanced Inputs)
+
+**Goal:** Deliver the remaining Grade 7 standards and the full Grade 8 curriculum (`curriculum-extension-plan.md`) in **3 incremental, shippable slices**—building every new tier *native* to Friendly Numbers (3–12s mental math), Combo Chains, Conceptual Generators, explicit vertical transfer callbacks, and structured slot-based inputs (`input_roadmap.md`) from day one.
+
+### Standardized 5-File Input Pipeline (`input_roadmap.md` Alignment)
+Prefer **structured slot-based templates** over brittle free-text expression parsing. Every new `InputType` follows the same 5-file pipeline:
+1. Register in `InputType` union (`src/types.ts`).
+2. Add inference rules in `inferInputType()` (`src/lib/inputUtils.ts`).
+3. Add deterministic slot/equivalence grading + unit tests in `src/lib/answerValidator.ts`.
+4. Build responsive touch/desktop input widget in `src/components/inputs/` and mount in `ProblemInputRouter.tsx`.
+5. Add full keyboard accessibility in `src/hooks/useCombatInput.ts` (preserving full touch + keyboard parity).
+
+---
+
+### Phase 6A — Grade 7 Completion (Tiers 13–15 · Floors 61–75)
+*Outcome: Grades 4–7 are 100% covered.*
+- [ ] **Tier 13 (F61–65) — Advanced Expressions & Equations (`7.EE`):** Factoring linear expressions (`3x + 12 = 3(x + 4)`), two-step equations with negative coefficients, multi-step inequalities, expression vs. equation conceptual checks.
+  - *Revisits & Applies:* **T2** (Factors / GCF) & **T9–10** (Algebraic Equations & Inequalities).
+- [ ] **Tier 14 (F66–70) — Statistics & Probability (`7.SP`):** Theoretical vs. experimental probability, sample spaces (tables/trees), comparing populations via Mean Absolute Deviation (MAD), small-sample prediction checks.
+  - *Revisits & Applies:* **T4/T6** (Fractions & Decimals) & **T10** (Mean / Median / Range).
+- [ ] **Tier 15 (F71–75) — Scale & 3D Geometry (`7.G`):** Scale drawings, circumference & area of circles (using friendly `π ≈ 3` or `π` terms), volume & surface area of right prisms and pyramids, `r²` scaling intuition.
+  - *Revisits & Applies:* **T7** (Ratios & Unit Rates) & **T5** (Rectangular Prism Volume).
+- [ ] **Input & Engine Unlock:** Implement `ALGEBRA_EXPR` structured slot input (e.g., `[__](x + [__])`), expand `ENEMY_TIERS` / `sectorMastery` / `conceptSpacedRep` bounds to Tier 15, and raise floor cap from `60` to **Floor 75**.
+
+---
+
+### Phase 6B — Grade 8 Foundations (Tiers 16–17 · Floors 76–85)
+*Outcome: Core Grade 8 algebraic & functional reasoning live.*
+- [ ] **Tier 16 (F76–80) — Roots & Scientific Notation (`8.EE`):** Perfect squares & square roots, perfect cubes & cube roots, standard ↔ scientific notation, estimating irrational roots (`√20`) between consecutive integers.
+  - *Revisits & Applies:* **T1** (Base-10 Place Value shifts) & **T9** (Exponents).
+- [ ] **Tier 17 (F81–85) — Linear Functions (`8.F`, `8.EE`):** Slope (`m`) from two points, writing `y = mx + b`, identifying functions vs. relations (Vertical Line Test), interpreting rate of change as steepness.
+  - *Revisits & Applies:* **T8** (4-Quadrant Coordinate Plane) & **T11** (Constant of Proportionality `k` vs. `y = mx + b`).
+- [ ] **Input & Engine Unlock:** Implement `RADICAL_EXP` (`[__] × 10^[__]`) and `SLOPE_INTERCEPT` (`y = [__]x + [__]`) / interactive `SLOPE_GRAPH` (with arrow-key parity) via the 5-file pipeline; raise floor cap to **Floor 85**.
+
+---
+
+### Phase 6C — Grade 8 Capstone (Tiers 18–20 · Floors 86–100)
+*Outcome: Full 100-Floor Grades 4–8 curriculum complete.*
+- [ ] **Tier 18 (F86–90) — Systems of Equations (`8.EE.C`):** Solving systems by graphing intersections, substitution, classifying 1 / 0 / infinite solutions, interpreting shared points on two data streams.
+  - *Revisits & Applies:* **T10** (Two-Step Equations) & **T17** (Linear Functions).
+- [ ] **Tier 19 (F91–95) — Geometric Transformations (`8.G.A`):** Translations, reflections across axes, 90°/180° rotations about the origin, dilations by scale factor, congruence vs. similarity checks.
+  - *Revisits & Applies:* **T8** (Coordinate Plane) & **T15** (Scale Factor).
+- [ ] **Tier 20 (F96–100) — The Root Breach (`8.G.B`, `8.G.C`, `8.SP`):** Pythagorean Theorem (friendly triples), coordinate distance, volume of cones/cylinders/spheres, interpreting scatter plots & lines of best fit, multi-domain synthesis checks.
+  - *Revisits & Applies:* Capstone synthesis across **T8** (Coordinates), **T15** (3D Volume), **T16** (Roots), and **T17** (Linear Trend).
+- [ ] **Input & Engine Unlock:** Implement `SYSTEMS` `(x, y)` dual-slot terminal and transformation controls via the 5-file pipeline; expand `ENEMY_TIERS` / `sectorMastery` / `conceptSpacedRep` bounds to Tier 20 and raise floor cap to **Floor 100**.
 
 ### Playtest Gate 6: "Grade 7–8 Capstone Validation"
-- Verify that advanced algebra, functions, systems, and geometric transformations preserve the fast, tactile, paper-free game feel, keyboard/touch ergonomics, and balanced 5-floor pacing established in Phases 1–5.
+- Verify that advanced algebra, functions, systems, and geometric transformations preserve the fast, tactile, paper-free game feel (3–12s mental math), keyboard/touch parity, explicit vertical transfer, and balanced 5-floor pacing established in Phases 1–5.
 
 ---
 
@@ -385,4 +437,7 @@ Each phase below ends with a **mandatory Playtest Gate**. Do not start the next 
 | **4.5** | **Conceptual Variety & Spaced Repetition** | 8th archetype (`EFFECT_OF_CHANGE`), 72+ tier templates (6+/tier) + cross-tier pool; Leitner `conceptSchedule` in `storage.ts` allow-list | Shared across Meditation/Focus Scan/Locks/Shields/Sweep; universal anti-repeat dedup; zero-nag silent spaced repetition | *"Are repeats gone, and do missed concepts resurface naturally?"* |
 | **5** | **Neural Loadout Chips & Mastery** | `unlockedChips`, `equippedChips`, `sectorMastery` allow-list migration; `GardenStation` lifetime fix | 2-slot Chip Picker (`DiveStation`); Sector Mastery readout; code-splitting + component tests | *"Do loadout chips deepen build identity without menu bloat or avoidance?"* |
 | **5.5** | **Cradle Hub, Crew Requests & Narrative (Slices 1–4)** | `SAVE_SCHEMA_VERSION = 7` (`claimedCrewRequests`, `seenOnboardingCallouts`, `fieldProgress`, `floor60ApexCleared`, `wakeUpBroadcastSeen`) | Cold-open, 5 Living Props, staggered crew, 12 Field Requests + `!` alerts, 4 contextual callouts, 4 Architect Key Seals + Wake-Up Broadcast, Title Case sector/enemy names | *"Does the Cradle feel alive and teach mechanics naturally without walls of text?"* |
-| **6** | **Deep Sub-Strata** (Cat. 6) | Native Friendly + Combo + Conceptual Tiers 13–20 | 5-file `InputType` pipeline for structured Algebra/Radical slots, Interactive Graph (keyboard parity), Systems Terminal | *"Does the system scale cleanly to 8th-grade math?"* |
+| **5.6** | **Curriculum Accuracy & Echo Sentinels** | Cross-sector Echo Sentinel spawns (15–20% on F2–4 of S2+) weighted by `sectorMastery`/`conceptSchedule`; accurate live vs. planned docs | Subtle `Echo` Sentinel tag + bonus Shards; `Revisits / Transfers From` column in `EDUCATOR_GUIDE.md` | *"Do earlier skills stay fresh during deeper dives, and do docs match live scope?"* |
+| **6A** | **Grade 7 Completion (T13–15, F61–75)** | Native Friendly + Combo + Conceptual Tiers 13–15 (`7.EE`, `7.SP`, `7.G`) with transfer links to T2, T4–7, T9–10 | `ALGEBRA_EXPR` structured slot input via 5-file pipeline; raise cap to Floor 75 | *"Are Grades 4–7 completely covered without losing 3–12s mental-math flow?"* |
+| **6B** | **Grade 8 Foundations (T16–17, F76–85)** | Native Tiers 16–17 (`8.EE`, `8.F`) with transfer links to T1, T8, T9, T11 | `RADICAL_EXP` & `SLOPE_INTERCEPT` / `SLOPE_GRAPH` (keyboard parity); raise cap to Floor 85 | *"Do roots, scientific notation, and linear functions feel tactile and paper-free?"* |
+| **6C** | **Grade 8 Capstone (T18–20, F86–100)** | Native Tiers 18–20 (`8.EE.C`, `8.G`, `8.SP`) synthesizing T8, T10, T15–17 | `SYSTEMS` `(x, y)` terminal & transformation controls; raise cap to Floor 100 | *"Does the full 100-floor Grades 4–8 arc scale cleanly?"* |

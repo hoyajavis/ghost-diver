@@ -1,11 +1,22 @@
 import React from 'react';
 import { NeuralChipId, OnboardingCalloutId, PlayerStats } from '../../types';
-import { clampFloor, getDiveCost, MAX_FLOOR, MAX_TIER } from '../../lib/dungeonLogic';
+import { clampFloor, getDiveCost, getTierForFloor, MAX_FLOOR, MAX_TIER } from '../../lib/dungeonLogic';
+import { formatSectorName } from '../../lib/enemyData';
 import { MAX_EQUIPPED_CHIPS, NEURAL_CHIP_MAP, NEURAL_CHIPS } from '../../lib/loadoutChips';
 import { getScarName } from '../../lib/scarData';
 import { getReconBuffOption } from '../../lib/signalSweepLogic';
 import { OnboardingCallout } from '../OnboardingCallout';
-import { Activity, ChevronLeft, ChevronRight, Cpu, Database, Lock, Sparkles } from 'lucide-react';
+import {
+  Activity,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Cpu,
+  Database,
+  Lock,
+  Sparkles,
+} from 'lucide-react';
 
 interface Props {
   stats: PlayerStats;
@@ -30,6 +41,8 @@ export const DiveStation: React.FC<Props> = ({
 }) => {
   const maxUnlocked = clampFloor(stats.maxExtractedFloor);
   const clampedFloor = Math.max(1, Math.min(maxUnlocked, selectedFloor));
+  const selectedTier = getTierForFloor(clampedFloor);
+  const showSectorJump = maxUnlocked >= 6;
   const diveCost = getDiveCost(clampedFloor);
   const canAffordDive = stats.knowledge >= diveCost;
   const armedReconBuff = getReconBuffOption(stats.activeReconBuff);
@@ -43,7 +56,19 @@ export const DiveStation: React.FC<Props> = ({
       </h3>
 
       <div className="bg-gb-0 border border-gb-3 p-3 sm:p-4 flex flex-col items-center gap-2.5 sm:gap-3.5 gb-border-sm tabular-nums">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-2 sm:gap-4">
+          {showSectorJump && (
+            <button
+              type="button"
+              onClick={() => setSelectedFloor(Math.max(1, clampedFloor - 5))}
+              disabled={clampedFloor <= 1}
+              aria-label="Jump back 5 floors"
+              title="Back 1 Sector (-5 floors)"
+              className="min-w-10 min-h-11 px-1.5 border border-gb-3/70 text-gb-2 flex items-center justify-center hover:bg-gb-3 hover:text-gb-0 disabled:opacity-30 transition-colors text-xs font-bold"
+            >
+              <ChevronsLeft className="w-4 h-4" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setSelectedFloor(Math.max(1, clampedFloor - 1))}
@@ -53,9 +78,12 @@ export const DiveStation: React.FC<Props> = ({
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <div className="text-center min-w-[110px]">
+          <div className="text-center min-w-[120px] sm:min-w-[148px]">
             <div className="text-2xl sm:text-3xl font-black italic">Floor {clampedFloor}</div>
-            <div className="text-xs text-gb-2">
+            <div className="text-[11px] font-bold text-neon-cyan truncate">
+              S{selectedTier} · {formatSectorName(selectedTier)}
+            </div>
+            <div className="text-[11px] text-gb-2">
               Max unlocked: F{maxUnlocked}
             </div>
           </div>
@@ -68,6 +96,18 @@ export const DiveStation: React.FC<Props> = ({
           >
             <ChevronRight className="w-5 h-5" />
           </button>
+          {showSectorJump && (
+            <button
+              type="button"
+              onClick={() => setSelectedFloor(Math.min(maxUnlocked, clampedFloor + 5))}
+              disabled={clampedFloor >= maxUnlocked}
+              aria-label="Jump forward 5 floors"
+              title="Forward 1 Sector (+5 floors)"
+              className="min-w-10 min-h-11 px-1.5 border border-gb-3/70 text-gb-2 flex items-center justify-center hover:bg-gb-3 hover:text-gb-0 disabled:opacity-30 transition-colors text-xs font-bold"
+            >
+              <ChevronsRight className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         {clampedFloor >= MAX_FLOOR && (

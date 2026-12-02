@@ -65,6 +65,7 @@ export default function App() {
     handleClaimCrewRequest,
     handleDismissCallout,
     handleTriggerWakeUpBroadcast,
+    handleTriggerRootBreachBroadcast,
   } = useGameEngine();
 
   const dampenerBlockedScar =
@@ -103,6 +104,7 @@ export default function App() {
                 onClaimCrewRequest={handleClaimCrewRequest}
                 onDismissCallout={handleDismissCallout}
                 onTriggerWakeUpBroadcast={handleTriggerWakeUpBroadcast}
+                onTriggerRootBreachBroadcast={handleTriggerRootBreachBroadcast}
                 onLogout={() => {
                   handleDismissColdOpen();
                   setGameState('TITLE');

@@ -14,6 +14,7 @@ import {
   getCradleSysLines,
   getMossStageAt,
   getPropLines,
+  getRootBreachFinaleSlides,
   getWakeUpBroadcastSlides,
   inspectCradleProp,
   inspectCradleTile,
@@ -125,7 +126,7 @@ describe('cradleProps', () => {
     // High-restoration save produces CONDUIT_MOSS on shared power+moss tiles like (2,3) and (1,2)
     const lushStats = makeStats({
       maxExtractedFloor: 25,
-      lifetimeShardsExtracted: 2000,
+      lifetimeShardsExtracted: 4000,
     });
     const lushWalkway = getCradleFloorZone(2, 3, lushStats);
     expect(lushWalkway.hasConduit).toBe(true);
@@ -215,7 +216,7 @@ describe('cradleProps', () => {
     // 5. Sealed Blast Door & Periscope reacts to Green-Print restoration %
     expect(inspectCradleProp('SEALED_BLAST_DOOR', fresh, 0).text).toMatch(/gray clouds/i);
     expect(
-      inspectCradleProp('SEALED_BLAST_DOOR', makeStats({ lifetimeShardsExtracted: 1800 }), 0).text
+      inspectCradleProp('SEALED_BLAST_DOOR', makeStats({ lifetimeShardsExtracted: 3600 }), 0).text
     ).toMatch(/Bright green shoots/i);
 
     // Repeat-inspect cycling wraps cleanly and handles invalid counts safely
@@ -343,5 +344,30 @@ describe('cradleProps', () => {
     });
     expect(getBotanistFloraTier(upgraded)).toBe(2);
     expect(getCradleConduitBonus(upgraded)).toBe(3);
+  });
+
+  it('provides 3 Root Breach Finale slides and reactive Floors 61-100 CRADLE_SYS dialogue', () => {
+    const finaleSlides = getRootBreachFinaleSlides();
+    expect(finaleSlides).toHaveLength(3);
+    expect(finaleSlides[0].id).toBe('ROOT_BREACH_SIGNAL');
+    expect(finaleSlides[0].sender).toContain('LOG_999');
+    expect(finaleSlides[2].headline).toMatch(/Every Relay Is Awake/i);
+
+    const deepStrataLines = getCradleSysLines(
+      makeStats({
+        maxExtractedFloor: 78,
+        reconRewardAvailable: false,
+      })
+    );
+    expect(deepStrataLines[0]).toMatch(/Deep Sub-Strata.*Floor 78/i);
+
+    const floor100Lines = getCradleSysLines(
+      makeStats({
+        maxExtractedFloor: 100,
+        floor100ApexCleared: true,
+        reconRewardAvailable: false,
+      })
+    );
+    expect(floor100Lines[0]).toMatch(/Root Vault.*Floor 100/i);
   });
 });

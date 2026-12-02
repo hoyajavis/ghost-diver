@@ -29,6 +29,7 @@ import {
   getAtkUpStacks,
   getEffectiveStepCount,
   getInitialEnemyShieldLayers,
+  getMeditationHealAmount,
   getTotalHints,
   INITIAL_SYNC_MATRIX_STATE,
   isApexEnemy,
@@ -1201,5 +1202,23 @@ describe('combatLogic', () => {
 
     expect(totalDamage2).toBe(tier12PatrolHp + (synced2Step0 - base2Step0)); // 182, not 140
     expect(hp2).toBe(tier12ApexHp - totalDamage2); // 28
+  });
+
+  it('scales Meditation HP recovery to max(30, round(maxHp * 0.25)) across Lv.0-Lv.7 rigs', () => {
+    expect(getMeditationHealAmount(100)).toBe(30);
+    expect(getMeditationHealAmount(120)).toBe(30);
+    expect(getMeditationHealAmount(160)).toBe(40);
+    expect(getMeditationHealAmount(200)).toBe(50);
+    expect(getMeditationHealAmount(240)).toBe(60);
+
+    const recovered = applyMeditationRecovery({
+      ...INITIAL_STATS,
+      hp: 100,
+      maxHp: 240,
+      fp: 80,
+      maxFp: 240,
+    });
+    expect(recovered.hp).toBe(160);
+    expect(recovered.fp).toBe(30);
   });
 });

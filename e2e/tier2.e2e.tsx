@@ -355,12 +355,12 @@ describe('Tier 2 E2E — Boundary & Corner Cases (F1–F10)', () => {
       }
     });
 
-    it('F3.B5: maxed upgrades (5/5/3) with 999 Shards and all requests claimed suppresses ! alert on Workbench', async () => {
+    it('F3.B5: maxed upgrades (7/7/3) with 999 Shards and all requests claimed suppresses ! alert on Workbench', async () => {
       seedSaveSlot(1, {
         maxExtractedFloor: 15,
         knowledge: 999,
-        upgrades: { hp: 5, fp: 5, hints: 3 },
-        claimedCrewRequests: ['ARIS_1', 'ARIS_2', 'ARIS_3'],
+        upgrades: { hp: 7, fp: 7, hints: 3 },
+        claimedCrewRequests: ['ARIS_1', 'ARIS_2', 'ARIS_3', 'ARIS_4'],
       });
       await enterHomeFromSlot(1);
 

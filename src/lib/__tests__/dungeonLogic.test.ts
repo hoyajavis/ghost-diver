@@ -52,23 +52,26 @@ describe('dungeonLogic', () => {
 
   it('centralizes Workbench upgrade caps, cost tables, and Hint Pack pricing', () => {
     expect(HINT_PACK_COST).toBe(40);
-    expect(MAX_UPGRADE_LEVELS).toEqual({ hp: 5, fp: 5, hints: 3 });
-    expect(UPGRADE_COST_TABLES.hp).toEqual([75, 150, 225, 300, 375]);
-    expect(UPGRADE_COST_TABLES.fp).toEqual([75, 150, 225, 300, 375]);
+    expect(MAX_UPGRADE_LEVELS).toEqual({ hp: 7, fp: 7, hints: 3 });
+    expect(UPGRADE_COST_TABLES.hp).toEqual([75, 150, 225, 300, 375, 475, 600]);
+    expect(UPGRADE_COST_TABLES.fp).toEqual([75, 150, 225, 300, 375, 475, 600]);
     expect(UPGRADE_COST_TABLES.hints).toEqual([120, 240, 400]);
 
     expect(canUpgrade('hp', 0)).toBe(true);
-    expect(canUpgrade('hp', 4)).toBe(true);
-    expect(canUpgrade('hp', 5)).toBe(false);
+    expect(canUpgrade('hp', 6)).toBe(true);
+    expect(canUpgrade('hp', 7)).toBe(false);
     expect(canUpgrade('hp', 9)).toBe(false);
     expect(canUpgrade('hp', Number.NaN)).toBe(false);
 
     expect(getUpgradeCost('hp', 0)).toBe(75);
     expect(getUpgradeCost('hp', 4)).toBe(375);
-    expect(getUpgradeCost('hp', 5)).toBeNull();
+    expect(getUpgradeCost('hp', 5)).toBe(475);
+    expect(getUpgradeCost('hp', 6)).toBe(600);
+    expect(getUpgradeCost('hp', 7)).toBeNull();
 
     expect(getUpgradeCost('fp', 2)).toBe(225);
-    expect(getUpgradeCost('fp', 5)).toBeNull();
+    expect(getUpgradeCost('fp', 6)).toBe(600);
+    expect(getUpgradeCost('fp', 7)).toBeNull();
 
     expect(canUpgrade('hints', 2)).toBe(true);
     expect(canUpgrade('hints', 3)).toBe(false);
@@ -189,8 +192,10 @@ describe('dungeonLogic', () => {
     expect(getApexShieldLayersForTier(1)).toBe(1);
     expect(getApexShieldLayersForTier(2)).toBe(1);
     expect(getApexShieldLayersForTier(3)).toBe(2);
-    expect(getApexShieldLayersForTier(20)).toBe(2);
-    expect(getApexShieldLayersForTier(99)).toBe(2);
+    expect(getApexShieldLayersForTier(15)).toBe(2);
+    expect(getApexShieldLayersForTier(16)).toBe(3);
+    expect(getApexShieldLayersForTier(20)).toBe(3);
+    expect(getApexShieldLayersForTier(99)).toBe(3);
   });
 
   it('finds only tiles reachable via BFS around walls', () => {

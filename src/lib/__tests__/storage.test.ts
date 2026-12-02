@@ -772,4 +772,31 @@ describe('storage schema hydration', () => {
     const slots = loadSlots();
     expect(slots[0].stats?.knowledge).toBe(90);
   });
+
+  it('persists and sanitizes floor100ApexCleared, rootBreachBroadcastSeen, and Tier-4 crew requests', () => {
+    saveSlot(1, {
+      ...INITIAL_STATS,
+      maxExtractedFloor: 100,
+      floor100ApexCleared: true,
+      rootBreachBroadcastSeen: true,
+      claimedCrewRequests: ['ARIS_4', 'DIVER77_4', 'ANALYST_4', 'BOTANIST_4'],
+    });
+    const slots = loadSlots();
+    expect(slots[0].stats?.floor100ApexCleared).toBe(true);
+    expect(slots[0].stats?.rootBreachBroadcastSeen).toBe(true);
+    expect(slots[0].stats?.claimedCrewRequests).toEqual([
+      'ARIS_4',
+      'DIVER77_4',
+      'ANALYST_4',
+      'BOTANIST_4',
+    ]);
+
+    const sanitized = hydrateSaveData({
+      schemaVersion: SAVE_SCHEMA_VERSION,
+      floor100ApexCleared: 'yes',
+      rootBreachBroadcastSeen: 1,
+    });
+    expect(sanitized?.floor100ApexCleared).toBe(false);
+    expect(sanitized?.rootBreachBroadcastSeen).toBe(false);
+  });
 });

@@ -329,16 +329,16 @@ describe('Tier 1 E2E — Feature Coverage (F1–F10)', () => {
       expect(dialog).toHaveTextContent(/Bioluminescent Canopy/i);
     });
 
-    it('F2.5: Completed 3/3 request chain shows completion badge and hides claim button', async () => {
+    it('F2.5: Completed 4/4 request chain shows completion badge and hides claim button', async () => {
       seedSaveSlot(1, {
-        maxExtractedFloor: 16,
-        claimedCrewRequests: ['ARIS_1', 'ARIS_2', 'ARIS_3'],
+        maxExtractedFloor: 75,
+        claimedCrewRequests: ['ARIS_1', 'ARIS_2', 'ARIS_3', 'ARIS_4'],
       });
       await enterHomeFromSlot(1);
 
       const dialog = await openHomeStation(/Open Workbench/i);
       expect(within(dialog).queryByRole('button', { name: /Claim/i })).not.toBeInTheDocument();
-      expect(dialog).toHaveTextContent(/3\/3|Complete/i);
+      expect(dialog).toHaveTextContent(/4\/4|Complete/i);
     });
   });
 
@@ -458,7 +458,7 @@ describe('Tier 1 E2E — Feature Coverage (F1–F10)', () => {
         <HomeBase
           stats={hydrateTestStats({
             maxExtractedFloor: 30,
-            lifetimeShardsExtracted: 2000,
+            lifetimeShardsExtracted: 4000,
           })}
           onStartDive={vi.fn()}
           onHealScar={vi.fn()}
@@ -840,7 +840,7 @@ describe('Tier 1 E2E — Feature Coverage (F1–F10)', () => {
       });
       await enterHomeFromSlot(1);
       const dialog = await openHomeStation(/Open Workbench/i);
-      expect(dialog).toHaveTextContent(/1\s*\/\s*3/);
+      expect(dialog).toHaveTextContent(/1\s*\/\s*4/);
       expect(dialog).toHaveTextContent(/40.*Shard/i);
       expect(dialog).toHaveTextContent(/1.*Hint/i);
     });

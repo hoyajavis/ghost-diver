@@ -4,9 +4,9 @@ import { clampTier, isValidTierKey } from './tierBounds';
 export const MAX_EQUIPPED_CHIPS = 2;
 export const NEURAL_DAMPENER_SCAR_CHANCE = 0.4;
 export const SYNC_MATRIX_FP_SHARD_RATIO = 0.5;
-export const GARDEN_SHARD_TARGET_FOR_BLEND = 1400;
-export const GARDEN_MASTERY_SOLVES_TARGET = 60;
-export const GARDEN_SHARD_TARGET_PURE = 2000;
+export const GARDEN_SHARD_TARGET_FOR_BLEND = 2800;
+export const GARDEN_MASTERY_SOLVES_TARGET = 120;
+export const GARDEN_SHARD_TARGET_PURE = 4000;
 
 export const NEURAL_CHIP_IDS: readonly NeuralChipId[] = [
   'STRUCTURAL_SIGHT',

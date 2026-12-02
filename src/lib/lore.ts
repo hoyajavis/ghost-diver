@@ -76,5 +76,33 @@ export const LORE_ENTRIES: LoreEntry[] = [
     author: "UNKNOWN",
     timestamp: "UNKNOWN",
     content: "I built this digital vault to save everyone from the fire, but I hid the exit key too well. If any Diver makes it past the deep strata, follow the logic locks. There is still a way to wake everyone up."
+  },
+  {
+    id: "LOG_620",
+    title: "THE_SUB_STRATA",
+    author: "DR_ARIS_THORNE",
+    timestamp: "2099.04.18_11:05",
+    content: "Past Floor 60, the grid stops looking like broken servers and starts looking like a blueprint. Every vault down here is built out of factored equations, probability grids, and scale rooms—the real architecture holding the city together."
+  },
+  {
+    id: "LOG_750",
+    title: "LINEAR_CONDUITS",
+    author: "COMBAT_ANALYST_V",
+    timestamp: "2100.09.22_19:40",
+    content: "Power down in Sectors 16 and 17 flows in steady straight lines. Measure the slope between two relays, lock onto the starting intercept, and you can ride the current straight toward the core."
+  },
+  {
+    id: "LOG_880",
+    title: "SHIFTING_GRIDS",
+    author: "DIVER_77",
+    timestamp: "2101.06.03_04:12",
+    content: "In Sector 19 the hallways slide, flip, and spin right under your boots. Don't panic when the room turns—keep your eyes on (0, 0) and track every coordinate one move at a time."
+  },
+  {
+    id: "LOG_999",
+    title: "THE_ROOT_BREACH",
+    author: "THE_ARCHITECT",
+    timestamp: "FINAL_RELAY",
+    content: "Floor 100 was never a prison—it is the master relay waiting for someone who understands how all the pieces connect. Reach the Root Breach with a steady mind, and every sleeper in the vault can finally come home."
   }
 ];

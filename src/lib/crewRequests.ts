@@ -54,7 +54,7 @@ export interface CrewRequestDefinition {
   id: CrewRequestId;
   residentId: CrewedResidentId;
   stationId: CrewedStationId;
-  tier: 1 | 2 | 3;
+  tier: 1 | 2 | 3 | 4;
   title: string;
   objective: string;
   target: number;
@@ -142,6 +142,23 @@ export const CREW_REQUESTS: readonly CrewRequestDefinition[] = [
     getProgress: (stats) =>
       (stats.fieldProgress?.scarsCleared ?? 0) >= 1 || stats.maxExtractedFloor >= 15 ? 1 : 0,
   },
+  {
+    id: 'ARIS_4',
+    residentId: 'DR_ARIS_THORNE',
+    stationId: 'UPGRADES',
+    tier: 4,
+    title: 'Deep-Strata Overhaul',
+    objective: 'Install 8 total Workbench upgrades—or extract from Floor 75+.',
+    target: 8,
+    rewards: { shards: 160, hintPacks: 2 },
+    storyBeat:
+      'Your rig is running cooler than anything we ever built before The Sync. Floor 100 doesn’t stand a chance.',
+    cradleUpgradeLabel: 'Root-Grade Rig Chassis',
+    getProgress: (stats) =>
+      stats.maxExtractedFloor >= 75
+        ? Math.max(8, stats.upgrades.hp + stats.upgrades.fp + stats.upgrades.hints)
+        : stats.upgrades.hp + stats.upgrades.fp + stats.upgrades.hints,
+  },
 
   // DIVER_77 -> LORE (Archivist Terminal)
   {
@@ -191,6 +208,23 @@ export const CREW_REQUESTS: readonly CrewRequestDefinition[] = [
     getProgress: (stats) =>
       stats.maxExtractedFloor >= 15
         ? Math.max(4, stats.unlockedLore.length)
+        : stats.unlockedLore.length,
+  },
+  {
+    id: 'DIVER77_4',
+    residentId: 'DIVER_77',
+    stationId: 'LORE',
+    tier: 4,
+    title: 'Decode the Deep Archive',
+    objective: 'Decrypt 8 Data Logs—or extract from Floor 75+.',
+    target: 8,
+    rewards: { shards: 160, hintPacks: 2 },
+    storyBeat:
+      'Eight logs decrypted—and the deep blueprints finally line up. The master relay is waiting down at Floor 100.',
+    cradleUpgradeLabel: 'Root Relay Transcripts Live',
+    getProgress: (stats) =>
+      stats.maxExtractedFloor >= 75
+        ? Math.max(8, stats.unlockedLore.length)
         : stats.unlockedLore.length,
   },
 
@@ -247,6 +281,25 @@ export const CREW_REQUESTS: readonly CrewRequestDefinition[] = [
         Math.floor(Math.max(0, stats.maxExtractedFloor - 1) / 5)
       ),
   },
+  {
+    id: 'ANALYST_4',
+    residentId: 'COMBAT_ANALYST_V',
+    stationId: 'TRAINING',
+    tier: 4,
+    title: 'Breach the Deep Strata',
+    objective: 'Defeat 12 Sector Apex Bosses—or extract from Floor 75+.',
+    target: 12,
+    rewards: { shards: 180, hintPacks: 2 },
+    storyBeat:
+      'Twelve Apex firewalls shattered—including triple-layer shields! You are officially ready for the Root Breach.',
+    cradleUpgradeLabel: 'Capstone Tactical Array',
+    getProgress: (stats) =>
+      Math.max(
+        stats.fieldProgress?.apexDefeated ?? 0,
+        Math.floor(Math.max(0, stats.maxExtractedFloor - 1) / 5),
+        stats.maxExtractedFloor >= 75 ? 12 : 0
+      ),
+  },
 
   // BOTANIST_AI_CORE -> GARDEN (The Green-Print)
   {
@@ -289,6 +342,21 @@ export const CREW_REQUESTS: readonly CrewRequestDefinition[] = [
     storyBeat:
       'Forty percent restored! Even through the periscope, green leaves are pushing up through the quiet city outside.',
     cradleUpgradeLabel: 'Bioluminescent Canopy',
+    getProgress: (stats) =>
+      calculateGardenRestoration(stats.lifetimeShardsExtracted, stats.sectorMastery),
+  },
+  {
+    id: 'BOTANIST_4',
+    residentId: 'BOTANIST_AI_CORE',
+    stationId: 'GARDEN',
+    tier: 4,
+    title: 'Full Canopy Bloom',
+    objective: 'Reach 80% Green-Print restoration.',
+    target: 80,
+    rewards: { shards: 200, hintPacks: 2 },
+    storyBeat:
+      'Eighty percent restored! The Cradle is blooming from wall to wall—a living beacon ready to welcome everyone back.',
+    cradleUpgradeLabel: 'Living Sanctuary Bloom',
     getProgress: (stats) =>
       calculateGardenRestoration(stats.lifetimeShardsExtracted, stats.sectorMastery),
   },

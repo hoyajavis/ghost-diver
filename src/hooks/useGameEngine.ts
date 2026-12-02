@@ -173,6 +173,8 @@ export function useGameEngine() {
     stats.seenOnboardingCallouts,
     stats.floor60ApexCleared,
     stats.wakeUpBroadcastSeen,
+    stats.floor100ApexCleared,
+    stats.rootBreachBroadcastSeen,
     currentSlot,
     gameState,
   ]);
@@ -449,6 +451,8 @@ export function useGameEngine() {
         unlockedChips: nextUnlocked,
         floor60ApexCleared:
           Boolean(prev.floor60ApexCleared) || (defeatedApex && dungeon.floor >= 60),
+        floor100ApexCleared:
+          Boolean(prev.floor100ApexCleared) || (defeatedApex && dungeon.floor >= 100),
         fieldProgress: {
           ...prevProgress,
           combatsWon: prevProgress.combatsWon + 1,
@@ -527,6 +531,7 @@ export function useGameEngine() {
         maxExtractedFloor: getNextUnlockedFloor(extractedFloor, prev.maxExtractedFloor),
         reconRewardAvailable: true,
         floor60ApexCleared: Boolean(prev.floor60ApexCleared) || extractedFloor >= 60,
+        floor100ApexCleared: Boolean(prev.floor100ApexCleared) || extractedFloor >= 100,
         fieldProgress: {
           ...prevProgress,
           divesCompleted: prevProgress.divesCompleted + 1,
@@ -762,6 +767,18 @@ export function useGameEngine() {
     });
   };
 
+  const handleTriggerRootBreachBroadcast = () => {
+    setStats((prev) => {
+      if (!prev.floor100ApexCleared || prev.rootBreachBroadcastSeen) {
+        return prev;
+      }
+      return {
+        ...prev,
+        rootBreachBroadcastSeen: true,
+      };
+    });
+  };
+
   return {
     gameState,
     setGameState,
@@ -805,5 +822,6 @@ export function useGameEngine() {
     handleClaimCrewRequest,
     handleDismissCallout,
     handleTriggerWakeUpBroadcast,
+    handleTriggerRootBreachBroadcast,
   };
 }

@@ -19,8 +19,8 @@ function makeStats(overrides: Partial<PlayerStats> = {}): PlayerStats {
 }
 
 describe('crewRequests', () => {
-  it('defines 12 bite-sized requests (4 crew × 3 tiers) and 4 onboarding callouts obeying Grade 6-8 tone guardrails', () => {
-    expect(CREW_REQUESTS).toHaveLength(12);
+  it('defines 16 bite-sized requests (4 crew × 4 tiers) and 4 onboarding callouts obeying Grade 6-8 tone guardrails', () => {
+    expect(CREW_REQUESTS).toHaveLength(16);
     expect(Object.keys(ONBOARDING_CALLOUTS)).toHaveLength(4);
 
     const forbiddenTerms = [
@@ -128,12 +128,27 @@ describe('crewRequests', () => {
     expect(state3.activeRequest?.id).toBe('ARIS_3');
     expect(state3.isClaimable).toBe(true);
 
-    const allClaimed = claimCrewRequestReward('ARIS_3', veteran)!;
+    const afterAris3 = claimCrewRequestReward('ARIS_3', veteran)!;
+    const state4Pending = getCrewRequestState('DR_ARIS_THORNE', afterAris3);
+    expect(state4Pending.activeRequest?.id).toBe('ARIS_4');
+    expect(state4Pending.isAllDone).toBe(false);
+    expect(state4Pending.isClaimable).toBe(false);
+
+    // Tier 4 ARIS_4 completes at Floor 75+ (or 8 total upgrades)
+    const deepVeteran = makeStats({
+      ...afterAris3,
+      maxExtractedFloor: 75,
+    });
+    const state4Ready = getCrewRequestState('DR_ARIS_THORNE', deepVeteran);
+    expect(state4Ready.activeRequest?.id).toBe('ARIS_4');
+    expect(state4Ready.isClaimable).toBe(true);
+
+    const allClaimed = claimCrewRequestReward('ARIS_4', deepVeteran)!;
     const doneState = getCrewRequestState('DR_ARIS_THORNE', allClaimed);
     expect(doneState.activeRequest).toBeNull();
     expect(doneState.isAllDone).toBe(true);
     expect(doneState.isClaimable).toBe(false);
-    expect(doneState.claimedCount).toBe(3);
+    expect(doneState.claimedCount).toBe(4);
   });
 
   it('evaluates Diver 77, Combat Analyst V, and Botanist AI Core request chains accurately', () => {

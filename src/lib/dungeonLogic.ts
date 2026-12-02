@@ -14,13 +14,13 @@ export const DIVE_COST_PER_FLOOR = 15;
 export const MAX_DIVE_COST = 450;
 export const HINT_PACK_COST = 40;
 export const MAX_UPGRADE_LEVELS = {
-  hp: 5,
-  fp: 5,
+  hp: 7,
+  fp: 7,
   hints: 3,
 } as const;
 export const UPGRADE_COST_TABLES = {
-  hp: [75, 150, 225, 300, 375],
-  fp: [75, 150, 225, 300, 375],
+  hp: [75, 150, 225, 300, 375, 475, 600],
+  fp: [75, 150, 225, 300, 375, 475, 600],
   hints: [120, 240, 400],
 } as const;
 export type UpgradeType = keyof typeof MAX_UPGRADE_LEVELS;
@@ -102,7 +102,10 @@ export function getApexHpForTier(tier: number): number {
 }
 
 export function getApexShieldLayersForTier(tier: number): number {
-  return clampTier(tier) <= 2 ? 1 : 2;
+  const safeTier = clampTier(tier);
+  if (safeTier <= 2) return 1;
+  if (safeTier <= 15) return 2;
+  return 3;
 }
 
 export function isFloorExitLocked(

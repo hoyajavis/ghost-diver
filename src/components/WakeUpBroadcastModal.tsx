@@ -6,6 +6,10 @@ import { getWakeUpBroadcastSlides } from '../lib/cradleProps';
 
 interface Props {
   onComplete: () => void;
+  slides?: readonly WakeUpBroadcastSlide[];
+  headerLabel?: string;
+  closeAriaLabel?: string;
+  completionLabel?: string;
 }
 
 const SLIDE_ACCENTS: Record<
@@ -17,8 +21,14 @@ const SLIDE_ACCENTS: Record<
   magenta: { border: 'border-neon-magenta', text: 'text-neon-magenta', Icon: Sparkles },
 };
 
-export const WakeUpBroadcastModal: React.FC<Props> = ({ onComplete }) => {
-  const slides = getWakeUpBroadcastSlides();
+export const WakeUpBroadcastModal: React.FC<Props> = ({
+  onComplete,
+  slides: customSlides,
+  headerLabel = 'WAKE-UP BROADCAST · 4/4 SEALS',
+  closeAriaLabel = 'Close Wake-Up Broadcast',
+  completionLabel = 'Return to Cradle',
+}) => {
+  const slides = customSlides && customSlides.length > 0 ? customSlides : getWakeUpBroadcastSlides();
   const [slideIndex, setSlideIndex] = useState(0);
   const currentSlide = slides[slideIndex] ?? slides[0];
   const isLastSlide = slideIndex >= slides.length - 1;
@@ -72,12 +82,12 @@ export const WakeUpBroadcastModal: React.FC<Props> = ({ onComplete }) => {
         <div className="flex items-center justify-between gap-2 border-b border-gb-3/40 pb-2.5 text-[11px] sm:text-xs">
           <div className="flex items-center gap-1.5 font-bold text-neon-green truncate">
             <Radio className="w-3.5 h-3.5 shrink-0" />
-            <span>WAKE-UP BROADCAST · 4/4 SEALS</span>
+            <span>{headerLabel}</span>
           </div>
           <button
             type="button"
             onClick={onComplete}
-            aria-label="Close Wake-Up Broadcast"
+            aria-label={closeAriaLabel}
             className="px-2 py-0.5 border border-gb-3/60 bg-gb-0 text-gb-2 hover:text-neon-cyan hover:border-neon-cyan text-[10px] sm:text-[11px] font-bold uppercase tracking-wider transition-colors shrink-0"
           >
             Close [Esc]
@@ -143,7 +153,7 @@ export const WakeUpBroadcastModal: React.FC<Props> = ({ onComplete }) => {
             onClick={handleAdvance}
             className="min-h-10 px-4 py-2 bg-gb-3 text-gb-0 hover:bg-neon-green font-black italic uppercase tracking-wider text-xs sm:text-sm transition-colors flex items-center gap-1.5 gb-border-sm"
           >
-            <span>{isLastSlide ? 'Return to Cradle' : 'Next Signal'}</span>
+            <span>{isLastSlide ? completionLabel : 'Next Signal'}</span>
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>

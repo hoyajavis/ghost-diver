@@ -901,10 +901,18 @@ export function applyTacticalHint(params: {
   };
 }
 
+export function getMeditationHealAmount(maxHp: number): number {
+  if (typeof maxHp !== 'number' || !Number.isFinite(maxHp) || maxHp <= 0) {
+    return MEDITATION_HEAL_AMOUNT;
+  }
+  return Math.max(MEDITATION_HEAL_AMOUNT, Math.round(maxHp * 0.25));
+}
+
 export function applyMeditationRecovery(stats: PlayerStats): PlayerStats {
+  const healAmount = getMeditationHealAmount(stats.maxHp);
   return {
     ...stats,
-    hp: Math.min(stats.maxHp, stats.hp + MEDITATION_HEAL_AMOUNT),
+    hp: Math.min(stats.maxHp, stats.hp + healAmount),
     fp: Math.max(0, stats.fp - MEDITATION_FP_COST),
   };
 }

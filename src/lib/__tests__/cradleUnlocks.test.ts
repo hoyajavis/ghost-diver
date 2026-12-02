@@ -105,7 +105,7 @@ describe('cradleUnlocks', () => {
     expect(getCradleSysLines(floor15)[2]).toMatch(/All five voices/i);
 
     // 25% restoration also wakes Botanist AI Core even before Floor 15
-    const garden25 = makeStats({ maxExtractedFloor: 5, lifetimeShardsExtracted: 500 });
+    const garden25 = makeStats({ maxExtractedFloor: 5, lifetimeShardsExtracted: 1000 });
     expect(getCrewResidentStatus('BOTANIST_AI_CORE', garden25).arrived).toBe(true);
   });
 

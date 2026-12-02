@@ -29,12 +29,12 @@ import {
   getAtkUpStacks,
   getEffectiveEnemyTier,
   getInitialEnemyShieldLayers,
+  getMeditationHealAmount,
   getTotalHints,
   INITIAL_SYNC_MATRIX_STATE,
   isApexEnemy,
   isEchoEnemy,
   MEDITATION_FP_COST,
-  MEDITATION_HEAL_AMOUNT,
   PATROL_INTRO_MS,
   PROBLEM_ADVANCE_MS,
   resolveCorrectAttack,
@@ -633,8 +633,9 @@ export const Combat: React.FC<Props> = ({
       const latestStats = statsRef.current;
       emitProblemTelemetry(!hadWrongAttemptRef.current, 'MEDITATION', problem);
       setSyncState((prev) => advanceSyncOnConceptual(prev, latestStats.equippedChips));
+      const healAmount = getMeditationHealAmount(latestStats.maxHp);
       commitStats(withConceptOutcome(applyMeditationRecovery(latestStats), 'MEDITATION', problem, true));
-      setFeedbackMessage(`Emergency Heal Complete: +${MEDITATION_HEAL_AMOUNT} HP`);
+      setFeedbackMessage(`Emergency Heal Complete: +${healAmount} HP`);
       const nextModeAfterHeal: CombatMode = shieldLayers > 0 ? 'SHIELD_BREAK' : 'ATTACK';
       scheduleNextProblem(nextModeAfterHeal, PROBLEM_ADVANCE_MS, latestStats.runBuffs);
       return;

@@ -20,6 +20,7 @@ import {
   getCradleConduitBonus,
   getCradleFloorGrid,
   getCradlePropAt,
+  getRootBreachFinaleSlides,
   inspectCradleProp,
   isCradleSysAt,
   talkToCradleSys,
@@ -87,6 +88,7 @@ interface Props {
   onClaimCrewRequest?: (requestId: CrewRequestId) => void;
   onDismissCallout?: (calloutId: OnboardingCalloutId) => void;
   onTriggerWakeUpBroadcast?: () => void;
+  onTriggerRootBreachBroadcast?: () => void;
   onLogout: () => void;
 }
 
@@ -205,6 +207,7 @@ export const HomeBase: React.FC<Props> = ({
   onClaimCrewRequest,
   onDismissCallout,
   onTriggerWakeUpBroadcast,
+  onTriggerRootBreachBroadcast,
   onLogout,
 }) => {
   const [playerPos, setPlayerPos] = useState<Position>({ x: 2, y: 3 });
@@ -221,6 +224,8 @@ export const HomeBase: React.FC<Props> = ({
   );
   const [showWakeUpModal, setShowWakeUpModal] = useState(false);
   const [autoTriggeredWakeUp, setAutoTriggeredWakeUp] = useState(false);
+  const [showRootBreachModal, setShowRootBreachModal] = useState(false);
+  const [autoTriggeredRootBreach, setAutoTriggeredRootBreach] = useState(false);
 
   const floorGrid = useMemo(() => getCradleFloorGrid(stats), [stats]);
   const stationUnlocks = useMemo(() => getAllStationUnlockStatuses(stats), [stats]);
@@ -237,10 +242,38 @@ export const HomeBase: React.FC<Props> = ({
     }
   }, [isOverlayOpen, blastDoorSeals.allUnlocked, stats.wakeUpBroadcastSeen, autoTriggeredWakeUp]);
 
+  useEffect(() => {
+    const waitingForWakeUp = blastDoorSeals.allUnlocked && !stats.wakeUpBroadcastSeen;
+    if (
+      !isOverlayOpen &&
+      !showWakeUpModal &&
+      !waitingForWakeUp &&
+      stats.floor100ApexCleared &&
+      !stats.rootBreachBroadcastSeen &&
+      !autoTriggeredRootBreach
+    ) {
+      setShowRootBreachModal(true);
+      setAutoTriggeredRootBreach(true);
+    }
+  }, [
+    isOverlayOpen,
+    showWakeUpModal,
+    blastDoorSeals.allUnlocked,
+    stats.wakeUpBroadcastSeen,
+    stats.floor100ApexCleared,
+    stats.rootBreachBroadcastSeen,
+    autoTriggeredRootBreach,
+  ]);
+
   const handleCompleteWakeUpBroadcast = useCallback(() => {
     setShowWakeUpModal(false);
     onTriggerWakeUpBroadcast?.();
   }, [onTriggerWakeUpBroadcast]);
+
+  const handleCompleteRootBreachBroadcast = useCallback(() => {
+    setShowRootBreachModal(false);
+    onTriggerRootBreachBroadcast?.();
+  }, [onTriggerRootBreachBroadcast]);
 
   const activeReadout = useMemo(() => {
     if (offlineStationHintId && !stationUnlocks[offlineStationHintId].unlocked) {
@@ -330,6 +363,7 @@ export const HomeBase: React.FC<Props> = ({
       if (
         isOverlayOpen ||
         showWakeUpModal ||
+        showRootBreachModal ||
         activeSimTier !== null ||
         calibratingScar !== null ||
         signalSweepConfig !== null
@@ -398,6 +432,7 @@ export const HomeBase: React.FC<Props> = ({
     [
       isOverlayOpen,
       showWakeUpModal,
+      showRootBreachModal,
       activeSimTier,
       calibratingScar,
       signalSweepConfig,
@@ -794,6 +829,18 @@ export const HomeBase: React.FC<Props> = ({
                       : 'Open Wake-Up Broadcast'}
                   </button>
                 )}
+                {stats.floor100ApexCleared && (
+                  <button
+                    type="button"
+                    onClick={() => setShowRootBreachModal(true)}
+                    className="w-full min-h-9 px-3 py-1.5 bg-neon-magenta text-gb-0 hover:bg-neon-cyan text-[11px] font-black uppercase tracking-wider gb-border-sm flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <Radio className="w-3.5 h-3.5 shrink-0" />
+                    {stats.rootBreachBroadcastSeen
+                      ? 'Replay Root Breach Finale'
+                      : 'Open Root Breach Finale'}
+                  </button>
+                )}
               </div>
             )}
           </section>
@@ -1151,6 +1198,17 @@ export const HomeBase: React.FC<Props> = ({
 
       <AnimatePresence>
         {showWakeUpModal && <WakeUpBroadcastModal onComplete={handleCompleteWakeUpBroadcast} />}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showRootBreachModal && (
+          <WakeUpBroadcastModal
+            slides={getRootBreachFinaleSlides()}
+            headerLabel="ROOT BREACH FINALE · FLOOR 100"
+            closeAriaLabel="Close Root Breach Finale"
+            onComplete={handleCompleteRootBreachBroadcast}
+          />
+        )}
       </AnimatePresence>
     </div>
   );

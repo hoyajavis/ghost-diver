@@ -62,15 +62,19 @@ export const CREW_REQUEST_IDS: readonly CrewRequestId[] = [
   'ARIS_1',
   'ARIS_2',
   'ARIS_3',
+  'ARIS_4',
   'DIVER77_1',
   'DIVER77_2',
   'DIVER77_3',
+  'DIVER77_4',
   'ANALYST_1',
   'ANALYST_2',
   'ANALYST_3',
+  'ANALYST_4',
   'BOTANIST_1',
   'BOTANIST_2',
   'BOTANIST_3',
+  'BOTANIST_4',
 ] as const;
 
 export const ONBOARDING_CALLOUT_IDS: readonly OnboardingCalloutId[] = [
@@ -119,6 +123,8 @@ export interface PersistedSaveData {
   seenOnboardingCallouts: OnboardingCalloutId[];
   floor60ApexCleared: boolean;
   wakeUpBroadcastSeen: boolean;
+  floor100ApexCleared: boolean;
+  rootBreachBroadcastSeen: boolean;
 }
 
 export const INITIAL_STATS: PlayerStats = {
@@ -155,6 +161,8 @@ export const INITIAL_STATS: PlayerStats = {
   seenOnboardingCallouts: [],
   floor60ApexCleared: false,
   wakeUpBroadcastSeen: false,
+  floor100ApexCleared: false,
+  rootBreachBroadcastSeen: false,
 };
 
 export const INITIAL_TELEMETRY: AnonymizedPlayerTelemetry = {
@@ -469,6 +477,10 @@ export function hydrateSaveData(raw: unknown): PlayerStats | null {
     typeof raw.floor60ApexCleared === 'boolean' ? raw.floor60ApexCleared : false;
   const wakeUpBroadcastSeen =
     typeof raw.wakeUpBroadcastSeen === 'boolean' ? raw.wakeUpBroadcastSeen : false;
+  const floor100ApexCleared =
+    typeof raw.floor100ApexCleared === 'boolean' ? raw.floor100ApexCleared : false;
+  const rootBreachBroadcastSeen =
+    typeof raw.rootBreachBroadcastSeen === 'boolean' ? raw.rootBreachBroadcastSeen : false;
   const lifetimeShardsExtracted =
     typeof raw.lifetimeShardsExtracted === 'number' &&
     Number.isFinite(raw.lifetimeShardsExtracted)
@@ -503,6 +515,8 @@ export function hydrateSaveData(raw: unknown): PlayerStats | null {
     seenOnboardingCallouts,
     floor60ApexCleared,
     wakeUpBroadcastSeen,
+    floor100ApexCleared,
+    rootBreachBroadcastSeen,
     maxHp,
     maxFp,
     hp: maxHp,
@@ -554,6 +568,10 @@ export function toPersistedSaveData(
       typeof stats.floor60ApexCleared === 'boolean' ? stats.floor60ApexCleared : false,
     wakeUpBroadcastSeen:
       typeof stats.wakeUpBroadcastSeen === 'boolean' ? stats.wakeUpBroadcastSeen : false,
+    floor100ApexCleared:
+      typeof stats.floor100ApexCleared === 'boolean' ? stats.floor100ApexCleared : false,
+    rootBreachBroadcastSeen:
+      typeof stats.rootBreachBroadcastSeen === 'boolean' ? stats.rootBreachBroadcastSeen : false,
   };
 }
 

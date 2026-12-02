@@ -59,15 +59,19 @@ export type CrewRequestId =
   | 'ARIS_1'
   | 'ARIS_2'
   | 'ARIS_3'
+  | 'ARIS_4'
   | 'DIVER77_1'
   | 'DIVER77_2'
   | 'DIVER77_3'
+  | 'DIVER77_4'
   | 'ANALYST_1'
   | 'ANALYST_2'
   | 'ANALYST_3'
+  | 'ANALYST_4'
   | 'BOTANIST_1'
   | 'BOTANIST_2'
-  | 'BOTANIST_3';
+  | 'BOTANIST_3'
+  | 'BOTANIST_4';
 
 export type OnboardingCalloutId =
   | 'LOGIC_SHIELD'
@@ -141,6 +145,8 @@ export interface PlayerStats {
   seenOnboardingCallouts?: OnboardingCalloutId[];
   floor60ApexCleared?: boolean;
   wakeUpBroadcastSeen?: boolean;
+  floor100ApexCleared?: boolean;
+  rootBreachBroadcastSeen?: boolean;
 }
 
 export interface Position {

@@ -495,6 +495,11 @@ export function getCradleSysLines(stats: PlayerStats): string[] {
   } else if (stats.reconRewardAvailable && !stats.activeReconBuff) {
     primaryLine =
       'The Combat Simulator is warmed up for a fresh Signal Sweep. Clear one to grab a free Recon Buff before diving.';
+  } else if (stats.floor100ApexCleared) {
+    primaryLine =
+      'You breached the Root Vault on Floor 100, Diver! Every relay on the surface is humming, and the whole grid is yours to explore.';
+  } else if (stats.maxExtractedFloor >= 61) {
+    primaryLine = `You are charting the Deep Sub-Strata at Floor ${stats.maxExtractedFloor}! Only the Root Vault on Floor 100 lies deeper than this.`;
   } else if (stats.maxExtractedFloor >= 50) {
     primaryLine =
       'You made it past Floor 50, Diver! The deep grid is shifting, and the Architect’s exit key feels closer than ever.';
@@ -643,12 +648,48 @@ export function getWakeUpBroadcastSlides(): readonly WakeUpBroadcastSlide[] {
   ];
 }
 
+export function getRootBreachFinaleSlides(): readonly WakeUpBroadcastSlide[] {
+  return [
+    {
+      id: 'ROOT_BREACH_SIGNAL',
+      sender: 'THE_ARCHITECT // LOG_999',
+      timestamp: 'FLOOR_100_CLEARED',
+      headline: 'The Root Vault Yields',
+      body: 'At the very bottom of the 100-floor grid, the final Apex Sentinel powers down and hands over the master root key.',
+      subtext:
+        'From Sector 1 to the Deep Sub-Strata, every equation, graph, and proof you solved held the network together.',
+      accent: 'cyan',
+    },
+    {
+      id: 'ARCHITECT_FINAL_LOG',
+      sender: 'THE_ARCHITECT // ROOT_CORE',
+      timestamp: 'FINAL_HANDSHAKE',
+      headline: 'The Grid Belongs to You Now',
+      body: 'I locked the deepest vaults so no storm could erase what we knew. You proved that curiosity is stronger than any firewall.',
+      subtext:
+        'The Architect’s final subroutine shuts down peacefully, passing full stewardship of the Archive to your crew.',
+      accent: 'magenta',
+    },
+    {
+      id: 'WORLD_RECONNECTED',
+      sender: 'CRADLE_SYS // GLOBAL_SYNC',
+      timestamp: 'SURFACE_ONLINE',
+      headline: 'Every Relay Is Awake',
+      body: 'Across the greening surface, distant Cradle beacons answer your broadcast one by one. You are not the last bunker after all.',
+      subtext:
+        'You have mastered all 100 floors of the Ghost Diver grid—keep diving anytime to perfect your loadout and restore the Garden.',
+      accent: 'green',
+    },
+  ];
+}
+
 export function getBotanistFloraTier(stats: PlayerStats): 0 | 1 | 2 | 3 {
   const claimed = stats.claimedCrewRequests ?? [];
   let count = 0;
   if (claimed.includes('BOTANIST_1')) count += 1;
   if (claimed.includes('BOTANIST_2')) count += 1;
   if (claimed.includes('BOTANIST_3')) count += 1;
+  if (claimed.includes('BOTANIST_4')) count += 1;
   return Math.min(3, count) as 0 | 1 | 2 | 3;
 }
 

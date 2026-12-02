@@ -133,27 +133,27 @@ describe('loadoutChips', () => {
 
     // Monotonicity across increasing Shards
     let prev = 0;
-    for (let shards = 0; shards <= 2500; shards += 50) {
+    for (let shards = 0; shards <= 4500; shards += 100) {
       const next = calculateGardenRestoration(shards);
       expect(next).toBeGreaterThanOrEqual(prev);
       expect(next).toBeLessThanOrEqual(100);
       prev = next;
     }
-    expect(calculateGardenRestoration(2000)).toBe(100);
+    expect(calculateGardenRestoration(4000)).toBe(100);
     expect(calculateGardenRestoration(5000)).toBe(100);
 
-    // Mastery contributes smoothly and reaches 100% with 1,400 Shards + 60 solves
-    const partialMastery: SectorMasteryMap = {
-      1: { proceduralCorrect: 15, conceptualCorrect: 15 },
-      2: { proceduralCorrect: 15, conceptualCorrect: 15 },
+    // Mastery contributes smoothly and reaches 100% with 2,800 Shards + 120 solves
+    const fullMastery: SectorMasteryMap = {
+      1: { proceduralCorrect: 30, conceptualCorrect: 30 },
+      2: { proceduralCorrect: 30, conceptualCorrect: 30 },
     };
-    expect(calculateGardenRestoration(0, partialMastery)).toBe(30);
-    expect(calculateGardenRestoration(1400, partialMastery)).toBe(100);
+    expect(calculateGardenRestoration(0, fullMastery)).toBe(30);
+    expect(calculateGardenRestoration(2800, fullMastery)).toBe(100);
 
     // Adding mastery never decreases restoration
     const baseAt500 = calculateGardenRestoration(500, {});
     const withMasteryAt500 = calculateGardenRestoration(500, {
-      1: { proceduralCorrect: 5, conceptualCorrect: 5 },
+      1: { proceduralCorrect: 10, conceptualCorrect: 10 },
     });
     expect(withMasteryAt500).toBeGreaterThan(baseAt500);
   });
@@ -184,7 +184,7 @@ describe('loadoutChips', () => {
       '01': { proceduralCorrect: 30, conceptualCorrect: 30 },
       ' 2 ': { proceduralCorrect: 30, conceptualCorrect: 30 },
     } as unknown as SectorMasteryMap;
-    // Only canonical '1' (30 solves => 30 / 60 * 30 = 15%) should count
-    expect(calculateGardenRestoration(0, duplicateKeyMastery)).toBe(15);
+    // Only canonical '1' (30 solves => floor(30 / 120 * 30) = 7%) should count
+    expect(calculateGardenRestoration(0, duplicateKeyMastery)).toBe(7);
   });
 });

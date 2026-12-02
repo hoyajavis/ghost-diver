@@ -361,25 +361,29 @@ export function countArrivedCrew(stats: PlayerStats): number {
 
 const RESIDENT_REQUEST_MAP: Record<CrewResidentId, readonly CrewRequestId[]> = {
   CRADLE_SYS: [],
-  DR_ARIS_THORNE: ['ARIS_1', 'ARIS_2', 'ARIS_3'],
-  DIVER_77: ['DIVER77_1', 'DIVER77_2', 'DIVER77_3'],
-  COMBAT_ANALYST_V: ['ANALYST_1', 'ANALYST_2', 'ANALYST_3'],
-  BOTANIST_AI_CORE: ['BOTANIST_1', 'BOTANIST_2', 'BOTANIST_3'],
+  DR_ARIS_THORNE: ['ARIS_1', 'ARIS_2', 'ARIS_3', 'ARIS_4'],
+  DIVER_77: ['DIVER77_1', 'DIVER77_2', 'DIVER77_3', 'DIVER77_4'],
+  COMBAT_ANALYST_V: ['ANALYST_1', 'ANALYST_2', 'ANALYST_3', 'ANALYST_4'],
+  BOTANIST_AI_CORE: ['BOTANIST_1', 'BOTANIST_2', 'BOTANIST_3', 'BOTANIST_4'],
 };
 
 const ALL_VALID_REQUEST_IDS = new Set<CrewRequestId>([
   'ARIS_1',
   'ARIS_2',
   'ARIS_3',
+  'ARIS_4',
   'DIVER77_1',
   'DIVER77_2',
   'DIVER77_3',
+  'DIVER77_4',
   'ANALYST_1',
   'ANALYST_2',
   'ANALYST_3',
+  'ANALYST_4',
   'BOTANIST_1',
   'BOTANIST_2',
   'BOTANIST_3',
+  'BOTANIST_4',
 ]);
 
 export function getTotalClaimedCrewRequests(stats: PlayerStats): number {

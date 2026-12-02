@@ -168,4 +168,15 @@ describe('answerValidator', () => {
       expect(validateAnswer('2x+3', 'y=2x+3', { inputType: 'SLOPE_INTERCEPT' })).toBe(false);
     });
   });
+
+  describe('ORDERED_PAIR systems & dilations', () => {
+    it('accepts parenthesized and unparenthesized ordered pairs while enforcing x,y order', () => {
+      expect(validateAnswer('(3,5)', '(3,5)', { inputType: 'ORDERED_PAIR' })).toBe(true);
+      expect(validateAnswer('( 3 , 5 )', '(3,5)', { inputType: 'ORDERED_PAIR' })).toBe(true);
+      expect(validateAnswer('3,5', '(3,5)', { inputType: 'ORDERED_PAIR' })).toBe(true);
+      expect(validateAnswer('(-6,12)', '(-6,12)', { inputType: 'ORDERED_PAIR' })).toBe(true);
+      expect(validateAnswer('(5,3)', '(3,5)', { inputType: 'ORDERED_PAIR' })).toBe(false);
+      expect(validateAnswer('(3)', '(3,5)', { inputType: 'ORDERED_PAIR' })).toBe(false);
+    });
+  });
 });

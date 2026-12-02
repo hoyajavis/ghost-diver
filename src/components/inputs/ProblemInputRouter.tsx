@@ -6,6 +6,7 @@ import { CoordinateGrid } from '../CoordinateGrid';
 import { DefaultInput } from './DefaultInput';
 import { FractionInput } from './FractionInput';
 import { MultipleChoiceInput } from './MultipleChoiceInput';
+import { OrderedPairInput } from './OrderedPairInput';
 import { RelationshipInput } from './RelationshipInput';
 import { SciNotationInput } from './SciNotationInput';
 import { SlopeInterceptInput } from './SlopeInterceptInput';
@@ -105,6 +106,19 @@ export const ProblemInputRouter: React.FC<Props> = ({
     if (currentInputType === 'SLOPE_INTERCEPT') {
       return (
         <SlopeInterceptInput
+          slotInput={fractionInput}
+          slotFocus={fractionFocus}
+          setSlotFocus={setFractionFocus}
+          setSlotInput={setFractionInput}
+          onSubmit={() => onSubmit()}
+          disabled={disabled}
+        />
+      );
+    }
+
+    if (currentInputType === 'ORDERED_PAIR') {
+      return (
+        <OrderedPairInput
           slotInput={fractionInput}
           slotFocus={fractionFocus}
           setSlotFocus={setFractionFocus}

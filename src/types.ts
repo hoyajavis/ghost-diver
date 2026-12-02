@@ -197,7 +197,8 @@ export type InputType =
   | 'INEQUALITY'
   | 'ALGEBRA_EXPR'
   | 'RADICAL_EXP'
-  | 'SLOPE_INTERCEPT';
+  | 'SLOPE_INTERCEPT'
+  | 'ORDERED_PAIR';
 
 export interface SaveSlot {
   id: number;

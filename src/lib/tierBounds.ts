@@ -1,4 +1,4 @@
-export const MAX_TIER = 17;
+export const MAX_TIER = 20;
 export const FLOORS_PER_SECTOR = 5;
 export const MAX_FLOOR = MAX_TIER * FLOORS_PER_SECTOR;
 

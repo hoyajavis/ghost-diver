@@ -182,6 +182,7 @@ describe('assembleSubmittedAnswer & isTwoSlotInputType', () => {
     expect(isTwoSlotInputType('ALGEBRA_EXPR')).toBe(true);
     expect(isTwoSlotInputType('RADICAL_EXP')).toBe(true);
     expect(isTwoSlotInputType('SLOPE_INTERCEPT')).toBe(true);
+    expect(isTwoSlotInputType('ORDERED_PAIR')).toBe(true);
     expect(isTwoSlotInputType('NUMPAD')).toBe(false);
 
     expect(
@@ -199,6 +200,9 @@ describe('assembleSubmittedAnswer & isTwoSlotInputType', () => {
     expect(
       assembleSubmittedAnswer({ currentInputType: 'SLOPE_INTERCEPT', input: '', slotInput: { num: '-2', den: '5' } })
     ).toBe('y=-2x+5');
+    expect(
+      assembleSubmittedAnswer({ currentInputType: 'ORDERED_PAIR', input: '', slotInput: { num: '-6', den: '9' } })
+    ).toBe('(-6,9)');
     expect(
       assembleSubmittedAnswer({ currentInputType: 'SLOPE_INTERCEPT', input: '', slotInput: { num: '2', den: '' } })
     ).toBeNull();

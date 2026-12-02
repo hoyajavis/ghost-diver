@@ -199,6 +199,39 @@ export const ENEMY_TIERS: Record<number, EnemyTierData> = {
       3: { id: 3, name: 'LINEAR FUNCTIONS', fullName: 'LINEAR_CONDUIT (LINEAR FUNCTIONS)' },
       4: { id: 4, name: 'FINDING Y-INTERCEPT', fullName: 'LINEAR_CONDUIT (FINDING Y-INTERCEPT)' }
     }
+  },
+  18: {
+    tier: 18,
+    name: 'SYSTEM_NEXUS',
+    baseHp: 220,
+    variants: {
+      1: { id: 1, name: 'INTERSECTION POINT', fullName: 'SYSTEM_NEXUS (INTERSECTION POINT)' },
+      2: { id: 2, name: 'SUBSTITUTION', fullName: 'SYSTEM_NEXUS (SUBSTITUTION)' },
+      3: { id: 3, name: 'ELIMINATION', fullName: 'SYSTEM_NEXUS (ELIMINATION)' },
+      4: { id: 4, name: 'SOLUTION COUNT', fullName: 'SYSTEM_NEXUS (SOLUTION COUNT)' }
+    }
+  },
+  19: {
+    tier: 19,
+    name: 'TRANSFORM_GRID',
+    baseHp: 235,
+    variants: {
+      1: { id: 1, name: 'TRANSLATIONS', fullName: 'TRANSFORM_GRID (TRANSLATIONS)' },
+      2: { id: 2, name: 'REFLECTIONS', fullName: 'TRANSFORM_GRID (REFLECTIONS)' },
+      3: { id: 3, name: 'ROTATIONS', fullName: 'TRANSFORM_GRID (ROTATIONS)' },
+      4: { id: 4, name: 'DILATIONS', fullName: 'TRANSFORM_GRID (DILATIONS)' }
+    }
+  },
+  20: {
+    tier: 20,
+    name: 'ROOT_BREACH',
+    baseHp: 250,
+    variants: {
+      1: { id: 1, name: 'PYTHAGOREAN THEOREM', fullName: 'ROOT_BREACH (PYTHAGOREAN THEOREM)' },
+      2: { id: 2, name: 'COORDINATE DISTANCE', fullName: 'ROOT_BREACH (COORDINATE DISTANCE)' },
+      3: { id: 3, name: '3D CURVED VOLUME', fullName: 'ROOT_BREACH (3D CURVED VOLUME)' },
+      4: { id: 4, name: 'TREND LINES', fullName: 'ROOT_BREACH (TREND LINES)' }
+    }
   }
 };
 
@@ -273,6 +306,9 @@ const SECTOR_BOSS_INTERCEPTS: Record<number, string> = {
   15: 'Geometry Vault Apex: "Every room in the Cradle was drawn to scale. Measure my walls, crack my shield, and master Sector 15!"',
   16: 'Root Chamber Apex: "Powers of ten hold these sub-strata together. Trace the roots and shift the decimal cleanly to break my shield!"',
   17: 'Linear Conduit Apex: "Every signal down here climbs at a steady rate. Read the slope, lock the intercept, and clear Sector 17!"',
+  18: 'System Nexus Apex: "Two data streams cross at a single lock point. Find where both lines agree, or stay caught in the loop!"',
+  19: 'Transform Grid Apex: "I slide, flip, and spin the entire grid around you. Track every coordinate cleanly to shatter my shield!"',
+  20: 'Root Breach Apex: "Floor 100—the deepest core of the Monolith! Bring every skill you’ve mastered from Surface to Root and breach the vault!"',
 };
 
 const SEAL_MILESTONE_FLOOR_TO_TIER: Record<number, number> = {

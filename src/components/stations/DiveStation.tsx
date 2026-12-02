@@ -72,7 +72,7 @@ export const DiveStation: React.FC<Props> = ({
 
         {clampedFloor >= MAX_FLOOR && (
           <div className="text-xs text-amber-400 font-bold uppercase tracking-wider text-center">
-            Deep Sub-Strata Locked (Max Sector {MAX_TIER} · F{MAX_FLOOR})
+            Root Breach Reached (Max Sector {MAX_TIER} · F{MAX_FLOOR})
           </div>
         )}
 

@@ -91,15 +91,15 @@ describe('storage schema hydration', () => {
     expect(persisted.neuralScars).toEqual(['THE_BLUR', 'STATIC_EYE']);
   });
 
-  it('clamps maxExtractedFloor to 1..85 in both hydrateSaveData and toPersistedSaveData', () => {
+  it('clamps maxExtractedFloor to 1..100 in both hydrateSaveData and toPersistedSaveData', () => {
     const hydratedHigh = hydrateSaveData({ maxExtractedFloor: 150 });
-    expect(hydratedHigh?.maxExtractedFloor).toBe(85);
+    expect(hydratedHigh?.maxExtractedFloor).toBe(100);
 
     const persistedHigh = toPersistedSaveData({
       ...INITIAL_STATS,
-      maxExtractedFloor: 99,
+      maxExtractedFloor: 120,
     });
-    expect(persistedHigh.maxExtractedFloor).toBe(85);
+    expect(persistedHigh.maxExtractedFloor).toBe(100);
 
     const persistedLow = toPersistedSaveData({
       ...INITIAL_STATS,
@@ -288,7 +288,7 @@ describe('storage schema hydration', () => {
       },
       conceptSchedule: {
         '3:EFFECT_OF_CHANGE': { box: 99, nextDueStep: 15, lastResult: 'PASS' },
-        '18:EFFECT_OF_CHANGE': { box: 1, nextDueStep: 5, lastResult: 'PASS' },
+        '21:EFFECT_OF_CHANGE': { box: 1, nextDueStep: 5, lastResult: 'PASS' },
         '1:INVALID_ARCHETYPE': { box: 1, nextDueStep: 5, lastResult: 'PASS' },
         'jane@example.com': { box: 1, nextDueStep: 5, lastResult: 'PASS' },
         '2:SPOT_THE_GLITCH': { box: 1, nextDueStep: 5, lastResult: 'HACKED' },
@@ -313,7 +313,7 @@ describe('storage schema hydration', () => {
         '0': { proceduralCorrect: 5, conceptualCorrect: 5 },
         '1': { proceduralCorrect: 4.9, conceptualCorrect: -2 },
         '12': { proceduralCorrect: 0, conceptualCorrect: 3 },
-        '18': { proceduralCorrect: 1, conceptualCorrect: 1 },
+        '21': { proceduralCorrect: 1, conceptualCorrect: 1 },
         '2': { proceduralCorrect: 0, conceptualCorrect: 0 }, // omitted
         'jane@example.com': { proceduralCorrect: 9, conceptualCorrect: 9 },
       },

@@ -47,6 +47,7 @@ export function getRequireSimplified(problem: MathProblem, currentStep: MathStep
 const ALGEBRA_EXPR_PATTERN = /^-?\d+\(x[+-]\d+\)$/;
 const SCI_NOTATION_PATTERN = /^-?\d+(?:\.\d+)?[×*x]10\^-?\d+$/i;
 const SLOPE_INTERCEPT_PATTERN = /^y=-?\d*x(?:[+-]\d+)?$/i;
+const ORDERED_PAIR_PATTERN = /^\(-?\d+,-?\d+\)$/;
 
 export function formatAlgebraExprSlot(outer: string, inner: string): string {
   const cleanOuter = outer.trim();
@@ -75,13 +76,21 @@ export function formatSlopeInterceptSlot(slope: string, intercept: string): stri
   return `y=${cleanSlope}x+${cleanIntercept}`;
 }
 
+export function formatOrderedPairSlot(x: string, y: string): string {
+  const cleanX = x.trim();
+  const cleanY = y.trim();
+  if (!cleanX || !cleanY) return '';
+  return `(${cleanX},${cleanY})`;
+}
+
 export function isTwoSlotInputType(inputType: InputType): boolean {
   return (
     inputType === 'FRACTION' ||
     inputType === 'RATIO' ||
     inputType === 'ALGEBRA_EXPR' ||
     inputType === 'RADICAL_EXP' ||
-    inputType === 'SLOPE_INTERCEPT'
+    inputType === 'SLOPE_INTERCEPT' ||
+    inputType === 'ORDERED_PAIR'
   );
 }
 
@@ -128,6 +137,8 @@ export function assembleSubmittedAnswer({
         return formatSciNotationSlot(slotInput.num, slotInput.den) || null;
       case 'SLOPE_INTERCEPT':
         return formatSlopeInterceptSlot(slotInput.num, slotInput.den) || null;
+      case 'ORDERED_PAIR':
+        return formatOrderedPairSlot(slotInput.num, slotInput.den) || null;
       default:
         return null;
     }
@@ -144,6 +155,7 @@ export function inferInputType(problem: MathProblem, currentStep: MathStep | nul
     if (ALGEBRA_EXPR_PATTERN.test(compact)) return 'ALGEBRA_EXPR';
     if (SCI_NOTATION_PATTERN.test(compact)) return 'RADICAL_EXP';
     if (SLOPE_INTERCEPT_PATTERN.test(compact)) return 'SLOPE_INTERCEPT';
+    if (ORDERED_PAIR_PATTERN.test(compact)) return 'ORDERED_PAIR';
     if (expected.includes('/')) return 'FRACTION';
     if (expected.includes(':')) return 'RATIO';
     if (expected.includes(',')) return 'COORDINATE';
@@ -163,6 +175,7 @@ export function inferInputType(problem: MathProblem, currentStep: MathStep | nul
   if (ALGEBRA_EXPR_PATTERN.test(compact)) return 'ALGEBRA_EXPR';
   if (SCI_NOTATION_PATTERN.test(compact)) return 'RADICAL_EXP';
   if (SLOPE_INTERCEPT_PATTERN.test(compact)) return 'SLOPE_INTERCEPT';
+  if (ORDERED_PAIR_PATTERN.test(compact)) return 'ORDERED_PAIR';
   return 'NUMPAD';
 }
 

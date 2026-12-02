@@ -413,13 +413,13 @@ Prefer **structured slot-based templates** over brittle free-text expression par
 
 ### Phase 6C — Grade 8 Capstone (Tiers 18–20 · Floors 86–100)
 *Outcome: Full 100-Floor Grades 4–8 curriculum complete.*
-- [ ] **Tier 18 (F86–90) — Systems of Equations (`8.EE.C`):** Solving systems by graphing intersections, substitution, classifying 1 / 0 / infinite solutions, interpreting shared points on two data streams.
+- [x] **Tier 18 (F86–90) — Systems of Equations (`8.EE.C`):** Solving systems by graphing intersections, substitution, classifying 1 / 0 / infinite solutions, interpreting shared points on two data streams.
   - *Revisits & Applies:* **T10** (Two-Step Equations) & **T17** (Linear Functions).
-- [ ] **Tier 19 (F91–95) — Geometric Transformations (`8.G.A`):** Translations, reflections across axes, 90°/180° rotations about the origin, dilations by scale factor, congruence vs. similarity checks.
+- [x] **Tier 19 (F91–95) — Geometric Transformations (`8.G.A`):** Translations, reflections across axes, 90°/180° rotations about the origin, dilations by scale factor, congruence vs. similarity checks.
   - *Revisits & Applies:* **T8** (Coordinate Plane) & **T15** (Scale Factor).
-- [ ] **Tier 20 (F96–100) — The Root Breach (`8.G.B`, `8.G.C`, `8.SP`):** Pythagorean Theorem (friendly triples), coordinate distance, volume of cones/cylinders/spheres, interpreting scatter plots & lines of best fit, multi-domain synthesis checks.
+- [x] **Tier 20 (F96–100) — The Root Breach (`8.G.B`, `8.G.C`, `8.SP`):** Pythagorean Theorem (friendly triples), coordinate distance, volume of cones/cylinders/spheres, interpreting scatter plots & lines of best fit, multi-domain synthesis checks.
   - *Revisits & Applies:* Capstone synthesis across **T8** (Coordinates), **T15** (3D Volume), **T16** (Roots), and **T17** (Linear Trend).
-- [ ] **Input & Engine Unlock:** Implement `SYSTEMS` `(x, y)` dual-slot terminal and transformation controls via the 5-file pipeline; expand `ENEMY_TIERS` / `sectorMastery` / `conceptSpacedRep` bounds to Tier 20 and raise floor cap to **Floor 100**.
+- [x] **Input & Engine Unlock:** Implement `ORDERED_PAIR` `(x, y)` dual-slot terminal and Arrow-key `COORDINATE` grid controls via the 5-file pipeline; expand `ENEMY_TIERS` / `tierBounds` to Tier 20 and raise floor cap to **Floor 100**.
 
 ### Playtest Gate 6: "Grade 7–8 Capstone Validation"
 - Verify that advanced algebra, functions, systems, and geometric transformations preserve the fast, tactile, paper-free game feel (3–12s mental math), keyboard/touch parity, explicit vertical transfer, and balanced 5-floor pacing established in Phases 1–5.

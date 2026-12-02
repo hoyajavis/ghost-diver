@@ -86,10 +86,10 @@ export const Sanctuary: React.FC<Props> = ({ stats, floor, onBankAndExit, onDive
           <div className="w-full bg-gb-0 border border-amber-400 p-3 mb-5 gb-border-sm text-center">
             <div className="text-amber-400 font-bold uppercase tracking-wider text-xs mb-1 flex items-center justify-center gap-1.5">
               <Lock className="w-4 h-4 shrink-0" />
-              Deep Sub-Strata Locked
+              Root Breach Reached
             </div>
             <p className="text-xs text-gb-2 font-sans">
-              Sector {MAX_TIER} / Floor {MAX_FLOOR} is the current maximum depth. Extract to bank your run.
+              Sector {MAX_TIER} / Floor {MAX_FLOOR} is the final floor of the Monolith. Extract to bank your run.
             </p>
           </div>
         )}
@@ -111,7 +111,7 @@ export const Sanctuary: React.FC<Props> = ({ stats, floor, onBankAndExit, onDive
             className="w-full min-h-11 py-2.5 px-4 bg-gb-3 text-gb-0 hover:bg-neon-cyan font-black italic transition-all flex items-center justify-center gap-2 uppercase tracking-wider gb-border shadow-[0_0_20px_rgba(0,243,255,0.25)] text-sm disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-gb-3 disabled:shadow-none"
           >
             {canDescend ? <ArrowDownToLine className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
-            {canDescend ? 'Descend Deeper' : 'Deep Sub-Strata Locked'}
+            {canDescend ? 'Descend Deeper' : 'Root Breach Reached'}
           </button>
         </div>
 

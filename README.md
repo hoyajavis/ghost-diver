@@ -4,7 +4,7 @@
 > **For Teachers & Parents:** **[Read the Non-Technical Educator Guide](EDUCATOR_GUIDE.md)**  
 > *No accounts, no sign-in, no tracking — runs locally in your browser on mobile phones, Chromebooks, and desktops.*
 
-*Ghost Diver: The Extraction Academy* is an **educational extraction roguelike** currently covering **Grades 4–7 and Grade 8 Foundations (Floors 1–85)**, with the **Grade 8 Capstone (Floors 86–100)** on the roadmap. Humanity is asleep inside a locked digital vault—jack in from **The Cradle Bunker**, crack Sentinel math ciphers, extract **Knowledge Shards**, and uncover the Architect's exit key.
+*Ghost Diver: The Extraction Academy* is an **educational extraction roguelike** covering the complete **Grades 4–8 math curriculum across 20 Sectors (Floors 1–100)**. Humanity is asleep inside a locked digital vault—jack in from **The Cradle Bunker**, crack Sentinel math ciphers, extract **Knowledge Shards**, and uncover the Architect's exit key.
 
 ---
 
@@ -40,7 +40,7 @@ npx vitest run --config e2e/vitest.e2e.config.ts
 
 ## Educator & Design Docs
 
-- [`EDUCATOR_GUIDE.md`](EDUCATOR_GUIDE.md) — Educator guide covering pedagogy, conceptual reasoning archetypes, vertical transfer, and CCSS-M alignment (live Grades 4–7 + Grade 8 Foundations; Grade 8 Capstone on roadmap)
+- [`EDUCATOR_GUIDE.md`](EDUCATOR_GUIDE.md) — Educator guide covering pedagogy, conceptual reasoning archetypes, vertical transfer, and complete Grades 4–8 CCSS-M alignment (Sectors 1–20, Floors 1–100)
 - [`narrative-design-framework.md`](narrative-design-framework.md) — Tone, Grade 6–8 reading-level, and engineering guardrails
 - [`baseline-lore.md`](baseline-lore.md) — Canonical worldbuilding, Growing Crew roster, and Cradle stations
 - [`gameplay-pacing-roadmap.md`](gameplay-pacing-roadmap.md) — Phased gameplay, pacing, and curriculum roadmap

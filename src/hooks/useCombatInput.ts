@@ -150,9 +150,11 @@ export function useCombatInput({
         } else if (
           e.key === '/' ||
           e.key === ':' ||
+          e.key === ',' ||
           ((currentInputType === 'ALGEBRA_EXPR' ||
             currentInputType === 'RADICAL_EXP' ||
-            currentInputType === 'SLOPE_INTERCEPT') &&
+            currentInputType === 'SLOPE_INTERCEPT' ||
+            currentInputType === 'ORDERED_PAIR') &&
             (e.key === 'Tab' || e.key.toLowerCase() === 'x' || e.key === '^'))
         ) {
           e.preventDefault();
@@ -200,7 +202,23 @@ export function useCombatInput({
       }
 
       if (currentInputType === 'COORDINATE') {
-        if (/^[0-9.,\-]$/.test(e.key)) {
+        if (
+          e.key === 'ArrowUp' ||
+          e.key === 'ArrowDown' ||
+          e.key === 'ArrowLeft' ||
+          e.key === 'ArrowRight'
+        ) {
+          e.preventDefault();
+          setInput((prev) => {
+            const parts = prev.split(',').map(Number);
+            const hasValid = parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1]);
+            const curX = hasValid ? parts[0] : 0;
+            const curY = hasValid ? parts[1] : 0;
+            const nextX = Math.max(-5, Math.min(5, curX + (e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0)));
+            const nextY = Math.max(-5, Math.min(5, curY + (e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0)));
+            return `${nextX},${nextY}`;
+          });
+        } else if (/^[0-9.,\-]$/.test(e.key)) {
           setInput(prev => prev + e.key);
         } else if (e.key === 'Backspace') {
           setInput(prev => prev.slice(0, -1));

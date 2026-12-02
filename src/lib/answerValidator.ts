@@ -204,7 +204,7 @@ export function validateAnswer(
       Math.abs(sa * eb - ea * sb) < NUMERIC_EPSILON;
   }
 
-  if (inputType === 'COORDINATE') {
+  if (inputType === 'COORDINATE' || inputType === 'ORDERED_PAIR') {
     const subCoord = parseCoordinate(subTrimmed);
     const expCoord = parseCoordinate(expTrimmed);
     if (!subCoord || !expCoord) return false;

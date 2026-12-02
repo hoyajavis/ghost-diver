@@ -79,28 +79,28 @@ describe('dungeonLogic', () => {
   });
 
   it('clamps floors and tiers cleanly to 1..MAX_FLOOR and 1..MAX_TIER', () => {
-    expect(MAX_TIER).toBe(17);
+    expect(MAX_TIER).toBe(20);
     expect(FLOORS_PER_SECTOR).toBe(5);
-    expect(MAX_FLOOR).toBe(85);
+    expect(MAX_FLOOR).toBe(100);
 
     expect(clampFloor(-5)).toBe(1);
     expect(clampFloor(0)).toBe(1);
     expect(clampFloor(NaN)).toBe(1);
     expect(clampFloor(15.9)).toBe(15);
-    expect(clampFloor(85)).toBe(85);
-    expect(clampFloor(86)).toBe(85);
-    expect(clampFloor(999)).toBe(85);
+    expect(clampFloor(100)).toBe(100);
+    expect(clampFloor(101)).toBe(100);
+    expect(clampFloor(999)).toBe(100);
 
     expect(clampTier(-2)).toBe(1);
     expect(clampTier(0)).toBe(1);
     expect(clampTier(Infinity)).toBe(1);
     expect(clampTier(7.4)).toBe(7);
-    expect(clampTier(17)).toBe(17);
-    expect(clampTier(18)).toBe(17);
-    expect(clampTier(99)).toBe(17);
+    expect(clampTier(20)).toBe(20);
+    expect(clampTier(21)).toBe(20);
+    expect(clampTier(99)).toBe(20);
   });
 
-  it('maps floors to sectors/tiers accurately and caps at Tier 17', () => {
+  it('maps floors to sectors/tiers accurately and caps at Tier 20', () => {
     expect(getTierForFloor(1)).toBe(1);
     expect(getTierForFloor(5)).toBe(1);
     expect(getTierForFloor(6)).toBe(2);
@@ -110,26 +110,27 @@ describe('dungeonLogic', () => {
     expect(getTierForFloor(61)).toBe(13);
     expect(getTierForFloor(75)).toBe(15);
     expect(getTierForFloor(85)).toBe(17);
-    expect(getTierForFloor(120)).toBe(17);
+    expect(getTierForFloor(100)).toBe(20);
+    expect(getTierForFloor(120)).toBe(20);
   });
 
-  it('unlocks Floor 6 after extracting from Floor 5 and caps unlocks at Floor 85', () => {
+  it('unlocks Floor 6 after extracting from Floor 5 and caps unlocks at Floor 100', () => {
     expect(getNextUnlockedFloor(5, 1)).toBe(6);
     expect(getNextUnlockedFloor(10, 6)).toBe(11);
     expect(getNextUnlockedFloor(5, 20)).toBe(20);
-    expect(getNextUnlockedFloor(84, 80)).toBe(85);
-    expect(getNextUnlockedFloor(85, 81)).toBe(85);
-    expect(getNextUnlockedFloor(85, 85)).toBe(85);
-    expect(getNextUnlockedFloor(90, 85)).toBe(85);
+    expect(getNextUnlockedFloor(99, 95)).toBe(100);
+    expect(getNextUnlockedFloor(100, 96)).toBe(100);
+    expect(getNextUnlockedFloor(100, 100)).toBe(100);
+    expect(getNextUnlockedFloor(120, 100)).toBe(100);
   });
 
-  it('forbids descending past Floor 85', () => {
+  it('forbids descending past Floor 100', () => {
     expect(canDescendFromFloor(1)).toBe(true);
     expect(canDescendFromFloor(5)).toBe(true);
     expect(canDescendFromFloor(60)).toBe(true);
-    expect(canDescendFromFloor(84)).toBe(true);
-    expect(canDescendFromFloor(85)).toBe(false);
-    expect(canDescendFromFloor(86)).toBe(false);
+    expect(canDescendFromFloor(99)).toBe(true);
+    expect(canDescendFromFloor(100)).toBe(false);
+    expect(canDescendFromFloor(101)).toBe(false);
     expect(canDescendFromFloor(NaN)).toBe(false);
   });
 
@@ -140,7 +141,7 @@ describe('dungeonLogic', () => {
     expect(getBankableHintPacks(1, 0)).toBe(1);
   });
 
-  it('scales Floors 1-4 progressively and caps Floor 5 Apex encounters to 2 (S1-2) or 3 (S3-17)', () => {
+  it('scales Floors 1-4 progressively and caps Floor 5 Apex encounters to 2 (S1-2) or 3 (S3-20)', () => {
     expect(MAX_ENEMIES_PER_FLOOR).toBe(5);
     // Sector 1 (F1-2 -> 2, F3-4 -> 3, F5 Apex -> 2)
     expect(getEnemyCountForFloor(0)).toBe(2);
@@ -163,12 +164,12 @@ describe('dungeonLogic', () => {
     expect(getEnemyCountForFloor(16)).toBe(4);
     expect(getEnemyCountForFloor(19)).toBe(4);
     expect(getEnemyCountForFloor(20)).toBe(3);
-    // Sector 5+ (Floors 1-4 -> 5, Floor 5 Apex -> 3; >85 clamps to Floor 85 -> 3)
+    // Sector 5+ (Floors 1-4 -> 5, Floor 5 Apex -> 3; >100 clamps to Floor 100 -> 3)
     expect(getEnemyCountForFloor(21)).toBe(MAX_ENEMIES_PER_FLOOR);
     expect(getEnemyCountForFloor(25)).toBe(3);
-    expect(getEnemyCountForFloor(84)).toBe(MAX_ENEMIES_PER_FLOOR);
-    expect(getEnemyCountForFloor(85)).toBe(3);
+    expect(getEnemyCountForFloor(99)).toBe(MAX_ENEMIES_PER_FLOOR);
     expect(getEnemyCountForFloor(100)).toBe(3);
+    expect(getEnemyCountForFloor(120)).toBe(3);
     expect(getEnemyCountForFloor(500)).toBe(3);
   });
 
@@ -177,18 +178,18 @@ describe('dungeonLogic', () => {
     expect(getPatrolBaseHpForTier(0)).toBe(30);
     expect(getPatrolBaseHpForTier(1)).toBe(30);
     expect(getPatrolBaseHpForTier(3)).toBe(50);
-    expect(getPatrolBaseHpForTier(17)).toBe(205);
-    expect(getPatrolBaseHpForTier(99)).toBe(205);
+    expect(getPatrolBaseHpForTier(20)).toBe(250);
+    expect(getPatrolBaseHpForTier(99)).toBe(250);
 
     expect(getApexHpForTier(1)).toBe(45);
     expect(getApexHpForTier(3)).toBe(75);
-    expect(getApexHpForTier(17)).toBe(308);
+    expect(getApexHpForTier(20)).toBe(375);
 
     expect(getApexShieldLayersForTier(0)).toBe(1);
     expect(getApexShieldLayersForTier(1)).toBe(1);
     expect(getApexShieldLayersForTier(2)).toBe(1);
     expect(getApexShieldLayersForTier(3)).toBe(2);
-    expect(getApexShieldLayersForTier(17)).toBe(2);
+    expect(getApexShieldLayersForTier(20)).toBe(2);
     expect(getApexShieldLayersForTier(99)).toBe(2);
   });
 

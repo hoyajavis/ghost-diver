@@ -534,6 +534,27 @@ export function calculateFpGain(
     : base;
 }
 
+export const ECHO_SENTINEL_SHARD_BONUS = 0.25;
+
+export function isEchoEnemy(enemy: Pick<Enemy, 'echoTier' | 'isApex'>): boolean {
+  return (
+    !enemy.isApex &&
+    typeof enemy.echoTier === 'number' &&
+    Number.isFinite(enemy.echoTier) &&
+    enemy.echoTier >= 1
+  );
+}
+
+export function getEffectiveEnemyTier(
+  enemy: Pick<Enemy, 'echoTier' | 'isApex'>,
+  floorTier: number
+): number {
+  if (isEchoEnemy(enemy) && enemy.echoTier !== undefined) {
+    return clampTier(enemy.echoTier);
+  }
+  return clampTier(floorTier);
+}
+
 export function calculateCombatReward(
   tierOrParams:
     | number
@@ -542,6 +563,7 @@ export function calculateCombatReward(
         directStrikeBonus?: boolean;
         runBuffs?: string[];
         isApex?: boolean;
+        isEcho?: boolean;
         equippedChips?: readonly string[];
         syncShardBonus?: number;
       }
@@ -551,6 +573,7 @@ export function calculateCombatReward(
     directStrikeBonus = false,
     runBuffs = [],
     isApex = false,
+    isEcho = false,
     equippedChips,
     syncShardBonus = 0,
   } = typeof tierOrParams === 'number' ? { tier: tierOrParams } : tierOrParams;
@@ -570,6 +593,7 @@ export function calculateCombatReward(
     1 +
     (directStrikeBonus ? DIRECT_STRIKE_SHARD_BONUS : 0) +
     overclockDirectBonus +
+    (isEcho && !isApex ? ECHO_SENTINEL_SHARD_BONUS : 0) +
     getAtkUpStacks(runBuffs) * ATK_UP_SHARD_BONUS_PER_STACK +
     safeSyncBonus;
 

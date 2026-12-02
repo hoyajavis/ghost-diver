@@ -1,7 +1,7 @@
 # Educator Guide: Pedagogy & Curriculum Alignment — Ghost Diver
 
 > **Play in any browser:** **[https://hoyajavis.github.io/ghost-diver/](https://hoyajavis.github.io/ghost-diver/)**  
-> *Designed for Grades 4–8 (ages 9–14). No student accounts or logins required.*
+> *Currently live: **Grades 4–6 & Early Grade 7 (Floors 1–60)**. Planned Deep Sub-Strata expansion: **Grade 7 completion & Grade 8 (Floors 61–100)**. No student accounts or logins required.*
 
 *Ghost Diver: The Extraction Academy* is a math-driven extraction roguelike built around a single instructional premise: **math is the core gameplay, not an interruption.** Students explore a sci-fi datascape, solve mental-math and conceptual-reasoning challenges to overcome obstacles, and choose when to safely bank their progress.
 
@@ -35,11 +35,12 @@ Rather than drilling isolated facts, every run pairs two distinct modes of mathe
 3. **No Math Avoidance**
    - Progression upgrades and **Loadout Chips** let students customize *how* Attacks and Logic Checks work together (for example, chaining a Logic Check into a stronger Attack), but never allow them to bypass either skill.
 
-### B. Productive Struggle, Risk Assessment & Retention
-- **The 5-Floor Extraction Arc:** Every 5th floor ends with an **Apex Sentinel** (whose shield must be broken with Logic Checks before its core can be breached) followed by a **Secure Node**. Students practice real-time self-assessment: *Should I bank what I earned now, or push deeper?*
-- **Growth-Oriented Setbacks:** Being defeated inflicts a **Neural Scar** rather than a permanent penalty—and students can clear any scar **for free** by completing **3 Logic Checks**, turning recovery into low-stakes conceptual practice.
-- **Invisible Spaced Repetition:** Missed conceptual archetypes quietly resurface more frequently over subsequent encounters, while mastered concepts space out naturally—without flashcards or repetitive "try again" nags.
-- **Spiral Review:** Within each 5-floor Sector, Floors 2–4 blend current-sector skills with spiral review from earlier variants so prior learning stays active.
+### B. Interleaving, Spiral Review & Productive Struggle
+- **Within-Sector Spiral Review:** On Floors 2–4 of every Sector, ~75% of encounters focus on the floor's featured skill while ~25% spiral back to earlier skills from the same Sector.
+- **Cross-Sector Interleaving ("Echo Sentinels"):** Starting in Sector 2, Floors 2–4 occasionally spawn an **Echo Sentinel** pulled from an earlier Sector (weighted toward Sectors with lower mastery or due concepts) for bonus Shards—keeping foundational skills active during deeper dives.
+- **Invisible Spaced Repetition:** Missed conceptual archetypes quietly resurface more frequently across Signal Sweeps and combat checks, while mastered concepts space out naturally—without flashcards or repetitive "try again" nags.
+- **The 5-Floor Extraction Arc:** Every 5th floor ends with an **Apex Sentinel** (whose shield must be broken with Logic Checks before its core can be breached) followed by a **Secure Node**, prompting real-time self-assessment (*bank progress now or push deeper?*).
+- **Growth-Oriented Setbacks:** Defeat inflicts a **Neural Scar** rather than a permanent penalty—and students can clear any scar **for free** by completing **3 Logic Checks**, turning recovery into low-stakes conceptual practice.
 
 ---
 
@@ -47,7 +48,7 @@ Rather than drilling isolated facts, every run pairs two distinct modes of mathe
 
 ### 3-Minute Warm-Up / Bell-Ringer: **Signal Sweep**
 Once a student clears Floor 5, **Signal Sweep** unlocks inside the bunker's **Combat Simulator**:
-- A **10-question conceptual sprint** pulled from sectors the student has reached.
+- A **10-question conceptual sprint** pulled across **all Sectors the student has reached**.
 - **Differentiated Pacing:** Students can choose **Arcade Timer** (energetic stopwatch) or **Relaxed Focus** (untimed calm mode for students who experience timer anxiety).
 - **Transfer to Gameplay:** Scoring 70% or higher arms a bonus for their next dive, giving students an immediate reason to take the warm-up seriously.
 
@@ -62,21 +63,33 @@ In the bunker, open **Archivist Terminal → Sector Mastery**:
 
 ---
 
-## 3. Curriculum & Standards Alignment (Grades 4–8)
+## 3. Currently Live Curriculum & Standards Alignment (Floors 1–60)
 
-Each Sector spans **5 floors** and aligns with **Common Core State Standards for Mathematics (CCSS-M)** domains across Grades 4–7 (with Grade 8 readiness in linear/proportional reasoning and rational operations).
+Each Sector spans **5 floors** and aligns with **Common Core State Standards for Mathematics (CCSS-M)** across **Grades 4–6 and early Grade 7**.
 
-| Sector | Floors | Zone Name | Core Mathematical Skills | Conceptual Focus | CCSS-M Alignment |
+| Sector | Floors | Zone Name | Core Mathematical Skills | Revisits / Transfers From | CCSS-M Alignment |
 | :---: | :---: | :--- | :--- | :--- | :--- |
-| **1** | 1–5 | Surface Wastes | Base-10 place value (`×/÷ 10, 100, 1000`), rounding whole numbers, multi-digit addition & subtraction | Zero as a placeholder; magnitude estimation | **4.NBT.A, 4.NBT.B** |
-| **2** | 6–10 | Logic Core | 2-digit × 1-digit multiplication, factors, multiples, prime vs. composite | Relationship between factors and multiples | **4.OA.B, 4.NBT.B** |
-| **3** | 11–15 | Data Vaults | 2-digit × 2-digit multiplication, long division, interpreting remainders in context | Inverse relationship between multiplication and division | **4.NBT.B, 4.OA.A, 5.NBT.B** |
-| **4** | 16–20 | The Archive | Equivalent fractions, simplifying, comparing fractions (`<, =, >`), like-denominator add/sub | Meaning of numerator vs. denominator; fraction benchmarks | **4.NF.A, 4.NF.B** |
-| **5** | 21–25 | Neural Network | Unlike-denominator add/sub, multiplying fractions by whole numbers, rectangular prism volume, unit conversions | How 2D area scales into 3D volume; common-unit reasoning | **5.NF.A, 5.NF.B, 5.MD.A, 5.MD.C** |
-| **6** | 26–30 | Quantum Core | Multi-digit decimal add/sub, decimal mult/div, fraction ↔ decimal conversions | Place-value shifts when multiplying/dividing decimals | **5.NBT.A, 5.NBT.B, 6.NS.B** |
-| **7** | 31–35 | Synapse Relay | Expressing ratios (`a:b`), unit rates, percentages of whole numbers | Identifying rate language (*"per," "each"*); scaling proportions | **6.RP.A** |
-| **8** | 36–40 | Void Walker | Integer addition & subtraction, absolute value, 4-quadrant coordinate plane | Zero as a relative reference (elevation, temperature); quadrant signs | **6.NS.C, 7.NS.A** |
-| **9** | 41–45 | Chrono Wraith | Squares & cubes (exponents), order of operations, evaluating variable expressions, one-step equations | Operational priority and parentheses; keeping equations balanced | **6.EE.A, 6.EE.B** |
-| **10** | 46–50 | Omega Construct | Two-step equations, one-step inequalities, triangle & parallelogram area, mean/median/range | Impact of outliers on mean vs. median; inequality direction | **6.G.A, 6.SP.B, 7.EE.B** |
-| **11** | 51–55 | Proportion Matrix | Constant of proportionality (`k`), tax & tip, simple interest, proportional vs. linear relationships | Distinguishing proportional (`y = kx`) from non-proportional (`y = mx + b`) growth | **7.RP.A** |
-| **12** | 56–60 | Rational Abyss | Signed rational add/sub, rational mult/div, multi-step rational operations, rules of signs | Predicting sign and magnitude across negative fractions/decimals | **7.NS.A, 7.EE.B** |
+| **1** | 1–5 | Surface Wastes | Base-10 place value (`×/÷ 10, 100, 1000`), rounding whole numbers, multi-digit add/sub | *Foundational entry* | **4.NBT.A, 4.NBT.B** |
+| **2** | 6–10 | Logic Core | 2-digit × 1-digit multiplication, factors, multiples, prime vs. composite | **S1** (Place value decomposition) | **4.OA.B, 4.NBT.B** |
+| **3** | 11–15 | Data Vaults | 2-digit × 2-digit multiplication, long division, interpreting remainders in context | **S1–2** (Place value, multiplication, factors) | **4.NBT.B, 4.OA.A, 5.NBT.B** |
+| **4** | 16–20 | The Archive | Equivalent fractions, simplifying, comparing fractions (`<, =, >`), like-denominator add/sub | **S2** (Factors & multiples for scaling/simplifying) | **4.NF.A, 4.NF.B** |
+| **5** | 21–25 | Neural Network | Unlike-denominator add/sub, multiplying fractions by whole numbers, prism volume, unit conversions | **S2, S4** (Common multiples, equivalent fractions) | **5.NF.A, 5.NF.B, 5.MD.A, 5.MD.C** |
+| **6** | 26–30 | Quantum Core | Multi-digit decimal add/sub, decimal mult/div, fraction ↔ decimal conversions | **S1, S4** (Base-10 shifts, equivalent fractions) | **5.NBT.A, 5.NBT.B, 6.NS.B** |
+| **7** | 31–35 | Synapse Relay | Expressing ratios (`a:b`), unit rates, percentages of whole numbers | **S3–4, S6** (Division, fraction/decimal equivalence) | **6.RP.A** |
+| **8** | 36–40 | Void Walker | Integer addition & subtraction, absolute value, 4-quadrant coordinate plane | **S1** (Number-line magnitude & zero reference) | **6.NS.C, 7.NS.A** |
+| **9** | 41–45 | Chrono Wraith | Squares & cubes (exponents), order of operations, evaluating variable expressions, one-step equations | **S1–3, S8** (Arithmetic structure & inverse operations) | **6.EE.A, 6.EE.B** |
+| **10** | 46–50 | Omega Construct | Two-step equations, one-step inequalities, triangle & parallelogram area, mean/median/range | **S3, S5, S9** (Division, area formulas, equation balance) | **6.G.A, 6.SP.B, 7.EE.B** |
+| **11** | 51–55 | Proportion Matrix | Constant of proportionality (`k`), tax & tip, simple interest, proportional vs. linear relationships | **S6–7, S9** (Decimals, ratios/percents, expressions) | **7.RP.A** |
+| **12** | 56–60 | Rational Abyss | Signed rational add/sub, rational mult/div, multi-step rational operations, rules of signs | **S4–6, S8** (Fractions, decimals, integer sign rules) | **7.NS.A, 7.EE.B** |
+
+---
+
+## 4. On the Roadmap: Deep Sub-Strata (Floors 61–100 — Not Yet Live)
+
+The following **Grade 7 completion** and **Grade 8** tiers are planned in [`gameplay-pacing-roadmap.md`](gameplay-pacing-roadmap.md) (Phases 6A–6C) and are currently locked behind Floor 60:
+
+| Planned Slice | Tiers / Floors | Target Domains & Skills | Revisits / Transfers From | CCSS-M Alignment |
+| :--- | :---: | :--- | :--- | :--- |
+| **Phase 6A** *(Grade 7 Completion)* | **T13–15** (F61–75) | Factoring linear expressions, negative-coefficient equations, multi-step inequalities; probability & MAD; scale drawings, circles, prisms & pyramids | **S2** (GCF), **S4–7** (Fractions, Volume, Ratios), **S9–10** (Equations & Mean) | **7.EE, 7.SP, 7.G** |
+| **Phase 6B** *(Grade 8 Foundations)* | **T16–17** (F76–85) | Square/cube roots, scientific notation, irrational estimation; slope (`m`), `y = mx + b`, functions vs. relations | **S1** (Base-10 shifts), **S8** (Coordinates), **S9** (Exponents), **S11** (`k` vs. `mx + b`) | **8.EE, 8.F** |
+| **Phase 6C** *(Grade 8 Capstone)* | **T18–20** (F86–100) | Systems of equations; translations, reflections, rotations, dilations; Pythagorean theorem, coordinate distance, cones/cylinders/spheres, scatter plots | Capstone synthesis across **S8, S10, S15, S16, S17** | **8.EE.C, 8.G, 8.SP** |

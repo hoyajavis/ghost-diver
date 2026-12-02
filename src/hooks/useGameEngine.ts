@@ -27,7 +27,7 @@ import {
   isFloorExitLocked,
   stepEnemies,
 } from '../lib/dungeonLogic';
-import { BLUE_CACHE_FAIL_DAMAGE, isApexEnemy } from '../lib/combatLogic';
+import { BLUE_CACHE_FAIL_DAMAGE, getEffectiveEnemyTier, isApexEnemy } from '../lib/combatLogic';
 import {
   calculateExtractionBreakdown,
   evaluateSignalSweepRun,
@@ -214,7 +214,13 @@ export function useGameEngine() {
     const startTier = getTierForFloor(safeFloor);
     setActiveLockedChest(null);
     setDungeonAlert(null);
-    setDungeon(generateFloor(safeFloor, startTier));
+    setDungeon(
+      generateFloor(safeFloor, startTier, Math.random, {
+        sectorMastery: stats.sectorMastery,
+        conceptSchedule: stats.conceptSchedule,
+        conceptStepCounter: stats.conceptStepCounter,
+      })
+    );
   };
 
   const applyChestReward = (_chest: Chest) => {
@@ -245,7 +251,7 @@ export function useGameEngine() {
     if (enemyIndex !== -1) {
       const enemy = dungeon.enemies[enemyIndex];
       setCurrentEnemy(enemy);
-      const variantId = `${dungeon.tier}-${enemy.variant}`;
+      const variantId = `${getEffectiveEnemyTier(enemy, dungeon.tier)}-${enemy.variant}`;
       setStats((prev) => {
         const currentTiers = prev.encounteredTiers || [];
         if (!currentTiers.includes(variantId)) {
@@ -307,7 +313,13 @@ export function useGameEngine() {
       if (dungeon.floor % 5 === 0) {
         transitionGameState('SANCTUARY');
       } else {
-        setDungeon(generateFloor(dungeon.floor + 1, dungeon.tier));
+        setDungeon(
+          generateFloor(dungeon.floor + 1, dungeon.tier, Math.random, {
+            sectorMastery: stats.sectorMastery,
+            conceptSchedule: stats.conceptSchedule,
+            conceptStepCounter: stats.conceptStepCounter,
+          })
+        );
       }
       return;
     }
@@ -533,7 +545,13 @@ export function useGameEngine() {
     const nextFloor = dungeon.floor + 1;
     setActiveLockedChest(null);
     setDungeonAlert(null);
-    setDungeon(generateFloor(nextFloor, getTierForFloor(nextFloor)));
+    setDungeon(
+      generateFloor(nextFloor, getTierForFloor(nextFloor), Math.random, {
+        sectorMastery: stats.sectorMastery,
+        conceptSchedule: stats.conceptSchedule,
+        conceptStepCounter: stats.conceptStepCounter,
+      })
+    );
     setGameState('DUNGEON');
   };
 

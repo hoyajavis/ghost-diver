@@ -156,6 +156,7 @@ export interface Enemy {
   type: string;
   variant: 1 | 2 | 3 | 4 | 5;
   isApex?: boolean;
+  echoTier?: number;
   shieldLayers?: number;
   maxShieldLayers?: number;
 }

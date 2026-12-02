@@ -12,7 +12,8 @@ import {
   posKey,
   SAFE_SPAWN_MIN_DISTANCE,
 } from '../dungeonLogic';
-import { generateFloor } from '../mapGen';
+import { calculateCombatReward, getEffectiveEnemyTier, isEchoEnemy } from '../combatLogic';
+import { generateFloor, selectEchoTier } from '../mapGen';
 
 function createSeededRng(seed: number): () => number {
   let state = seed >>> 0;
@@ -270,5 +271,59 @@ describe('mapGen floor generation', () => {
     const fractional = generateFloor(2.5, 1, createSeededRng(25));
     expect(fractional.floor).toBe(2);
     expect(fractional.enemies[0].id).toBe('e_2_0');
+  });
+
+  it('spawns Echo Sentinels only on Floors 2-4 of Sector 2+ with prior-tier weighting and +25% Shard bonus', () => {
+    const echoOpts = {
+      enableEchoSentinels: true,
+      sectorMastery: {
+        1: { proceduralCorrect: 0, conceptualCorrect: 0 },
+        2: { proceduralCorrect: 20, conceptualCorrect: 20 },
+      },
+      conceptSchedule: {
+        '1:MAGNITUDE_ESTIMATION': { box: 0 as const, nextDueStep: 0, lastResult: 'MISS' as const },
+      },
+      conceptStepCounter: 5,
+    };
+
+    // Never spawns on Sector 1, Floor 1 Primers, or Floor 5 Apex floors
+    for (let run = 0; run < 30; run++) {
+      const s1 = generateFloor(2, 1, createSeededRng(run + 1), echoOpts);
+      const primer = generateFloor(16, 4, createSeededRng(run + 100), echoOpts);
+      const apex = generateFloor(20, 4, createSeededRng(run + 200), echoOpts);
+      expect(s1.enemies.some((e) => isEchoEnemy(e))).toBe(false);
+      expect(primer.enemies.some((e) => isEchoEnemy(e))).toBe(false);
+      expect(apex.enemies.some((e) => isEchoEnemy(e))).toBe(false);
+    }
+
+    // Spawns at most 1 Echo Sentinel per floor on Floors 2-4 of Sector 3+ with 1 <= echoTier < tier
+    let floorsWithEcho = 0;
+    for (let run = 0; run < 150; run++) {
+      const dungeon = generateFloor(12, 3, createSeededRng(3000 + run), echoOpts);
+      const echoes = dungeon.enemies.filter((e) => isEchoEnemy(e));
+      expect(echoes.length).toBeLessThanOrEqual(1);
+      if (echoes.length === 1) {
+        floorsWithEcho++;
+        expect(echoes[0].echoTier).toBeGreaterThanOrEqual(1);
+        expect(echoes[0].echoTier).toBeLessThan(3);
+        expect(getEffectiveEnemyTier(echoes[0], 3)).toBe(echoes[0].echoTier);
+      }
+    }
+    expect(floorsWithEcho).toBeGreaterThan(10);
+    expect(floorsWithEcho).toBeLessThan(60);
+
+    // selectEchoTier biases toward due-concept / low-mastery Tier 1 over mastered Tier 2
+    let tier1Picks = 0;
+    for (let run = 0; run < 100; run++) {
+      if (selectEchoTier(3, echoOpts, createSeededRng(9000 + run)) === 1) {
+        tier1Picks++;
+      }
+    }
+    expect(tier1Picks).toBeGreaterThan(60);
+
+    // Echo Sentinel combat reward grants +25% Shards on the floor tier base
+    const baseReward = calculateCombatReward({ tier: 4 });
+    const echoReward = calculateCombatReward({ tier: 4, isEcho: true });
+    expect(echoReward).toBe(Math.round(baseReward * 1.25));
   });
 });

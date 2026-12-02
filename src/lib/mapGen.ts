@@ -1,6 +1,15 @@
-import { DungeonState, Position, Enemy, Chest, DataLog } from '../types';
+import {
+  ConceptScheduleMap,
+  DungeonState,
+  Position,
+  Enemy,
+  Chest,
+  DataLog,
+  SectorMasteryMap,
+} from '../types';
 import { LORE_ENTRIES } from './lore';
 import { ENEMY_TIERS } from './enemyData';
+import { isConceptDue } from './conceptSpacedRep';
 import {
   BfsField,
   clampTier,
@@ -20,6 +29,14 @@ const WALL_COUNT = 15;
 const MAX_WALL_GENERATION_ATTEMPTS = 25;
 const PLAYER_START: Position = { x: 0, y: 0 };
 const SPIRAL_REVIEW_PROBABILITY = 0.25;
+export const ECHO_SENTINEL_PROBABILITY = 0.2;
+
+export interface GenerateFloorOptions {
+  enableEchoSentinels?: boolean;
+  sectorMastery?: SectorMasteryMap;
+  conceptSchedule?: ConceptScheduleMap;
+  conceptStepCounter?: number;
+}
 
 function shufflePositions(positions: Position[], rng: () => number): Position[] {
   const copy = [...positions];
@@ -224,10 +241,63 @@ function selectOffPathBlueCachePosition(
   return pickRandom(unoccupied, rng);
 }
 
+export function selectEchoTier(
+  currentTier: number,
+  options?: GenerateFloorOptions,
+  rng: () => number = Math.random
+): number {
+  const safeTier = clampTier(currentTier);
+  if (safeTier <= 1) return 1;
+
+  const priorTiers = Array.from({ length: safeTier - 1 }, (_, idx) => idx + 1);
+  const mastery = options?.sectorMastery;
+  const schedule = options?.conceptSchedule;
+  const stepCounter = options?.conceptStepCounter ?? 0;
+
+  const masteryTotals = priorTiers.map((t) => {
+    const entry = mastery?.[t];
+    return (entry?.proceduralCorrect ?? 0) + (entry?.conceptualCorrect ?? 0);
+  });
+  const sortedTotals = [...masteryTotals].sort((a, b) => a - b);
+  const medianMastery = sortedTotals[Math.floor(sortedTotals.length / 2)] ?? 0;
+
+  const dueTiers = new Set<number>();
+  if (schedule) {
+    for (const [key, card] of Object.entries(schedule)) {
+      if (!isConceptDue(card, stepCounter)) continue;
+      const colonIdx = key.indexOf(':');
+      if (colonIdx <= 0) continue;
+      const parsedTier = Number(key.slice(0, colonIdx));
+      if (Number.isInteger(parsedTier) && parsedTier >= 1 && parsedTier < safeTier) {
+        dueTiers.add(parsedTier);
+      }
+    }
+  }
+
+  const weights = priorTiers.map((t, idx) => {
+    let weight = 1;
+    if (dueTiers.has(t)) weight += 2;
+    if (mastery && masteryTotals[idx] <= medianMastery) weight += 1;
+    return weight;
+  });
+
+  const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+  let roll = rng() * totalWeight;
+  for (let i = 0; i < priorTiers.length; i++) {
+    roll -= weights[i];
+    if (roll <= 0) {
+      return priorTiers[i];
+    }
+  }
+
+  return priorTiers[priorTiers.length - 1];
+}
+
 export function generateFloor(
   floor: number,
   tier: number,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  options?: GenerateFloorOptions
 ): DungeonState {
   const safeFloor = Number.isFinite(floor) ? Math.max(1, Math.floor(floor)) : 1;
   const numEnemies = getEnemyCountForFloor(safeFloor);
@@ -282,6 +352,12 @@ export function generateFloor(
     return null;
   };
 
+  const echoEnabled = options?.enableEchoSentinels ?? Boolean(options);
+  const canSpawnEcho =
+    echoEnabled && safeTier >= 2 && floorInTier >= 2 && floorInTier <= 4 && numEnemies >= 2;
+  const echoEnemyIndex =
+    canSpawnEcho && rng() < ECHO_SENTINEL_PROBABILITY ? numEnemies - 1 : -1;
+
   const enemies: Enemy[] = [];
   for (let i = 0; i < numEnemies; i++) {
     const isApex = isTierCulmination && i === 0;
@@ -298,10 +374,9 @@ export function generateFloor(
 
     if (!pos) break;
 
-    const variant = selectEnemyVariant(floorInTier, i, variantIds, rng);
-    const hp = isApex ? getApexHpForTier(safeTier) : baseHp;
-
     if (isApex) {
+      const variant = selectEnemyVariant(floorInTier, i, variantIds, rng);
+      const hp = getApexHpForTier(safeTier);
       const shieldLayers = getApexShieldLayersForTier(safeTier);
       enemies.push({
         id: `e_${safeFloor}_${i}`,
@@ -314,12 +389,34 @@ export function generateFloor(
         shieldLayers,
         maxShieldLayers: shieldLayers,
       });
-    } else {
+    } else if (i === echoEnemyIndex) {
+      const echoTier = selectEchoTier(safeTier, options, rng);
+      const echoTierData = ENEMY_TIERS[echoTier] ?? ENEMY_TIERS[1];
+      const echoVariantIds = Object.keys(echoTierData.variants)
+        .map((k) => parseInt(k, 10))
+        .sort((a, b) => a - b);
+      const echoVariant = (echoVariantIds[Math.floor(rng() * echoVariantIds.length)] ?? 1) as
+        | 1
+        | 2
+        | 3
+        | 4
+        | 5;
       enemies.push({
         id: `e_${safeFloor}_${i}`,
         pos,
-        hp,
-        maxHp: hp,
+        hp: baseHp,
+        maxHp: baseHp,
+        type: echoTierData.name,
+        variant: echoVariant,
+        echoTier,
+      });
+    } else {
+      const variant = selectEnemyVariant(floorInTier, i, variantIds, rng);
+      enemies.push({
+        id: `e_${safeFloor}_${i}`,
+        pos,
+        hp: baseHp,
+        maxHp: baseHp,
         type: tierData.name,
         variant,
       });

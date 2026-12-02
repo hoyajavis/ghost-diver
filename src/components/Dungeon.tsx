@@ -1,7 +1,7 @@
 import React, { useEffect, useCallback } from 'react';
 import { DungeonState, PlayerStats } from '../types';
 import { getScarName } from '../lib/scarData';
-import { getAtkUpStacks, isApexEnemy } from '../lib/combatLogic';
+import { getAtkUpStacks, isApexEnemy, isEchoEnemy } from '../lib/combatLogic';
 import { isFloorExitLocked } from '../lib/dungeonLogic';
 import { NEURAL_CHIP_MAP } from '../lib/loadoutChips';
 import { RECON_BUFF_RUN_TOKENS } from '../lib/signalSweepLogic';
@@ -189,6 +189,7 @@ export const Dungeon: React.FC<Props> = ({
           const enemy = dungeon.enemies.find((e) => e.pos.x === x && e.pos.y === y);
           if (enemy) {
             const enemyIsApex = isApexEnemy(enemy);
+            const enemyIsEcho = isEchoEnemy(enemy);
             const hasStaticEye = !enemyIsApex && stats.neuralScars.includes('STATIC_EYE');
             content = enemyIsApex ? (
               <div
@@ -200,11 +201,20 @@ export const Dungeon: React.FC<Props> = ({
               </div>
             ) : (
               <div
-                className={`w-full h-full bg-gb-0 border-2 border-neon-magenta flex items-center justify-center rounded-sm shadow-[0_0_8px_rgba(255,0,255,0.4)] ${
-                  hasStaticEye ? 'opacity-40 animate-pulse' : ''
-                }`}
+                title={
+                  enemyIsEcho
+                    ? `Echo Sentinel · ${formatSectorName(enemy.echoTier ?? dungeon.tier)} (+25% Shards)`
+                    : undefined
+                }
+                className={`w-full h-full flex items-center justify-center rounded-sm ${
+                  enemyIsEcho
+                    ? 'bg-neon-cyan/15 border-2 border-neon-cyan shadow-[0_0_10px_rgba(0,243,255,0.45)]'
+                    : 'bg-gb-0 border-2 border-neon-magenta shadow-[0_0_8px_rgba(255,0,255,0.4)]'
+                } ${hasStaticEye ? 'opacity-40 animate-pulse' : ''}`}
               >
-                <Skull className="w-4 h-4 text-neon-magenta" />
+                <Skull
+                  className={`w-4 h-4 ${enemyIsEcho ? 'text-neon-cyan' : 'text-neon-magenta'}`}
+                />
               </div>
             );
           } else {

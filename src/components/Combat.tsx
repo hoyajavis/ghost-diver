@@ -27,10 +27,12 @@ import {
   createCombatTurnState,
   formatMultiSelectAnswer,
   getAtkUpStacks,
+  getEffectiveEnemyTier,
   getInitialEnemyShieldLayers,
   getTotalHints,
   INITIAL_SYNC_MATRIX_STATE,
   isApexEnemy,
+  isEchoEnemy,
   MEDITATION_FP_COST,
   MEDITATION_HEAL_AMOUNT,
   PATROL_INTRO_MS,
@@ -105,6 +107,8 @@ export const Combat: React.FC<Props> = ({
   onDismissCallout,
 }) => {
   const isApex = isApexEnemy(enemy);
+  const isEcho = isEchoEnemy(enemy);
+  const effectiveTier = getEffectiveEnemyTier(enemy, tier);
   const isBossIntro = isApex || floor % 5 === 0;
   const patrolBaseHp = getPatrolBaseHpForTier(tier);
   const atkUpStacks = getAtkUpStacks(stats.runBuffs);
@@ -128,8 +132,8 @@ export const Combat: React.FC<Props> = ({
   const [mode, setMode] = useState<CombatMode>(initialMode);
   const [problem, setProblem] = useState<MathProblem>(() =>
     initialMode === 'ATTACK'
-      ? generateProblem(tier, 'ATTACK', enemy.variant)
-      : generateProblem(tier, getProblemTypeForMode(initialMode), enemy.variant, {
+      ? generateProblem(effectiveTier, 'ATTACK', enemy.variant)
+      : generateProblem(effectiveTier, getProblemTypeForMode(initialMode), enemy.variant, {
           conceptSchedule: stats.conceptSchedule,
           conceptStepCounter: stats.conceptStepCounter,
         })
@@ -184,7 +188,7 @@ export const Combat: React.FC<Props> = ({
   const generateCombatProblem = (nextMode: CombatMode): MathProblem => {
     const problemType = getProblemTypeForMode(nextMode);
     if (problemType === 'ATTACK') {
-      return generateProblem(tier, 'ATTACK', enemy.variant);
+      return generateProblem(effectiveTier, 'ATTACK', enemy.variant);
     }
 
     const latestStats = statsRef.current;
@@ -205,7 +209,12 @@ export const Combat: React.FC<Props> = ({
       excludeTemplateIds,
     };
 
-    const nextProblem = generateProblem(tier, problemType, enemy.variant, conceptualOptions);
+    const nextProblem = generateProblem(
+      effectiveTier,
+      problemType,
+      enemy.variant,
+      conceptualOptions
+    );
     seenConceptQuestionsRef.current.add(nextProblem.question);
     if (nextProblem.templateId) {
       seenConceptTemplateIdsRef.current.add(nextProblem.templateId);
@@ -225,7 +234,7 @@ export const Combat: React.FC<Props> = ({
       return nextStats;
     }
     const updated = applyConceptOutcomeToStats(nextStats, {
-      tier,
+      tier: effectiveTier,
       archetype: activeProblem.archetype,
       correct,
     });
@@ -234,7 +243,7 @@ export const Combat: React.FC<Props> = ({
     }
     return {
       ...updated,
-      sectorMastery: recordSectorMastery(updated.sectorMastery, tier, 'CONCEPTUAL'),
+      sectorMastery: recordSectorMastery(updated.sectorMastery, effectiveTier, 'CONCEPTUAL'),
     };
   };
 
@@ -273,7 +282,7 @@ export const Combat: React.FC<Props> = ({
   ) => {
     const solveMs = Math.max(0, Date.now() - problemStartTimeRef.current);
     recordProblemTelemetry({
-      tierVariant: activeMode === 'ATTACK' ? `${tier}-${enemy.variant}` : undefined,
+      tierVariant: activeMode === 'ATTACK' ? `${effectiveTier}-${enemy.variant}` : undefined,
       archetype:
         activeMode !== 'ATTACK'
           ? (activeProblem.archetype ?? activeMode)
@@ -305,7 +314,7 @@ export const Combat: React.FC<Props> = ({
     displayProblem.question.includes('≥');
 
   const diverLabel = `Diver 0${slotId ?? 1}`;
-  const enemyDisplayName = formatEnemyName(tier, enemy.variant, isApex);
+  const enemyDisplayName = formatEnemyName(effectiveTier, enemy.variant, isApex);
 
   const scheduleNextProblem = (
     nextMode: CombatMode,
@@ -504,7 +513,7 @@ export const Combat: React.FC<Props> = ({
           ...latestStats,
           fp: Math.min(latestStats.maxFp, latestStats.fp + res.fpGain),
           sectorMastery: completedProblem
-            ? recordSectorMastery(latestStats.sectorMastery, tier, 'PROCEDURAL')
+            ? recordSectorMastery(latestStats.sectorMastery, effectiveTier, 'PROCEDURAL')
             : latestStats.sectorMastery,
         });
 
@@ -521,6 +530,7 @@ export const Combat: React.FC<Props> = ({
                 directStrikeBonus: res.nextTurn.directStrikeUsedOnKill,
                 runBuffs: stats.runBuffs,
                 isApex,
+                isEcho,
                 equippedChips: stats.equippedChips,
                 syncShardBonus: victorySyncBonus,
               }),
@@ -828,7 +838,7 @@ export const Combat: React.FC<Props> = ({
         ...statsAfterHint,
         fp: Math.min(statsAfterHint.maxFp, statsAfterHint.fp + res.fpGain),
         sectorMastery: completedProblem
-          ? recordSectorMastery(statsAfterHint.sectorMastery, tier, 'PROCEDURAL')
+          ? recordSectorMastery(statsAfterHint.sectorMastery, effectiveTier, 'PROCEDURAL')
           : statsAfterHint.sectorMastery,
       });
 
@@ -841,6 +851,7 @@ export const Combat: React.FC<Props> = ({
               directStrikeBonus: res.nextTurn.directStrikeUsedOnKill,
               runBuffs: statsAfterHint.runBuffs,
               isApex,
+              isEcho,
               equippedChips: statsAfterHint.equippedChips,
               syncShardBonus: bestSyncShardBonusRef.current,
             }),
@@ -953,11 +964,16 @@ export const Combat: React.FC<Props> = ({
           >
             <div className="text-center">
               <div className="text-4xl md:text-6xl font-bold text-neon-cyan mb-2 tracking-tight italic uppercase">
-                {isBossIntro ? 'Apex Encounter' : 'Battle Start'}
+                {isBossIntro ? 'Apex Encounter' : isEcho ? 'Echo Encounter' : 'Battle Start'}
               </div>
               <div className="text-base md:text-xl text-gb-2 tracking-widest uppercase">
                 {enemyDisplayName}
               </div>
+              {isEcho && (
+                <p className="text-xs sm:text-sm text-neon-cyan/90 leading-snug max-w-md mx-auto mt-2 font-sans normal-case">
+                  Echo · {formatSectorName(effectiveTier)} (+25% Bonus Shards)
+                </p>
+              )}
               {isBossIntro && (
                 <p className="text-xs sm:text-sm text-gb-3 leading-snug max-w-md mx-auto mt-2 font-sans normal-case">
                   {getSectorBossIntercept(tier, floor)}
@@ -987,8 +1003,14 @@ export const Combat: React.FC<Props> = ({
 
         <div className="flex items-center justify-end gap-1.5 lg:gap-2 min-w-0">
           <div className="flex flex-col items-end min-w-0">
-            <span className="text-[11px] lg:text-xs text-gb-2 leading-tight">Target</span>
-            <span className="text-xs sm:text-sm font-bold text-neon-magenta truncate max-w-full">
+            <span className="text-[11px] lg:text-xs text-gb-2 leading-tight">
+              {isEcho ? `Echo · ${formatSectorName(effectiveTier)}` : 'Target'}
+            </span>
+            <span
+              className={`text-xs sm:text-sm font-bold truncate max-w-full ${
+                isEcho ? 'text-neon-cyan' : 'text-neon-magenta'
+              }`}
+            >
               {enemyDisplayName}
             </span>
           </div>

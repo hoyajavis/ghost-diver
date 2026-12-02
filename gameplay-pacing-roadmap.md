@@ -361,11 +361,11 @@ Each phase below ends with a **mandatory Playtest Gate**. Do not start the next 
 **Goal:** Align public educator documentation with live curriculum coverage (**Grades 4–6 + Early Grade 7, Floors 1–60**) and close the cross-sector review gap inside dungeon dives so earlier skills stay active as players push into deeper Sectors.
 
 ### Public Docs & Educator Alignment
-- [ ] **Truth-in-Labeling Sync (`README.md`, `EDUCATOR_GUIDE.md`, GitHub repo description):** Clearly distinguish **Currently Live** coverage (Grades 4–6 complete + Grade 7 `7.RP`/`7.NS`, Floors 1–60) from **Planned Deep Sub-Strata** coverage (Grade 7 completion `7.EE`/`7.SP`/`7.G` and Grade 8 `8.EE`/`8.F`/`8.G`/`8.SP`, Floors 61–100).
-- [ ] **Vertical Transfer Mapping (`EDUCATOR_GUIDE.md`):** Add a **"Revisits / Transfers From"** column to the curriculum table showing how higher Sectors apply earlier skills in new contexts (e.g., Ratios → Scale Drawings → Slope; Coordinate Plane → Linear Functions → Transformations) and how within-sector spiral review + Signal Sweep spaced repetition work together.
+- [x] **Truth-in-Labeling Sync (`README.md`, `EDUCATOR_GUIDE.md`, GitHub repo description):** Clearly distinguish **Currently Live** coverage (Grades 4–6 complete + Grade 7 `7.RP`/`7.NS`, Floors 1–60) from **Planned Deep Sub-Strata** coverage (Grade 7 completion `7.EE`/`7.SP`/`7.G` and Grade 8 `8.EE`/`8.F`/`8.G`/`8.SP`, Floors 61–100).
+- [x] **Vertical Transfer Mapping (`EDUCATOR_GUIDE.md`):** Add a **"Revisits / Transfers From"** column to the curriculum table showing how higher Sectors apply earlier skills in new contexts (e.g., Ratios → Scale Drawings → Slope; Coordinate Plane → Linear Functions → Transformations) and how within-sector spiral review + Signal Sweep spaced repetition work together.
 
 ### Cross-Sector Interleaving in Dives (`mapGen.ts`, `combatLogic.ts`, `Combat.tsx`, `Dungeon.tsx`)
-- [ ] **Echo Sentinels (15–20% on Floors 2–4 of Sector 2+):**
+- [x] **Echo Sentinels (15–20% on Floors 2–4 of Sector 2+):**
   - Occasionally spawn one patrol per floor as an **Echo Sentinel** drawn from a strictly earlier Sector (`1 .. tier - 1`), weighted toward Sectors with lower `sectorMastery` or due `conceptSchedule` cards.
   - Anchor to `LOG_333` (*echoes of older code bleeding through the grid*) with a subtle visual tag (`Echo · Surface Wastes`) and a small bonus Shard payout—providing natural interleaved review *during* dives without adding menu clutter or slowing progression.
   - Ensure Echo Sentinels never replace Floor 1 Concept Primers or Floor 5 Apex Gatekeepers.

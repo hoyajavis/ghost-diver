@@ -130,7 +130,11 @@ export function useCombatInput({
         return;
       }
 
-      if (currentInputType === 'FRACTION' || currentInputType === 'RATIO') {
+      if (
+        currentInputType === 'FRACTION' ||
+        currentInputType === 'RATIO' ||
+        currentInputType === 'ALGEBRA_EXPR'
+      ) {
         const allowedKeyPattern = currentInputType === 'RATIO' ? /^[0-9]$/ : /^[0-9\-]$/;
         if (allowedKeyPattern.test(e.key)) {
           setFractionInput(prev => ({
@@ -142,7 +146,11 @@ export function useCombatInput({
             ...prev,
             [fractionFocus]: prev[fractionFocus].slice(0, -1)
           }));
-        } else if (e.key === '/' || e.key === ':') {
+        } else if (
+          e.key === '/' ||
+          e.key === ':' ||
+          (currentInputType === 'ALGEBRA_EXPR' && (e.key === 'Tab' || e.key.toLowerCase() === 'x'))
+        ) {
           e.preventDefault();
           setFractionFocus(prev => prev === 'num' ? 'den' : 'num');
         } else if (e.key === 'Enter') {

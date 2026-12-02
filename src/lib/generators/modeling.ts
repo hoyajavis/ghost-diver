@@ -301,5 +301,394 @@ export const modelingGenerators: Record<number, Record<number, ProblemGenerator>
         ]
       };
     }
+  },
+  13: {
+    // Floor 61: Factoring linear expressions (revisits T2 GCF; uses ALGEBRA_EXPR slot input)
+    1: () => {
+      const a = pickRandom([2, 3, 4, 5, 6]);
+      const b = pickRandom([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]);
+      const c = a * b;
+      const expr = `${a}x ${c >= 0 ? '+' : '-'} ${Math.abs(c)}`;
+      const factored = b >= 0 ? `${a}(x+${b})` : `${a}(x-${Math.abs(b)})`;
+
+      return {
+        question: `FACTOR: ${expr}`,
+        answer: factored,
+        inputType: 'ALGEBRA_EXPR',
+        complexity: 'COMBO',
+        steps: [
+          {
+            prompt: `FIND GCF OF ${a} AND ${Math.abs(c)}`,
+            answer: a,
+            inputType: 'NUMPAD',
+            clue: `Both ${a}x and ${Math.abs(c)} are divisible by ${a}.`,
+            resultLabel: `GCF = ${a}`
+          },
+          {
+            prompt: `WRITE FACTORED FORM OF ${expr}`,
+            answer: factored,
+            inputType: 'ALGEBRA_EXPR',
+            clue: `Divide both terms by ${a} to fill a(x + b). Use a minus sign for negative b.`,
+            resultLabel: factored
+          }
+        ]
+      };
+    },
+    // Floor 62: Two-step equations with negative coefficients (revisits T9-10 Equations)
+    2: () => {
+      const a = pickRandom([2, 3, 4, 5]);
+      const x = pickRandom([-5, -4, -3, -2, 2, 3, 4, 5]);
+      const b = pickRandom([2, 4, 6, 8, 10]);
+      const rhs = -a * x + b;
+      const isolated = rhs - b;
+
+      return {
+        question: `SOLVE: -${a}x + ${b} = ${rhs}`,
+        answer: x.toString(),
+        complexity: 'COMBO',
+        steps: [
+          {
+            prompt: `SUBTRACT ${b} FROM BOTH SIDES: ${rhs} - ${b}`,
+            answer: isolated,
+            clue: `Undo + ${b} first by subtracting ${b} from ${rhs}.`,
+            resultLabel: `-${a}x = ${isolated}`
+          },
+          {
+            prompt: `DIVIDE BY -${a}: ${isolated} / (-${a})`,
+            answer: x,
+            clue: `Divide ${isolated} by -${a} and watch the sign rule!`,
+            resultLabel: `x = ${x}`
+          }
+        ]
+      };
+    },
+    // Floor 63: Multi-step inequalities with sign-flip awareness (revisits T10 Inequalities)
+    3: () => {
+      const flipSign = Math.random() > 0.5;
+      const a = pickRandom([2, 3, 4]);
+      const bound = pickRandom([2, 3, 4, 5]);
+      const b = pickRandom([2, 4, 6]);
+      if (flipSign) {
+        const rhs = -a * bound + b;
+        const isolated = rhs - b;
+        return {
+          question: `SOLVE FOR x: -${a}x + ${b} > ${rhs}`,
+          answer: `<${bound}`,
+          inputType: 'INEQUALITY',
+          complexity: 'COMBO',
+          steps: [
+            {
+              prompt: `SUBTRACT ${b} FROM ${rhs}: ${rhs} - ${b}`,
+              answer: isolated,
+              inputType: 'NUMPAD',
+              clue: `Isolate -${a}x first by subtracting ${b} from both sides.`,
+              resultLabel: `-${a}x > ${isolated}`
+            },
+            {
+              prompt: `DIVIDE BY -${a} (FLIP SIGN!): -${a}x > ${isolated}`,
+              answer: `<${bound}`,
+              inputType: 'INEQUALITY',
+              clue: 'Dividing by a negative flips > into <.',
+              resultLabel: `x < ${bound}`
+            }
+          ]
+        };
+      }
+
+      const rhs = a * bound + b;
+      const isolated = rhs - b;
+      return {
+        question: `SOLVE FOR x: ${a}x + ${b} > ${rhs}`,
+        answer: `>${bound}`,
+        inputType: 'INEQUALITY',
+        complexity: 'COMBO',
+        steps: [
+          {
+            prompt: `SUBTRACT ${b} FROM ${rhs}: ${rhs} - ${b}`,
+            answer: isolated,
+            inputType: 'NUMPAD',
+            clue: `Isolate ${a}x first by subtracting ${b} from both sides.`,
+            resultLabel: `${a}x > ${isolated}`
+          },
+          {
+            prompt: `DIVIDE BY ${a}: ${a}x > ${isolated}`,
+            answer: `>${bound}`,
+            inputType: 'INEQUALITY',
+            clue: `Dividing by positive ${a} keeps the > direction the same.`,
+            resultLabel: `x > ${bound}`
+          }
+        ]
+      };
+    },
+    // Floor 64: Conceptual Check (Expression vs Equation)
+    4: () => {
+      const isEquation = Math.random() > 0.5;
+      const a = pickRandom([2, 3, 4, 5]);
+      const b = pickRandom([3, 5, 7, 9]);
+      const rhs = pickRandom([11, 15, 19]);
+      const sample = isEquation ? `${a}x + ${b} = ${rhs}` : `${a}x + ${b}`;
+      const ans = isEquation ? 'EQUATION' : 'EXPRESSION';
+
+      return {
+        question: `CLASSIFY: ${sample}`,
+        answer: ans,
+        complexity: 'QUICK',
+        choices: ['EXPRESSION', 'EQUATION'],
+        steps: [
+          {
+            prompt: `DOES "${sample}" HAVE AN EQUALS SIGN (=)?`,
+            answer: ans,
+            choices: ['EXPRESSION', 'EQUATION'],
+            clue: 'An equation has an "=" sign; an expression does not.',
+            resultLabel: ans
+          }
+        ]
+      };
+    }
+  },
+  14: {
+    // Floor 66: Theoretical Probability (revisits T4 simplified fractions)
+    1: () => {
+      const cases = [
+        { fav: 2, total: 8, simp: '1/4' },
+        { fav: 3, total: 6, simp: '1/2' },
+        { fav: 4, total: 10, simp: '2/5' },
+        { fav: 3, total: 12, simp: '1/4' },
+        { fav: 2, total: 6, simp: '1/3' },
+        { fav: 6, total: 8, simp: '3/4' },
+      ];
+      const item = pickRandom(cases);
+
+      return {
+        question: `BAG: ${item.fav} CYAN OF ${item.total} CHIPS. P(CYAN)?`,
+        answer: item.simp,
+        inputType: 'FRACTION',
+        requireSimplified: true,
+        complexity: 'COMBO',
+        steps: [
+          {
+            prompt: `HOW MANY FAVORABLE CHIPS OUT OF ${item.total}?`,
+            answer: item.fav,
+            inputType: 'NUMPAD',
+            clue: 'Probability = favorable outcomes ÷ total outcomes.',
+            resultLabel: `${item.fav}/${item.total}`
+          },
+          {
+            prompt: `SIMPLIFY PROBABILITY ${item.fav}/${item.total}`,
+            answer: item.simp,
+            inputType: 'FRACTION',
+            requireSimplified: true,
+            clue: 'Divide numerator and denominator by their greatest common factor.',
+            resultLabel: `P = ${item.simp}`
+          }
+        ]
+      };
+    },
+    // Floor 67: Sample Spaces (counting compound outcomes)
+    2: () => {
+      const scenarios = [
+        { a: 2, b: 6, text: 'COIN (2) & DIE (6)' },
+        { a: 3, b: 4, text: '3 RIGS & 4 CHIPS' },
+        { a: 4, b: 5, text: '4 DOORS & 5 CODES' },
+        { a: 2, b: 5, text: 'COIN (2) & SPINNER (5)' },
+        { a: 3, b: 6, text: '3 CORES & DIE (6)' },
+      ];
+      const sc = pickRandom(scenarios);
+      const total = sc.a * sc.b;
+
+      return {
+        question: `SAMPLE SPACE: ${sc.text}. OUTCOMES?`,
+        answer: total.toString(),
+        complexity: 'QUICK',
+        steps: [
+          {
+            prompt: `MULTIPLY CHOICES: ${sc.a} * ${sc.b}`,
+            answer: total,
+            clue: 'Multiply the number of outcomes for each independent step.',
+            resultLabel: `${total} outcomes`
+          }
+        ]
+      };
+    },
+    // Floor 68: Mean Absolute Deviation (revisits T10 Mean with friendly symmetric data)
+    3: () => {
+      const mean = pickRandom([6, 8, 10, 12]);
+      const mad = pickRandom([1, 2, 3, 4]);
+      const data = [mean - mad, mean - mad, mean + mad, mean + mad];
+
+      return {
+        question: `FIND MAD OF [${data.join(', ')}]`,
+        answer: mad.toString(),
+        complexity: 'COMBO',
+        steps: [
+          {
+            prompt: `FIND MEAN OF [${data.join(', ')}]`,
+            answer: mean,
+            clue: 'Add the 4 values and divide by 4 (or spot the exact middle!).',
+            resultLabel: `Mean = ${mean}`
+          },
+          {
+            prompt: `AVG DISTANCE FROM MEAN ${mean} (MAD)?`,
+            answer: mad,
+            clue: `Each value is ${mad} away from ${mean}, so the average distance is ${mad}.`,
+            resultLabel: `MAD = ${mad}`
+          }
+        ]
+      };
+    },
+    // Floor 69: Predicting population counts from a small sample (revisits T7 Proportions)
+    4: () => {
+      const sample = 10;
+      const hits = pickRandom([2, 3, 4, 6]);
+      const scale = pickRandom([3, 4, 5, 6]);
+      const pop = sample * scale;
+      const predicted = hits * scale;
+
+      return {
+        question: `SAMPLE: ${hits} OF ${sample} ACTIVE. PREDICT OUT OF ${pop}:`,
+        answer: predicted.toString(),
+        complexity: 'COMBO',
+        steps: [
+          {
+            prompt: `SCALE FACTOR: ${pop} / ${sample}`,
+            answer: scale,
+            clue: `Find how many times larger ${pop} is than the sample of ${sample}.`,
+            resultLabel: `Scale = ×${scale}`
+          },
+          {
+            prompt: `MULTIPLY SAMPLE HITS: ${hits} * ${scale}`,
+            answer: predicted,
+            clue: 'Scale the sample count up by the same factor.',
+            resultLabel: `Predict = ${predicted}`
+          }
+        ]
+      };
+    }
+  },
+  15: {
+    // Floor 71: Scale Drawings (revisits T7 Ratios & Unit Rates)
+    1: () => {
+      const scale = pickRandom([3, 4, 5, 6, 8, 10]);
+      const drawing = pickRandom([2, 3, 4, 5, 6, 7]);
+      const actual = scale * drawing;
+
+      return {
+        question: `SCALE 1cm=${scale}m. MAP=${drawing}cm. ACTUAL (m)?`,
+        answer: actual.toString(),
+        complexity: 'QUICK',
+        steps: [
+          {
+            prompt: `MULTIPLY MAP LENGTH BY SCALE: ${drawing} * ${scale}`,
+            answer: actual,
+            clue: `Every 1 cm stands for ${scale} m, so multiply ${drawing} × ${scale}.`,
+            resultLabel: `${actual} m`
+          }
+        ]
+      };
+    },
+    // Floor 72: Circles using friendly pi ≈ 3 (mental-math friendly 7.G.B.4)
+    2: () => {
+      const isArea = Math.random() > 0.5;
+      const r = pickRandom([2, 3, 4, 5]);
+      if (isArea) {
+        const rSq = r * r;
+        const area = 3 * rSq;
+        return {
+          question: `CIRCLE AREA (π≈3): RADIUS r=${r}`,
+          answer: area.toString(),
+          complexity: 'COMBO',
+          steps: [
+            {
+              prompt: `SQUARE THE RADIUS: ${r} * ${r}`,
+              answer: rSq,
+              clue: 'Circle area is A = π × r². Compute r² first.',
+              resultLabel: `r² = ${rSq}`
+            },
+            {
+              prompt: `MULTIPLY BY π≈3: 3 * ${rSq}`,
+              answer: area,
+              clue: `Multiply r² (${rSq}) by 3.`,
+              resultLabel: `Area ≈ ${area}`
+            }
+          ]
+        };
+      }
+
+      const d = 2 * r;
+      const circ = 3 * d;
+      return {
+        question: `CIRCUMFERENCE (π≈3): RADIUS r=${r}`,
+        answer: circ.toString(),
+        complexity: 'COMBO',
+        steps: [
+          {
+            prompt: `FIND DIAMETER: 2 * ${r}`,
+            answer: d,
+            clue: 'Diameter d = 2 × radius.',
+            resultLabel: `d = ${d}`
+          },
+          {
+            prompt: `MULTIPLY BY π≈3: 3 * ${d}`,
+            answer: circ,
+            clue: 'Circumference C = π × d.',
+            resultLabel: `C ≈ ${circ}`
+          }
+        ]
+      };
+    },
+    // Floor 73: Right Pyramid Volume (revisits T5 Rectangular Prism Volume)
+    3: () => {
+      const l = pickRandom([3, 4, 5, 6]);
+      const w = pickRandom([2, 3, 4]);
+      const h = pickRandom([3, 6, 9]);
+      const baseArea = l * w;
+      const volume = (baseArea * h) / 3;
+
+      return {
+        question: `PYRAMID VOL: BASE ${l}×${w}, HEIGHT ${h}`,
+        answer: volume.toString(),
+        complexity: 'COMBO',
+        steps: [
+          {
+            prompt: `BASE AREA: ${l} * ${w}`,
+            answer: baseArea,
+            clue: 'Find the rectangular base area B = length × width first.',
+            resultLabel: `B = ${baseArea}`
+          },
+          {
+            prompt: `PYRAMID VOLUME: (${baseArea} * ${h}) / 3`,
+            answer: volume,
+            clue: `A pyramid holds 1/3 of a prism: divide ${h} by 3 first, then multiply by ${baseArea}.`,
+            resultLabel: `V = ${volume}`
+          }
+        ]
+      };
+    },
+    // Floor 74: Surface Area of a Cube (7.G.B.6)
+    4: () => {
+      const s = pickRandom([2, 3, 4, 5]);
+      const face = s * s;
+      const sa = 6 * face;
+
+      return {
+        question: `CUBE SURFACE AREA: SIDE s=${s}`,
+        answer: sa.toString(),
+        complexity: 'COMBO',
+        steps: [
+          {
+            prompt: `AREA OF ONE SQUARE FACE: ${s} * ${s}`,
+            answer: face,
+            clue: 'Each face of a cube is a square with area s × s.',
+            resultLabel: `1 face = ${face}`
+          },
+          {
+            prompt: `MULTIPLY BY 6 FACES: 6 * ${face}`,
+            answer: sa,
+            clue: 'A cube has 6 identical square faces.',
+            resultLabel: `SA = ${sa}`
+          }
+        ]
+      };
+    }
   }
 };

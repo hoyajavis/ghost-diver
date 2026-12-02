@@ -49,6 +49,7 @@ import { getPatrolBaseHpForTier } from '../lib/dungeonLogic';
 import { hasEquippedChip, NEURAL_CHIP_MAP, recordSectorMastery } from '../lib/loadoutChips';
 import { RECON_BUFF_RUN_TOKENS, removeRunBuff } from '../lib/signalSweepLogic';
 import {
+  formatAlgebraExprSlot,
   getActiveChoices,
   getActiveMultiSelectOptions,
   getCurrentStep,
@@ -371,11 +372,15 @@ export const Combat: React.FC<Props> = ({
       valueToSubmit = `${fractionInput.num}/${fractionInput.den}`;
     } else if (currentInputType === 'RATIO' && overrideInput === undefined) {
       valueToSubmit = `${fractionInput.num}:${fractionInput.den}`;
+    } else if (currentInputType === 'ALGEBRA_EXPR' && overrideInput === undefined) {
+      valueToSubmit = formatAlgebraExprSlot(fractionInput.num, fractionInput.den);
     }
 
     if (
       !valueToSubmit ||
-      ((currentInputType === 'FRACTION' || currentInputType === 'RATIO') &&
+      ((currentInputType === 'FRACTION' ||
+        currentInputType === 'RATIO' ||
+        currentInputType === 'ALGEBRA_EXPR') &&
         overrideInput === undefined &&
         (!fractionInput.num || !fractionInput.den))
     ) {

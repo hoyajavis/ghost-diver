@@ -44,10 +44,24 @@ export function getRequireSimplified(problem: MathProblem, currentStep: MathStep
   return Boolean(problem.requireSimplified);
 }
 
+const ALGEBRA_EXPR_PATTERN = /^-?\d+\(x[+-]\d+\)$/;
+
+export function formatAlgebraExprSlot(outer: string, inner: string): string {
+  const cleanOuter = outer.trim();
+  const cleanInner = inner.trim();
+  if (!cleanOuter || !cleanInner) return '';
+  if (cleanInner.startsWith('-')) {
+    return `${cleanOuter}(x-${cleanInner.slice(1)})`;
+  }
+  return `${cleanOuter}(x+${cleanInner})`;
+}
+
 export function inferInputType(problem: MathProblem, currentStep: MathStep | null): InputType {
   if (currentStep) {
     if (currentStep.inputType) return currentStep.inputType;
     const expected = currentStep.answer.toString();
+    const compact = expected.replace(/\s+/g, '');
+    if (ALGEBRA_EXPR_PATTERN.test(compact)) return 'ALGEBRA_EXPR';
     if (expected.includes('/')) return 'FRACTION';
     if (expected.includes(':')) return 'RATIO';
     if (expected.includes(',')) return 'COORDINATE';
@@ -62,7 +76,11 @@ export function inferInputType(problem: MathProblem, currentStep: MathStep | nul
     }
     return 'NUMPAD';
   }
-  return problem.inputType ?? 'NUMPAD';
+  if (problem.inputType) return problem.inputType;
+  if (ALGEBRA_EXPR_PATTERN.test(problem.answer.toString().replace(/\s+/g, ''))) {
+    return 'ALGEBRA_EXPR';
+  }
+  return 'NUMPAD';
 }
 
 export const RELATIONSHIP_SYMBOLS = ['<', '=', '>'] as const;

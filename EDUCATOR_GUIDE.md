@@ -1,7 +1,7 @@
 # Educator Guide: Pedagogy & Curriculum Alignment — Ghost Diver
 
 > **Play in any browser:** **[https://hoyajavis.github.io/ghost-diver/](https://hoyajavis.github.io/ghost-diver/)**  
-> *Currently live: **Grades 4–6 & Early Grade 7 (Floors 1–60)**. Planned Deep Sub-Strata expansion: **Grade 7 completion & Grade 8 (Floors 61–100)**. No student accounts or logins required.*
+> *Currently live: **Grades 4–7 Complete (Floors 1–75)**. Planned Deep Sub-Strata expansion: **Grade 8 (Floors 76–100)**. No student accounts or logins required.*
 
 *Ghost Diver: The Extraction Academy* is a math-driven extraction roguelike built around a single instructional premise: **math is the core gameplay, not an interruption.** Students explore a sci-fi datascape, solve mental-math and conceptual-reasoning challenges to overcome obstacles, and choose when to safely bank their progress.
 
@@ -63,9 +63,9 @@ In the bunker, open **Archivist Terminal → Sector Mastery**:
 
 ---
 
-## 3. Currently Live Curriculum & Standards Alignment (Floors 1–60)
+## 3. Currently Live Curriculum & Standards Alignment (Floors 1–75)
 
-Each Sector spans **5 floors** and aligns with **Common Core State Standards for Mathematics (CCSS-M)** across **Grades 4–6 and early Grade 7**.
+Each Sector spans **5 floors** and aligns with **Common Core State Standards for Mathematics (CCSS-M)** across **Grades 4–7 (100% complete)**.
 
 | Sector | Floors | Zone Name | Core Mathematical Skills | Revisits / Transfers From | CCSS-M Alignment |
 | :---: | :---: | :--- | :--- | :--- | :--- |
@@ -81,15 +81,17 @@ Each Sector spans **5 floors** and aligns with **Common Core State Standards for
 | **10** | 46–50 | Omega Construct | Two-step equations, one-step inequalities, triangle & parallelogram area, mean/median/range | **S3, S5, S9** (Division, area formulas, equation balance) | **6.G.A, 6.SP.B, 7.EE.B** |
 | **11** | 51–55 | Proportion Matrix | Constant of proportionality (`k`), tax & tip, simple interest, proportional vs. linear relationships | **S6–7, S9** (Decimals, ratios/percents, expressions) | **7.RP.A** |
 | **12** | 56–60 | Rational Abyss | Signed rational add/sub, rational mult/div, multi-step rational operations, rules of signs | **S4–6, S8** (Fractions, decimals, integer sign rules) | **7.NS.A, 7.EE.B** |
+| **13** | 61–65 | Expression Nexus | Factoring linear expressions (`a(x + b)`), negative-coefficient two-step equations, multi-step inequalities, expression equivalence | **S2, S9–10** (Factors/GCF, equation balance & inequalities) | **7.EE.A, 7.EE.B** |
+| **14** | 66–70 | Probability Grid | Simple probability, compound sample spaces, Mean Absolute Deviation (MAD), proportional sampling predictions | **S4, S6, S10** (Fractions, decimals, mean/spread) | **7.SP.A, 7.SP.B, 7.SP.C** |
+| **15** | 71–75 | Geometry Vault | Scale drawings, circle circumference & area (`π ≈ 3`), prism & pyramid volume, cube surface area | **S5, S7** (Prism volume, ratios & unit rates) | **7.G.A, 7.G.B** |
 
 ---
 
-## 4. On the Roadmap: Deep Sub-Strata (Floors 61–100 — Not Yet Live)
+## 4. On the Roadmap: Deep Sub-Strata (Floors 76–100 — Grade 8, Not Yet Live)
 
-The following **Grade 7 completion** and **Grade 8** tiers are planned in [`gameplay-pacing-roadmap.md`](gameplay-pacing-roadmap.md) (Phases 6A–6C) and are currently locked behind Floor 60:
+The following **Grade 8** tiers are planned in [`gameplay-pacing-roadmap.md`](gameplay-pacing-roadmap.md) (Phases 6B–6C) and are currently locked behind Floor 75:
 
 | Planned Slice | Tiers / Floors | Target Domains & Skills | Revisits / Transfers From | CCSS-M Alignment |
 | :--- | :---: | :--- | :--- | :--- |
-| **Phase 6A** *(Grade 7 Completion)* | **T13–15** (F61–75) | Factoring linear expressions, negative-coefficient equations, multi-step inequalities; probability & MAD; scale drawings, circles, prisms & pyramids | **S2** (GCF), **S4–7** (Fractions, Volume, Ratios), **S9–10** (Equations & Mean) | **7.EE, 7.SP, 7.G** |
 | **Phase 6B** *(Grade 8 Foundations)* | **T16–17** (F76–85) | Square/cube roots, scientific notation, irrational estimation; slope (`m`), `y = mx + b`, functions vs. relations | **S1** (Base-10 shifts), **S8** (Coordinates), **S9** (Exponents), **S11** (`k` vs. `mx + b`) | **8.EE, 8.F** |
 | **Phase 6C** *(Grade 8 Capstone)* | **T18–20** (F86–100) | Systems of equations; translations, reflections, rotations, dilations; Pythagorean theorem, coordinate distance, cones/cylinders/spheres, scatter plots | Capstone synthesis across **S8, S10, S15, S16, S17** | **8.EE.C, 8.G, 8.SP** |

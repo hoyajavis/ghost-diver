@@ -31,19 +31,19 @@ describe('conceptSpacedRep', () => {
       expect(makeConceptKey(0, 'EFFECT_OF_CHANGE')).toBe('0:EFFECT_OF_CHANGE');
       expect(makeConceptKey(12, 'BENCHMARK_COMPARE')).toBe('12:BENCHMARK_COMPARE');
       expect(makeConceptKey(-5, 'SPOT_THE_GLITCH')).toBe('0:SPOT_THE_GLITCH');
-      expect(makeConceptKey(99, 'VISUAL_QUADRANT')).toBe('12:VISUAL_QUADRANT');
+      expect(makeConceptKey(99, 'VISUAL_QUADRANT')).toBe('15:VISUAL_QUADRANT');
 
       expect(parseConceptKey('0:EFFECT_OF_CHANGE', VALID_CONCEPTUAL_ARCHETYPES)).toEqual({
         tier: 0,
         archetype: 'EFFECT_OF_CHANGE',
       });
-      expect(parseConceptKey('12:SIGN_PREDICTION', VALID_CONCEPTUAL_ARCHETYPES)).toEqual({
-        tier: 12,
+      expect(parseConceptKey('15:SIGN_PREDICTION', VALID_CONCEPTUAL_ARCHETYPES)).toEqual({
+        tier: 15,
         archetype: 'SIGN_PREDICTION',
       });
 
       // Reject malformed / PII / out-of-range keys
-      expect(parseConceptKey('13:EFFECT_OF_CHANGE', VALID_CONCEPTUAL_ARCHETYPES)).toBeNull();
+      expect(parseConceptKey('16:EFFECT_OF_CHANGE', VALID_CONCEPTUAL_ARCHETYPES)).toBeNull();
       expect(parseConceptKey('-1:EFFECT_OF_CHANGE', VALID_CONCEPTUAL_ARCHETYPES)).toBeNull();
       expect(parseConceptKey('01:EFFECT_OF_CHANGE', VALID_CONCEPTUAL_ARCHETYPES)).toBeNull();
       expect(parseConceptKey('1:UNKNOWN_ARCHETYPE', VALID_CONCEPTUAL_ARCHETYPES)).toBeNull();

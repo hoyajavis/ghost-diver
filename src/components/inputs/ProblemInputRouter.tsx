@@ -1,5 +1,6 @@
 import React from 'react';
 import { InputType } from '../../types';
+import { AlgebraExprInput } from './AlgebraExprInput';
 import { CombatActionBar, CombatActionBarProps } from './CombatActionBar';
 import { CoordinateGrid } from '../CoordinateGrid';
 import { DefaultInput } from './DefaultInput';
@@ -69,6 +70,19 @@ export const ProblemInputRouter: React.FC<Props> = ({
           }}
           disabled={disabled}
           includeInclusive={includeInclusiveRelationship}
+        />
+      );
+    }
+
+    if (currentInputType === 'ALGEBRA_EXPR') {
+      return (
+        <AlgebraExprInput
+          slotInput={fractionInput}
+          slotFocus={fractionFocus}
+          setSlotFocus={setFractionFocus}
+          setSlotInput={setFractionInput}
+          onSubmit={() => onSubmit()}
+          disabled={disabled}
         />
       );
     }

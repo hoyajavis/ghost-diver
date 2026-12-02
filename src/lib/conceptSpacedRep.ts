@@ -12,7 +12,7 @@ export const LEITNER_INTERVALS = [1, 3, 6, 12, 24] as const;
 export const MAX_LEITNER_BOX: LeitnerBox = 4;
 export const DUE_CONCEPT_WEIGHT = 0.65;
 
-const CONCEPT_TIER_REGEX = /^(?:0|[1-9]|1[0-2])$/;
+const CONCEPT_TIER_REGEX = /^(?:0|[1-9]|1[0-5])$/;
 
 export interface ConceptOutcome {
   tier: number;
@@ -35,7 +35,7 @@ export interface WeightedConceptSelectionOptions {
 
 function clampConceptTier(tier: number): number {
   if (!Number.isFinite(tier)) return 1;
-  return Math.max(0, Math.min(12, Math.floor(tier)));
+  return Math.max(0, Math.min(15, Math.floor(tier)));
 }
 
 function toLeitnerBox(value: number): LeitnerBox {

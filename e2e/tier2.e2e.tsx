@@ -151,7 +151,7 @@ describe('Tier 2 E2E — Boundary & Corner Cases (F1–F10)', () => {
       const high = toPersistedSaveData(
         hydrateSaveData(buildSavePayload({ maxExtractedFloor: 999, floor60ApexCleared: false }))!
       ) as unknown as Record<string, unknown>;
-      expect(high.maxExtractedFloor).toBe(60);
+      expect(high.maxExtractedFloor).toBe(75);
       expect(high.floor60ApexCleared).toBe(false);
     });
   });

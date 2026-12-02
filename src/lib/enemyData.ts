@@ -142,6 +142,39 @@ export const ENEMY_TIERS: Record<number, EnemyTierData> = {
       3: { id: 3, name: 'MULTI-STEP RATIONALS', fullName: 'RATIONAL_ABYSS (MULTI-STEP RATIONALS)' },
       4: { id: 4, name: 'RULES OF SIGNS', fullName: 'RATIONAL_ABYSS (RULES OF SIGNS)' }
     }
+  },
+  13: {
+    tier: 13,
+    name: 'EXPRESSION_NEXUS',
+    baseHp: 150,
+    variants: {
+      1: { id: 1, name: 'FACTOR LINEAR EXPR', fullName: 'EXPRESSION_NEXUS (FACTOR LINEAR EXPR)' },
+      2: { id: 2, name: 'NEG COEFF EQUATIONS', fullName: 'EXPRESSION_NEXUS (NEG COEFF EQUATIONS)' },
+      3: { id: 3, name: 'MULTI-STEP INEQUALITIES', fullName: 'EXPRESSION_NEXUS (MULTI-STEP INEQUALITIES)' },
+      4: { id: 4, name: 'EXPR VS EQUATION', fullName: 'EXPRESSION_NEXUS (EXPR VS EQUATION)' }
+    }
+  },
+  14: {
+    tier: 14,
+    name: 'PROBABILITY_GRID',
+    baseHp: 160,
+    variants: {
+      1: { id: 1, name: 'THEORETICAL PROBABILITY', fullName: 'PROBABILITY_GRID (THEORETICAL PROBABILITY)' },
+      2: { id: 2, name: 'SAMPLE SPACES', fullName: 'PROBABILITY_GRID (SAMPLE SPACES)' },
+      3: { id: 3, name: 'MEAN ABSOLUTE DEVIATION', fullName: 'PROBABILITY_GRID (MEAN ABSOLUTE DEVIATION)' },
+      4: { id: 4, name: 'SAMPLE PREDICTION', fullName: 'PROBABILITY_GRID (SAMPLE PREDICTION)' }
+    }
+  },
+  15: {
+    tier: 15,
+    name: 'GEOMETRY_VAULT',
+    baseHp: 170,
+    variants: {
+      1: { id: 1, name: 'SCALE DRAWINGS', fullName: 'GEOMETRY_VAULT (SCALE DRAWINGS)' },
+      2: { id: 2, name: 'CIRCLES (PI≈3)', fullName: 'GEOMETRY_VAULT (CIRCLES PI≈3)' },
+      3: { id: 3, name: 'PRISM & PYRAMID VOLUME', fullName: 'GEOMETRY_VAULT (PRISM & PYRAMID VOLUME)' },
+      4: { id: 4, name: 'SURFACE AREA', fullName: 'GEOMETRY_VAULT (SURFACE AREA)' }
+    }
   }
 };
 
@@ -157,7 +190,7 @@ function toTitleCaseLabel(raw: string): string {
 
 function clampEnemyTier(tier: number): number {
   if (typeof tier !== 'number' || !Number.isFinite(tier)) return 1;
-  return Math.min(12, Math.max(1, Math.floor(tier)));
+  return Math.min(15, Math.max(1, Math.floor(tier)));
 }
 
 export function formatSectorName(tierOrRaw: number | string): string {
@@ -212,6 +245,9 @@ const SECTOR_BOSS_INTERCEPTS: Record<number, string> = {
   10: 'Omega Construct Apex: "Past this wall lies the Deep Sub-Strata. Show me you’ve mastered every step before you descend!"',
   11: 'Proportion Matrix Apex: "Code bends and loops past Floor 50. Spot what stays constant, and the path ahead clears."',
   12: 'Rational Abyss Apex: "The fourth Architect Key Seal rests right behind me! Crack this final Logic Shield and wake the world!"',
+  13: 'Expression Nexus Apex: "Welcome to the Deep Sub-Strata, Diver! Pull out the common factor cleanly, or my algebra locks will hold."',
+  14: 'Probability Grid Apex: "Odds shift on every floor down here. Read the sample space and prove your luck is really logic!"',
+  15: 'Geometry Vault Apex: "Every room in the Cradle was drawn to scale. Measure my walls, crack my shield, and master Sector 15!"',
 };
 
 const SEAL_MILESTONE_FLOOR_TO_TIER: Record<number, number> = {

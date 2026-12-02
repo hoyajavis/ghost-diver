@@ -391,13 +391,13 @@ Prefer **structured slot-based templates** over brittle free-text expression par
 
 ### Phase 6A — Grade 7 Completion (Tiers 13–15 · Floors 61–75)
 *Outcome: Grades 4–7 are 100% covered.*
-- [ ] **Tier 13 (F61–65) — Advanced Expressions & Equations (`7.EE`):** Factoring linear expressions (`3x + 12 = 3(x + 4)`), two-step equations with negative coefficients, multi-step inequalities, expression vs. equation conceptual checks.
+- [x] **Tier 13 (F61–65) — Advanced Expressions & Equations (`7.EE`):** Factoring linear expressions (`3x + 12 = 3(x + 4)`), two-step equations with negative coefficients, multi-step inequalities, expression vs. equation conceptual checks.
   - *Revisits & Applies:* **T2** (Factors / GCF) & **T9–10** (Algebraic Equations & Inequalities).
-- [ ] **Tier 14 (F66–70) — Statistics & Probability (`7.SP`):** Theoretical vs. experimental probability, sample spaces (tables/trees), comparing populations via Mean Absolute Deviation (MAD), small-sample prediction checks.
+- [x] **Tier 14 (F66–70) — Statistics & Probability (`7.SP`):** Theoretical vs. experimental probability, sample spaces (tables/trees), comparing populations via Mean Absolute Deviation (MAD), small-sample prediction checks.
   - *Revisits & Applies:* **T4/T6** (Fractions & Decimals) & **T10** (Mean / Median / Range).
-- [ ] **Tier 15 (F71–75) — Scale & 3D Geometry (`7.G`):** Scale drawings, circumference & area of circles (using friendly `π ≈ 3` or `π` terms), volume & surface area of right prisms and pyramids, `r²` scaling intuition.
+- [x] **Tier 15 (F71–75) — Scale & 3D Geometry (`7.G`):** Scale drawings, circumference & area of circles (using friendly `π ≈ 3` or `π` terms), volume & surface area of right prisms and pyramids, `r²` scaling intuition.
   - *Revisits & Applies:* **T7** (Ratios & Unit Rates) & **T5** (Rectangular Prism Volume).
-- [ ] **Input & Engine Unlock:** Implement `ALGEBRA_EXPR` structured slot input (e.g., `[__](x + [__])`), expand `ENEMY_TIERS` / `sectorMastery` / `conceptSpacedRep` bounds to Tier 15, and raise floor cap from `60` to **Floor 75**.
+- [x] **Input & Engine Unlock:** Implement `ALGEBRA_EXPR` structured slot input (e.g., `[__](x + [__])`), expand `ENEMY_TIERS` / `sectorMastery` / `conceptSpacedRep` bounds to Tier 15, and raise floor cap from `60` to **Floor 75**.
 
 ---
 

@@ -77,7 +77,7 @@ describe('signalSweepLogic', () => {
         'EQUIVALENCE_STRUCTURE',
       ]);
       expect(getConceptualArchetypesForTier(0)).toEqual(getConceptualArchetypesForTier(1));
-      expect(getConceptualArchetypesForTier(99)).toEqual(getConceptualArchetypesForTier(12));
+      expect(getConceptualArchetypesForTier(99)).toEqual(getConceptualArchetypesForTier(15));
     });
   });
 
@@ -107,7 +107,7 @@ describe('signalSweepLogic', () => {
           maxExtractedFloor: 999,
           encounteredTiers: ['99-1', 'bad-entry', ''],
         })
-      ).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+      ).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
 
       expect(
         getReachedTiers({

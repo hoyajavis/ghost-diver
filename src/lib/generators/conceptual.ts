@@ -2158,6 +2158,276 @@ const t12FirstStepStrategy: ConceptualGenerator = (rng = Math.random) => {
 };
 
 // ============================================================================
+// TIER 13: EXPRESSION_NEXUS (Factoring, Neg-Coeff Equations, Inequalities)
+// ============================================================================
+
+const t13EquivalenceStructure: ConceptualGenerator = (rng = Math.random) => {
+  const a = randInt(2, 6, rng);
+  const b = pick([2, 3, 4, 5, 6, 7].filter((v) => v !== a), rng);
+  const c = a * b;
+  return buildChoiceProblem({
+    question: `WHICH EXPRESSION EQUALS ${a}x + ${c}?`,
+    answer: `${a}(x + ${b})`,
+    distractors: [`${a}(x + ${c})`, `${b}(x + ${a})`, `${a}x + ${b}`],
+    archetype: 'EQUIVALENCE_STRUCTURE',
+    rng,
+  });
+};
+
+const t13SpotTheGlitch: ConceptualGenerator = (rng = Math.random) => {
+  const a = randInt(2, 5, rng);
+  const bound = randInt(2, 6, rng);
+  const rhs = -a * bound;
+  return buildChoiceProblem({
+    question: 'SPOT THE GLITCH:',
+    promptLines: [
+      `Solve: -${a}x > ${rhs}`,
+      `Step 1: Divide both sides by -${a}`,
+      `Step 2: x > ${bound}`,
+    ],
+    answer: 'Forgot to flip > to < when dividing by a negative',
+    distractors: [
+      `Should have multiplied by -${a} instead`,
+      'No glitch — the inequality sign stays the same',
+    ],
+    archetype: 'SPOT_THE_GLITCH',
+    rng,
+  });
+};
+
+const t13FirstStepStrategy: ConceptualGenerator = (rng = Math.random) => {
+  const a = randInt(2, 5, rng);
+  const b = randInt(3, 9, rng);
+  const rhs = randInt(12, 25, rng);
+  return buildChoiceProblem({
+    question: `BEST FIRST MOVE TO SOLVE -${a}x + ${b} = ${rhs}:`,
+    answer: `Subtract ${b} from both sides`,
+    distractors: [
+      `Add ${a} to both sides`,
+      `Multiply both sides by ${b}`,
+      `Divide only ${rhs} by -${a}`,
+    ],
+    archetype: 'FIRST_STEP_STRATEGY',
+    rng,
+  });
+};
+
+const t13SignPrediction: ConceptualGenerator = (rng = Math.random) => {
+  const a = randInt(2, 7, rng);
+  const rhsPositive = rng() < 0.5;
+  const val = randInt(2, 6, rng) * a;
+  const rhs = rhsPositive ? val : -val;
+  return buildChoiceProblem({
+    question: `IN -${a}x = ${rhs}, THE SOLUTION x MUST BE...`,
+    answer: rhsPositive ? 'Negative' : 'Positive',
+    distractors: [rhsPositive ? 'Positive' : 'Negative', 'Zero'],
+    archetype: 'SIGN_PREDICTION',
+    rng,
+  });
+};
+
+const t13EffectOfChange: ConceptualGenerator = (rng = Math.random) => {
+  const k = randInt(2, 6, rng);
+  return buildChoiceProblem({
+    question: `IF YOU DIVIDE BOTH SIDES OF AN INEQUALITY BY -${k}, THE SIGN...`,
+    answer: 'Reverses direction',
+    distractors: ['Stays the same', 'Becomes an equals sign', 'Turns into 0'],
+    archetype: 'EFFECT_OF_CHANGE',
+    rng,
+  });
+};
+
+const t13BenchmarkCompare: ConceptualGenerator = (rng = Math.random) => {
+  const a = randInt(2, 5, rng);
+  const b = randInt(2, 6, rng);
+  const x = randInt(1, 4, rng);
+  const lhs = a * (x + b);
+  const rhs = pick([a * x + b, lhs, lhs + a], rng);
+  const rhsLabel = rhs === a * x + b ? `${a}x + ${b}` : rhs === lhs ? `${a}x + ${a * b}` : `${a}x + ${a * b + a}`;
+  return buildBenchmarkProblem({
+    question: `WHEN x = ${x}, COMPARE: ${a}(x + ${b})  _  ${rhsLabel}`,
+    answer: compareNumbers(lhs, rhs),
+  });
+};
+
+// ============================================================================
+// TIER 14: PROBABILITY_GRID (Probability, Sample Spaces, MAD, Sampling)
+// ============================================================================
+
+const t14BenchmarkCompare: ConceptualGenerator = (rng = Math.random) => {
+  const total = pick([8, 10, 12], rng);
+  const half = total / 2;
+  const fav = pick([half - 2, half - 1, half, half + 1, half + 2], rng);
+  return buildBenchmarkProblem({
+    question: `COMPARE PROBABILITY: ${fav}/${total}  _  1/2`,
+    answer: compareNumbers(fav, half),
+  });
+};
+
+const t14MagnitudeEstimation: ConceptualGenerator = (rng = Math.random) => {
+  const trials = pick([100, 200, 400], rng);
+  const expected = trials / 4;
+  return buildChoiceProblem({
+    question: `P(HIT) = 1/4. IN ${trials} TRIALS, EXPECTED HITS IS CLOSEST TO:`,
+    answer: `${expected}`,
+    distractors: [`${trials / 2}`, `${trials}`, `${Math.max(4, Math.floor(expected / 5))}`],
+    archetype: 'MAGNITUDE_ESTIMATION',
+    rng,
+  });
+};
+
+const t14EffectOfChange: ConceptualGenerator = (rng = Math.random) => {
+  const extra = randInt(15, 30, rng);
+  return buildChoiceProblem({
+    question: `IF ALL DATA POINTS SPREAD ${extra} UNITS FURTHER FROM THE MEAN, MAD...`,
+    answer: 'Increases',
+    distractors: ['Decreases', 'Stays exactly the same', 'Becomes negative'],
+    archetype: 'EFFECT_OF_CHANGE',
+    rng,
+  });
+};
+
+const t14SpotTheGlitch: ConceptualGenerator = (rng = Math.random) => {
+  const a = randInt(3, 5, rng);
+  const b = randInt(4, 6, rng);
+  return buildChoiceProblem({
+    question: 'SPOT THE GLITCH:',
+    promptLines: [
+      `Find total outcomes for ${a} shirts and ${b} pants.`,
+      `Step 1: Add ${a} + ${b} = ${a + b} outfits.`,
+    ],
+    answer: 'Should multiply choices instead of adding them',
+    distractors: [
+      'Should subtract the smaller number',
+      'No glitch — adding gives total combinations',
+    ],
+    archetype: 'SPOT_THE_GLITCH',
+    rng,
+  });
+};
+
+const t14EquivalenceStructure: ConceptualGenerator = (rng = Math.random) => {
+  const pairs: Array<[string, string, string, string]> = [
+    ['1/4', '25%', '40%', '14%'],
+    ['1/2', '50%', '20%', '12%'],
+    ['3/4', '75%', '34%', '43%'],
+    ['1/5', '20%', '50%', '15%'],
+  ];
+  const [frac, pct, d1, d2] = pick(pairs, rng);
+  return buildChoiceProblem({
+    question: `WHICH PERCENT EQUALS A PROBABILITY OF ${frac}?`,
+    answer: pct,
+    distractors: [d1, d2, '100%'],
+    archetype: 'EQUIVALENCE_STRUCTURE',
+    rng,
+  });
+};
+
+const t14FirstStepStrategy: ConceptualGenerator = (rng = Math.random) => {
+  const m = randInt(5, 10, rng);
+  return buildChoiceProblem({
+    question: `BEST FIRST STEP TO FIND MAD OF [${m - 2}, ${m}, ${m}, ${m + 2}]:`,
+    answer: 'Find the mean of the dataset',
+    distractors: [
+      'Multiply all four numbers together',
+      'Drop the largest value first',
+      'Square every value in the list',
+    ],
+    archetype: 'FIRST_STEP_STRATEGY',
+    rng,
+  });
+};
+
+// ============================================================================
+// TIER 15: GEOMETRY_VAULT (Scale Drawings, Circles, Prisms/Pyramids, SA)
+// ============================================================================
+
+const t15EffectOfChange: ConceptualGenerator = (rng = Math.random) => {
+  const askArea = rng() < 0.5;
+  return buildChoiceProblem({
+    question: askArea
+      ? 'IF YOU DOUBLE A CIRCLE’S RADIUS, ITS AREA BECOMES...'
+      : 'IF YOU DOUBLE A CIRCLE’S RADIUS, ITS CIRCUMFERENCE BECOMES...',
+    answer: askArea ? '4× as large' : '2× as large',
+    distractors: askArea
+      ? ['2× as large', 'Half as large', 'Unchanged']
+      : ['4× as large', 'Half as large', '8× as large'],
+    archetype: 'EFFECT_OF_CHANGE',
+    rng,
+  });
+};
+
+const t15MagnitudeEstimation: ConceptualGenerator = (rng = Math.random) => {
+  const r = pick([3, 4, 5], rng);
+  const est = 3 * r * r;
+  return buildChoiceProblem({
+    question: `A CIRCLE HAS RADIUS ${r}. USING π ≈ 3, ITS AREA IS CLOSEST TO:`,
+    answer: `${est}`,
+    distractors: [`${3 * r}`, `${2 * r}`, `${est * 4}`],
+    archetype: 'MAGNITUDE_ESTIMATION',
+    rng,
+  });
+};
+
+const t15BenchmarkCompare: ConceptualGenerator = (rng = Math.random) => {
+  const base = pick([6, 9, 12], rng);
+  const pyrH = pick([6, 9, 12], rng);
+  const prismH = pick([pyrH / 3 - 1, pyrH / 3, pyrH / 3 + 2], rng);
+  const pyrVol = (base * pyrH) / 3;
+  const prismVol = base * prismH;
+  return buildBenchmarkProblem({
+    question: `COMPARE: PYRAMID VOL (B=${base}, h=${pyrH})  _  PRISM VOL (B=${base}, h=${prismH})`,
+    answer: compareNumbers(pyrVol, prismVol),
+  });
+};
+
+const t15SpotTheGlitch: ConceptualGenerator = (rng = Math.random) => {
+  const r = randInt(3, 6, rng);
+  const d = 2 * r;
+  return buildChoiceProblem({
+    question: 'SPOT THE GLITCH:',
+    promptLines: [
+      `Find area of a circle with diameter ${d} (π ≈ 3).`,
+      `Step 1: Plug ${d} into A = 3 × ${d}² = ${3 * d * d}.`,
+    ],
+    answer: `Used diameter (${d}) instead of radius (${r})`,
+    distractors: [
+      'Should have used 2 × diameter instead',
+      'No glitch — area uses diameter squared',
+    ],
+    archetype: 'SPOT_THE_GLITCH',
+    rng,
+  });
+};
+
+const t15EquivalenceStructure: ConceptualGenerator = (rng = Math.random) => {
+  const scale = randInt(3, 8, rng);
+  const cm = pick([2, 3, 4, 5, 6].filter((v) => v !== scale), rng);
+  return buildChoiceProblem({
+    question: `SCALE IS 1 cm = ${scale} m. WHICH EXPRESSION GIVES ACTUAL METERS FOR ${cm} cm?`,
+    answer: `${cm} × ${scale}`,
+    distractors: [`${cm} + ${scale}`, `${scale} ÷ ${cm}`, `${cm} ÷ ${scale}`],
+    archetype: 'EQUIVALENCE_STRUCTURE',
+    rng,
+  });
+};
+
+const t15FirstStepStrategy: ConceptualGenerator = (rng = Math.random) => {
+  const s = randInt(3, 7, rng);
+  return buildChoiceProblem({
+    question: `BEST FIRST MOVE FOR SURFACE AREA OF A CUBE WITH SIDE ${s}:`,
+    answer: `Find one square face area (${s} × ${s})`,
+    distractors: [
+      `Cube the side length (${s} × ${s} × ${s})`,
+      `Add 6 + ${s}`,
+      `Divide ${s} by 6`,
+    ],
+    archetype: 'FIRST_STEP_STRATEGY',
+    rng,
+  });
+};
+
+// ============================================================================
 // CROSS-TIER FOUNDATIONAL POOL (8 Grade-4+ Templates for Early Signal Sweeps)
 // ============================================================================
 
@@ -2418,6 +2688,30 @@ const TAGGED_CONCEPTUAL_GENERATORS: Record<number, readonly TaggedConceptualGene
     { id: 't12-effect', archetype: 'EFFECT_OF_CHANGE', generate: t12EffectOfChange },
     { id: 't12-equiv', archetype: 'EQUIVALENCE_STRUCTURE', generate: t12EquivalenceStructure },
     { id: 't12-first-step', archetype: 'FIRST_STEP_STRATEGY', generate: t12FirstStepStrategy },
+  ],
+  13: [
+    { id: 't13-equiv', archetype: 'EQUIVALENCE_STRUCTURE', generate: t13EquivalenceStructure },
+    { id: 't13-glitch', archetype: 'SPOT_THE_GLITCH', generate: t13SpotTheGlitch },
+    { id: 't13-first-step', archetype: 'FIRST_STEP_STRATEGY', generate: t13FirstStepStrategy },
+    { id: 't13-sign', archetype: 'SIGN_PREDICTION', generate: t13SignPrediction },
+    { id: 't13-effect', archetype: 'EFFECT_OF_CHANGE', generate: t13EffectOfChange },
+    { id: 't13-bench', archetype: 'BENCHMARK_COMPARE', generate: t13BenchmarkCompare },
+  ],
+  14: [
+    { id: 't14-bench', archetype: 'BENCHMARK_COMPARE', generate: t14BenchmarkCompare },
+    { id: 't14-mag', archetype: 'MAGNITUDE_ESTIMATION', generate: t14MagnitudeEstimation },
+    { id: 't14-effect', archetype: 'EFFECT_OF_CHANGE', generate: t14EffectOfChange },
+    { id: 't14-glitch', archetype: 'SPOT_THE_GLITCH', generate: t14SpotTheGlitch },
+    { id: 't14-equiv', archetype: 'EQUIVALENCE_STRUCTURE', generate: t14EquivalenceStructure },
+    { id: 't14-first-step', archetype: 'FIRST_STEP_STRATEGY', generate: t14FirstStepStrategy },
+  ],
+  15: [
+    { id: 't15-effect', archetype: 'EFFECT_OF_CHANGE', generate: t15EffectOfChange },
+    { id: 't15-mag', archetype: 'MAGNITUDE_ESTIMATION', generate: t15MagnitudeEstimation },
+    { id: 't15-bench', archetype: 'BENCHMARK_COMPARE', generate: t15BenchmarkCompare },
+    { id: 't15-glitch', archetype: 'SPOT_THE_GLITCH', generate: t15SpotTheGlitch },
+    { id: 't15-equiv', archetype: 'EQUIVALENCE_STRUCTURE', generate: t15EquivalenceStructure },
+    { id: 't15-first-step', archetype: 'FIRST_STEP_STRATEGY', generate: t15FirstStepStrategy },
   ],
 };
 

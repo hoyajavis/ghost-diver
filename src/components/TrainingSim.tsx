@@ -10,6 +10,7 @@ import {
   PROBLEM_ADVANCE_MS,
 } from '../lib/combatLogic';
 import {
+  formatAlgebraExprSlot,
   getActiveChoices,
   getActiveMultiSelectOptions,
   getCurrentStep,
@@ -140,11 +141,15 @@ export const TrainingSim: React.FC<Props> = ({ variantId, onClose }) => {
       valueToSubmit = `${fractionInput.num}/${fractionInput.den}`;
     } else if (currentInputType === 'RATIO' && overrideInput === undefined) {
       valueToSubmit = `${fractionInput.num}:${fractionInput.den}`;
+    } else if (currentInputType === 'ALGEBRA_EXPR' && overrideInput === undefined) {
+      valueToSubmit = formatAlgebraExprSlot(fractionInput.num, fractionInput.den);
     }
 
     if (
       !valueToSubmit ||
-      ((currentInputType === 'FRACTION' || currentInputType === 'RATIO') &&
+      ((currentInputType === 'FRACTION' ||
+        currentInputType === 'RATIO' ||
+        currentInputType === 'ALGEBRA_EXPR') &&
         overrideInput === undefined &&
         (!fractionInput.num || !fractionInput.den))
     ) {

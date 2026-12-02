@@ -194,7 +194,8 @@ export type InputType =
   | 'RELATIONSHIP'
   | 'RATIO'
   | 'COORDINATE'
-  | 'INEQUALITY';
+  | 'INEQUALITY'
+  | 'ALGEBRA_EXPR';
 
 export interface SaveSlot {
   id: number;

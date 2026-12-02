@@ -133,4 +133,16 @@ describe('answerValidator', () => {
       ).toBe(false);
     });
   });
+
+  describe('ALGEBRA_EXPR factored linear expressions', () => {
+    it('accepts equivalent spacing and +- normalization while rejecting unfactored or wrong forms', () => {
+      expect(validateAnswer('3(x+4)', '3(x+4)', { inputType: 'ALGEBRA_EXPR' })).toBe(true);
+      expect(validateAnswer('3 ( x + 4 )', '3(x+4)', { inputType: 'ALGEBRA_EXPR' })).toBe(true);
+      expect(validateAnswer('4(x+-3)', '4(x-3)', { inputType: 'ALGEBRA_EXPR' })).toBe(true);
+      expect(validateAnswer('4(x - 3)', '4(x-3)', { inputType: 'ALGEBRA_EXPR' })).toBe(true);
+      expect(validateAnswer('4(x+3)', '4(x-3)', { inputType: 'ALGEBRA_EXPR' })).toBe(false);
+      expect(validateAnswer('2(x+6)', '4(x+3)', { inputType: 'ALGEBRA_EXPR' })).toBe(false);
+      expect(validateAnswer('3x+12', '3(x+4)', { inputType: 'ALGEBRA_EXPR' })).toBe(false);
+    });
+  });
 });

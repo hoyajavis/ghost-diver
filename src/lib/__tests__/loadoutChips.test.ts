@@ -119,7 +119,7 @@ describe('loadoutChips', () => {
     expect(lowClamp[1]).toEqual({ proceduralCorrect: 2, conceptualCorrect: 1 });
 
     const highClamp = recordSectorMastery(lowClamp, 99, 'CONCEPTUAL');
-    expect(highClamp[12]).toEqual({ proceduralCorrect: 0, conceptualCorrect: 1 });
+    expect(highClamp[15]).toEqual({ proceduralCorrect: 0, conceptualCorrect: 1 });
 
     // Non-finite tier is a safe no-op
     const nanUpdate = recordSectorMastery(highClamp, Number.NaN, 'PROCEDURAL');

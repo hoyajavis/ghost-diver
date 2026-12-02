@@ -91,6 +91,16 @@ function normalizeMultiSelect(raw: string): string {
     .join(',');
 }
 
+function parseFactoredLinear(raw: string): { outer: number; inner: number } | null {
+  const cleaned = raw.replace(/\s+/g, '').replace(/\+-/g, '-').replace(/--/g, '+').toLowerCase();
+  const match = cleaned.match(/^(-?\d+)\(x([+-]\d+)\)$/);
+  if (!match) return null;
+  const outer = Number(match[1]);
+  const inner = Number(match[2]);
+  if (!Number.isFinite(outer) || !Number.isFinite(inner) || outer === 0) return null;
+  return { outer, inner };
+}
+
 export function validateAnswer(
   submitted: string,
   expected: string | number,
@@ -115,6 +125,13 @@ export function validateAnswer(
   if (isChoice) {
     const normalizeChoice = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
     return normalizeChoice(subTrimmed) === normalizeChoice(expTrimmed);
+  }
+
+  if (inputType === 'ALGEBRA_EXPR' || parseFactoredLinear(expTrimmed) !== null) {
+    const subExpr = parseFactoredLinear(subTrimmed);
+    const expExpr = parseFactoredLinear(expTrimmed);
+    if (!subExpr || !expExpr) return false;
+    return subExpr.outer === expExpr.outer && subExpr.inner === expExpr.inner;
   }
 
   if (inputType === 'FRACTION' || expTrimmed.includes('/')) {

@@ -37,6 +37,8 @@ function isAnswerEnterableByInputType(answer: string, inputType: InputType): boo
       return ['<', '>', '=', '≤', '≥'].includes(answer);
     case 'INEQUALITY':
       return /^(<=|>=|≤|≥|<|>)-?\d+(\.\d+)?$/.test(answer);
+    case 'ALGEBRA_EXPR':
+      return /^-?\d+\(x[+-]\d+\)$/.test(answer.replace(/\s+/g, ''));
     default:
       return false;
   }
@@ -468,7 +470,7 @@ describe('Phase 2 self-contained prompts, clues, and breadcrumbs', () => {
       }
     }
 
-    expect(variantCount).toBe(47);
+    expect(variantCount).toBe(59);
   });
 });
 
@@ -575,12 +577,12 @@ describe('Phase 3 & 4.5 conceptual generators (Tiers 1-12: 72 tier + 8 foundatio
     }
   }
 
-  it('fuzz-tests all 72 tier + 8 foundational conceptual generators (80 total) for invariants, unique templateIds, choices, promptLines, and validator accuracy', () => {
+  it('fuzz-tests all 90 tier + 8 foundational conceptual generators (98 total) for invariants, unique templateIds, choices, promptLines, and validator accuracy', () => {
     const seenArchetypes = new Set<ConceptualArchetype>();
     const seenTemplateIds = new Set<string>();
     let totalTierGenerators = 0;
 
-    for (let tier = 1; tier <= 12; tier++) {
+    for (let tier = 1; tier <= 15; tier++) {
       const tierGens = CONCEPTUAL_GENERATORS[tier];
       const taggedTierGens = getTaggedConceptualGeneratorsForTier(tier);
       expect(tierGens, `Missing CONCEPTUAL_GENERATORS for tier ${tier}`).toBeDefined();
@@ -630,13 +632,13 @@ describe('Phase 3 & 4.5 conceptual generators (Tiers 1-12: 72 tier + 8 foundatio
       }
     }
 
-    expect(totalTierGenerators).toBe(72);
-    expect(seenTemplateIds.size).toBe(80);
+    expect(totalTierGenerators).toBe(90);
+    expect(seenTemplateIds.size).toBe(98);
     expect(seenArchetypes.size).toBe(8);
   });
 
   it('routes generateProblem across ATTACK, MEDITATION, LOCK, and SHIELD_BREAK and honors archetype/rng/anti-repeat/spaced-rep options', () => {
-    for (let tier = 1; tier <= 12; tier++) {
+    for (let tier = 1; tier <= 15; tier++) {
       const attack = generateProblem(tier, 'ATTACK', 1);
       expect(attack.type).toBe('ATTACK');
       expect(attack.category).toBe('PROCEDURAL');
@@ -799,9 +801,9 @@ describe('Phase 3 & 4.5 conceptual generators (Tiers 1-12: 72 tier + 8 foundatio
       expect(p.archetype).toBe(taggedTier11.get(p.templateId!));
     }
 
-    // 3. 5-check Combat-style streaks (all-pass and miss-on-check-1) & 3-attempt LockModal retries across Tiers 1–12
+    // 3. 5-check Combat-style streaks (all-pass and miss-on-check-1) & 3-attempt LockModal retries across Tiers 1–15
     const combatTypes = ['SHIELD_BREAK', 'SHIELD_BREAK', 'LOCK', 'MEDITATION', 'MEDITATION'] as const;
-    for (let tier = 1; tier <= 12; tier++) {
+    for (let tier = 1; tier <= 15; tier++) {
       const trials = tier === 11 ? 200 : 40;
       const tierRng = makeDetRng(tier * 10007 + 77);
 

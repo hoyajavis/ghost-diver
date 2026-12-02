@@ -11,7 +11,7 @@ import {
 import { generateProblem } from '../lib/mathEngine';
 import { applyConceptOutcomeToStats } from '../lib/conceptSpacedRep';
 import { ConceptualGenerationOptions } from '../lib/generators/conceptual';
-import { formatEnemyName, formatSectorName, getSectorBossIntercept } from '../lib/enemyData';
+import { formatEnemyName } from '../lib/enemyData';
 import {
   advanceSyncOnConceptual,
   APEX_INTRO_MS,
@@ -46,7 +46,7 @@ import {
   WrongResolution,
 } from '../lib/combatLogic';
 import { getPatrolBaseHpForTier } from '../lib/dungeonLogic';
-import { hasEquippedChip, NEURAL_CHIP_MAP, recordSectorMastery } from '../lib/loadoutChips';
+import { hasEquippedChip, recordSectorMastery } from '../lib/loadoutChips';
 import { RECON_BUFF_RUN_TOKENS, removeRunBuff } from '../lib/signalSweepLogic';
 import {
   assembleSubmittedAnswer,
@@ -58,13 +58,15 @@ import {
   inferInputType,
 } from '../lib/inputUtils';
 import { validateAnswer } from '../lib/answerValidator';
-import { getScarName } from '../lib/scarData';
 import { recordProblemTelemetry } from '../lib/storage';
-import { Cpu, Crown, Shield, ShieldAlert, Skull, Zap, User, Settings, X, LogOut } from 'lucide-react';
+import { Zap } from 'lucide-react';
+import { CombatArenaPanel } from './combat/CombatArenaPanel';
+import { CombatIntroOverlay } from './combat/CombatIntroOverlay';
+import { CombatSystemMenuModal } from './combat/CombatSystemMenuModal';
+import { CombatTopHud } from './combat/CombatTopHud';
 import { ProblemInputRouter } from './inputs/ProblemInputRouter';
 import { ProblemPromptCard } from './ProblemPromptCard';
 import { OnboardingCallout } from './OnboardingCallout';
-import { motion, AnimatePresence } from 'motion/react';
 import { useCombatInput } from '../hooks/useCombatInput';
 import { useSafeTimeout } from '../hooks/useSafeTimeout';
 
@@ -945,428 +947,65 @@ export const Combat: React.FC<Props> = ({
 
   return (
     <div className="flex flex-col h-full bg-gb-0 text-gb-3 scanlines overflow-hidden terminal-text">
-      <AnimatePresence>
-        {isIntro && (
-          <motion.div
-            initial={{ opacity: 0, scale: 1.3 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.5 }}
-            onClick={skipIntro}
-            role="button"
-            tabIndex={0}
-            aria-label="Skip battle intro"
-            className="absolute inset-0 z-[100] flex items-center justify-center bg-gb-0/90 backdrop-blur-sm p-4 cursor-pointer"
-          >
-            <div className="text-center">
-              <div className="text-4xl md:text-6xl font-bold text-neon-cyan mb-2 tracking-tight italic uppercase">
-                {isBossIntro ? 'Apex Encounter' : isEcho ? 'Echo Encounter' : 'Battle Start'}
-              </div>
-              <div className="text-base md:text-xl text-gb-2 tracking-widest uppercase">
-                {enemyDisplayName}
-              </div>
-              {isEcho && (
-                <p className="text-xs sm:text-sm text-neon-cyan/90 leading-snug max-w-md mx-auto mt-2 font-sans normal-case">
-                  Echo · {formatSectorName(effectiveTier)} (+25% Bonus Shards)
-                </p>
-              )}
-              {isBossIntro && (
-                <p className="text-xs sm:text-sm text-gb-3 leading-snug max-w-md mx-auto mt-2 font-sans normal-case">
-                  {getSectorBossIntercept(tier, floor)}
-                </p>
-              )}
-              <div className="text-xs text-gb-2/70 mt-3 uppercase tracking-wider">
-                Tap or press Enter to engage
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <CombatIntroOverlay
+        isIntro={isIntro}
+        isBossIntro={isBossIntro}
+        isEcho={isEcho}
+        enemyDisplayName={enemyDisplayName}
+        effectiveTier={effectiveTier}
+        tier={tier}
+        floor={floor}
+        onSkipIntro={skipIntro}
+      />
 
-      {/* Top HUD */}
-      <header className="grid grid-cols-[auto_1fr_minmax(0,1fr)] items-center gap-2 px-2.5 py-1.5 lg:px-3 lg:py-2 bg-gb-1 border-b-2 border-gb-3 shadow-lg z-10 shrink-0 tabular-nums">
-        <div className="flex flex-col min-w-0">
-          <span className="text-[11px] lg:text-xs text-gb-2 leading-tight">Diver</span>
-          <span className="text-xs sm:text-sm font-bold truncate">{diverLabel}</span>
-        </div>
+      <CombatTopHud
+        diverLabel={diverLabel}
+        tier={tier}
+        floor={floor}
+        isEcho={isEcho}
+        effectiveTier={effectiveTier}
+        enemyDisplayName={enemyDisplayName}
+        onOpenSystemMenu={() => setShowSystemMenu(true)}
+      />
 
-        <div className="flex flex-col items-center justify-center min-w-0">
-          <span className="text-[11px] lg:text-xs text-gb-2 leading-tight">Depth</span>
-          <span className="text-xs sm:text-sm font-bold text-neon-cyan truncate max-w-full">
-            {formatSectorName(tier)} · F{floor}
-          </span>
-        </div>
-
-        <div className="flex items-center justify-end gap-1.5 lg:gap-2 min-w-0">
-          <div className="flex flex-col items-end min-w-0">
-            <span className="text-[11px] lg:text-xs text-gb-2 leading-tight">
-              {isEcho ? `Echo · ${formatSectorName(effectiveTier)}` : 'Target'}
-            </span>
-            <span
-              className={`text-xs sm:text-sm font-bold truncate max-w-full ${
-                isEcho ? 'text-neon-cyan' : 'text-neon-magenta'
-              }`}
-            >
-              {enemyDisplayName}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowSystemMenu(true)}
-            aria-label="Open combat systems menu"
-            className="min-h-9 min-w-9 lg:min-h-10 lg:min-w-10 flex items-center justify-center border border-gb-3 bg-gb-0 text-gb-3 hover:text-neon-cyan hover:border-neon-cyan transition-colors shrink-0"
-          >
-            <Settings className="w-4 h-4" />
-          </button>
-        </div>
-      </header>
-
-      {/* Combat System Menu */}
-      <AnimatePresence>
-        {showSystemMenu && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="combat-systems-title"
-            className="absolute inset-0 z-[100] bg-gb-0/95 backdrop-blur-md flex items-center justify-center p-4"
-          >
-            <div className="max-w-sm w-full bg-gb-1 border-2 border-gb-3 p-5 gb-border dither relative">
-              <button
-                type="button"
-                onClick={() => setShowSystemMenu(false)}
-                aria-label="Close combat systems menu"
-                className="absolute top-3 right-3 min-h-10 min-w-10 flex items-center justify-center text-gb-3 hover:text-neon-magenta"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              <h3
-                id="combat-systems-title"
-                className="text-xl font-black italic mb-4 text-gb-3 tracking-tight uppercase flex items-center gap-2 pr-10"
-              >
-                <Settings className="w-5 h-5" />
-                Combat Systems
-              </h3>
-
-              <div className="space-y-4">
-                <div className="bg-gb-0 border border-gb-3 p-3 gb-border-sm">
-                  <div className="text-xs text-gb-2 uppercase font-bold mb-2 flex items-center gap-1.5">
-                    <ShieldAlert className="w-4 h-4" />
-                    Neural Integrity
-                  </div>
-                  {stats.neuralScars.length > 0 ? (
-                    <div className="flex flex-wrap gap-2 text-xs font-bold text-neon-magenta">
-                      {stats.neuralScars.map((scar, i) => (
-                        <span key={`${scar}-${i}`}>
-                          {getScarName(scar)}
-                          {i < stats.neuralScars.length - 1 ? ' ·' : ''}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-xs text-neon-green font-bold">Stable</div>
-                  )}
-                </div>
-
-                <div className="bg-gb-0 border border-gb-3 p-3 gb-border-sm">
-                  <div className="text-xs text-gb-2 uppercase font-bold mb-2 flex items-center gap-1.5">
-                    <Zap className="w-4 h-4" />
-                    Active Buffs
-                  </div>
-                  {atkUpStacks > 0 || hasReconShard || hasReconShield ? (
-                    <div className="space-y-1 text-xs font-bold">
-                      {atkUpStacks > 0 && (
-                        <div className="text-neon-cyan">
-                          Neural Overclock (+{atkUpStacks * 15}% Shards · Apex Step-Skip)
-                        </div>
-                      )}
-                      {hasReconShard && (
-                        <div className="text-neon-green">
-                          Recon: +15% Shard Extraction
-                        </div>
-                      )}
-                      {hasReconShield && (
-                        <div className="text-amber-300">
-                          Recon: 1 Free Shield Charge
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="text-xs text-gb-2">None</div>
-                  )}
-                </div>
-
-                <div className="bg-gb-0 border border-gb-3 p-3 gb-border-sm">
-                  <div className="text-xs text-gb-2 uppercase font-bold mb-2 flex items-center gap-1.5">
-                    <Cpu className="w-4 h-4 text-purple-300" />
-                    Neural Loadout Chips
-                  </div>
-                  {stats.equippedChips.length > 0 ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {stats.equippedChips.map((chipId) => (
-                        <span
-                          key={chipId}
-                          className="px-2 py-0.5 text-xs font-bold border border-purple-400/70 bg-purple-400/10 text-purple-200"
-                        >
-                          {NEURAL_CHIP_MAP[chipId]?.name ?? chipId}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-xs text-gb-2">None</div>
-                  )}
-                </div>
-
-                <div className="pt-3 border-t border-gb-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      clearAllTimeouts();
-                      onLose();
-                    }}
-                    className="w-full min-h-11 py-2.5 px-4 bg-gb-0 border-2 border-neon-magenta text-neon-magenta hover:bg-neon-magenta hover:text-gb-0 text-xs font-black uppercase tracking-wider transition-all gb-border-sm flex items-center justify-center gap-2"
-                  >
-                    <LogOut className="w-4 h-4" />
-                    Force Disconnect (Lose Run)
-                  </button>
-                </div>
-              </div>
-
-              <div className="mt-4 text-xs text-gb-2 text-center">
-                Press Esc to resume battle
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <CombatSystemMenuModal
+        open={showSystemMenu}
+        neuralScars={stats.neuralScars}
+        equippedChips={stats.equippedChips}
+        atkUpStacks={atkUpStacks}
+        hasReconShard={hasReconShard}
+        hasReconShield={hasReconShield}
+        onClose={() => setShowSystemMenu(false)}
+        onForceDisconnect={() => {
+          clearAllTimeouts();
+          onLose();
+        }}
+      />
 
       {/* Main Split Body (Desktop side-by-side / Mobile stacked without overflow) */}
       <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 wireframe-bg dither-heavy overflow-hidden">
-        {/* Left / Top: Battle Arena + Feedback */}
-        <div className="lg:col-span-6 flex flex-col justify-between shrink-0 lg:shrink lg:border-r-2 lg:border-gb-3">
-          {/* Side-View Battle Scene */}
-          <div className="flex-1 flex items-center justify-around px-3 py-1.5 lg:px-4 lg:py-8 relative">
-            {/* Player Side */}
-            <motion.div
-              animate={isAttacking === 'PLAYER' ? { x: [0, 60, 0] } : { x: 0 }}
-              transition={{ duration: 0.35 }}
-              className="flex flex-col items-center gap-1 lg:gap-2"
-            >
-              <div className="relative">
-                <div
-                  className={`w-11 h-11 lg:w-20 lg:h-20 bg-gb-0 border-2 ${
-                    effectiveShieldActive
-                      ? 'border-neon-cyan shadow-[0_0_12px_rgba(34,211,238,0.45)]'
-                      : 'border-gb-3'
-                  } rounded-lg flex items-center justify-center gb-border overflow-hidden transition-all`}
-                >
-                  <User className="w-6 h-6 lg:w-11 lg:h-11 text-neon-cyan" />
-                  <div className="absolute inset-0 bg-neon-cyan/10 pointer-events-none" />
-                </div>
-                {effectiveShieldActive && (
-                  <div
-                    aria-label="Tactical Shield active"
-                    className="absolute -top-2 -right-2 px-1 py-0.5 bg-gb-0 border border-neon-cyan text-neon-cyan text-[10px] font-black flex items-center gap-0.5"
-                  >
-                    <Shield className="w-3 h-3" />
-                  </div>
-                )}
-                {isAttacking === 'ENEMY' && feedback === 'WRONG' && (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: [0, 1, 0] }}
-                    className="absolute inset-0 bg-red-500/50 flex items-center justify-center rounded-lg"
-                  >
-                    <Zap className="w-7 h-7 lg:w-9 lg:h-9 text-white" />
-                  </motion.div>
-                )}
-              </div>
-              <div className="w-28 lg:w-40 tabular-nums space-y-0.5 lg:space-y-1">
-                <div>
-                  <div className="flex justify-between text-[11px] lg:text-xs font-bold mb-0.5">
-                    <span>HP</span>
-                    <span>
-                      {stats.hp}/{stats.maxHp}
-                    </span>
-                  </div>
-                  <div className="h-1.5 lg:h-2 bg-gb-0 border border-gb-3 p-[1px]">
-                    <div
-                      className="h-full bg-neon-green transition-all duration-300"
-                      style={{ width: `${(stats.hp / stats.maxHp) * 100}%` }}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between text-[11px] lg:text-xs font-bold mb-0.5">
-                    <span>FP</span>
-                    <span>
-                      {stats.fp}/{stats.maxFp}
-                    </span>
-                  </div>
-                  <div className="h-1.5 bg-gb-0 border border-gb-3 p-[1px]">
-                    <div
-                      className="h-full bg-neon-cyan transition-all duration-300"
-                      style={{ width: `${(stats.fp / stats.maxFp) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* VS Divider */}
-            <div className="text-base lg:text-3xl font-black italic text-gb-3/30 select-none" aria-hidden="true">
-              VS
-            </div>
-
-            {/* Enemy Side */}
-            <motion.div
-              animate={isAttacking === 'ENEMY' ? { x: [0, -60, 0] } : { x: 0 }}
-              transition={{ duration: 0.35 }}
-              className="flex flex-col items-center gap-1 lg:gap-2"
-            >
-              <div className="relative">
-                <div
-                  className={`w-11 h-11 lg:w-20 lg:h-20 bg-gb-0 border-2 ${
-                    isApex ? 'border-amber-400 shadow-[0_0_14px_rgba(255,0,255,0.5)]' : 'border-neon-magenta'
-                  } rounded-lg flex items-center justify-center gb-border-sm overflow-hidden`}
-                >
-                  <Skull className="w-6 h-6 lg:w-11 lg:h-11 text-neon-magenta" />
-                  <div className="absolute inset-0 bg-neon-magenta/10 pointer-events-none" />
-                </div>
-                {isApex && (
-                  <div
-                    aria-label="Apex Sentinel"
-                    className="absolute -top-2 -right-2 px-1 py-0.5 bg-gb-0 border border-amber-400 text-amber-300 text-[10px] font-black flex items-center gap-0.5"
-                  >
-                    <Crown className="w-3 h-3" />
-                  </div>
-                )}
-                {isAttacking === 'PLAYER' && feedback === 'CORRECT' && (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: [0, 1, 0] }}
-                    className="absolute inset-0 bg-white/50 flex items-center justify-center rounded-lg"
-                  >
-                    <Zap className="w-7 h-7 lg:w-9 lg:h-9 text-neon-cyan" />
-                  </motion.div>
-                )}
-              </div>
-              <div className="w-28 lg:w-40 tabular-nums space-y-0.5 lg:space-y-1">
-                {isApex && maxShieldLayers > 0 && (
-                  <div>
-                    <div className="flex justify-between items-center gap-1 text-[10px] lg:text-[11px] font-bold mb-0.5">
-                      <span className={shieldLayers > 0 ? 'text-neon-cyan' : 'text-amber-300'}>
-                        SHIELD
-                      </span>
-                      <span className={`${shieldLayers > 0 ? 'text-neon-cyan' : 'text-amber-300'} whitespace-nowrap`}>
-                        {shieldLayers > 0 ? `${shieldLayers}/${maxShieldLayers}` : '2× VULN'}
-                      </span>
-                    </div>
-                    <div
-                      className="flex gap-1 h-1.5 lg:h-2"
-                      aria-label={
-                        shieldLayers > 0
-                          ? `Logic Shield ${shieldLayers} of ${maxShieldLayers}`
-                          : 'Logic Shield Broken — 2× Vulnerable'
-                      }
-                    >
-                      {Array.from({ length: maxShieldLayers }).map((_, idx) => (
-                        <div
-                          key={idx}
-                          className={`flex-1 border transition-all duration-300 ${
-                            idx < shieldLayers
-                              ? 'bg-neon-cyan border-neon-cyan shadow-[0_0_6px_rgba(0,243,255,0.6)]'
-                              : 'bg-gb-0 border-gb-3/30'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-                <div>
-                  <div className="flex justify-between text-[11px] lg:text-xs font-bold mb-0.5">
-                    <span>INT</span>
-                    <span>
-                      {currentEnemyHp}/{enemy.maxHp}
-                    </span>
-                  </div>
-                  <div className="h-1.5 lg:h-2 bg-gb-0 border border-neon-magenta p-[1px]">
-                    <div
-                      className="h-full bg-neon-magenta transition-all duration-300"
-                      style={{ width: `${(currentEnemyHp / enemy.maxHp) * 100}%` }}
-                    />
-                  </div>
-                </div>
-                <div className="hidden lg:block text-xs mt-1 text-right text-gb-2 font-semibold truncate">
-                  {enemyDisplayName}
-                </div>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Phase Transition Banner */}
-          <AnimatePresence>
-            {phaseBanner && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.92 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                role="status"
-                className="mx-3 mb-1.5 lg:mb-2 px-3 py-1 lg:py-1.5 bg-amber-400/20 border-2 border-amber-400 text-amber-200 font-black italic uppercase tracking-wider text-[11px] sm:text-sm text-center shadow-[0_0_16px_rgba(251,191,36,0.35)]"
-              >
-                {phaseBanner}
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Combat Log / Feedback Banner */}
-          <div
-            aria-live="polite"
-            className="min-h-7 lg:min-h-10 px-2.5 py-1 lg:px-3 lg:py-1.5 flex items-center justify-center bg-gb-0/90 border-y lg:border-b-0 border-gb-3"
-          >
-            <AnimatePresence mode="wait">
-              {feedback === 'CORRECT' && (
-                <motion.div
-                  key="correct"
-                  initial={{ y: 8, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: -8, opacity: 0 }}
-                  className="text-neon-cyan font-bold text-xs sm:text-sm text-center"
-                >
-                  {feedbackMessage ?? 'Critical Hit'}
-                </motion.div>
-              )}
-              {feedback === 'WRONG' && (
-                <motion.div
-                  key="wrong"
-                  initial={{ y: 8, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: -8, opacity: 0 }}
-                  className="text-neon-magenta font-bold text-xs sm:text-sm text-center"
-                >
-                  {feedbackMessage ?? 'Counter Hit'}
-                </motion.div>
-              )}
-              {feedback === 'IDLE' && !isIntro && (
-                <motion.div
-                  key="idle"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="text-gb-2 text-[11px] lg:text-xs leading-snug text-center"
-                >
-                  {feedbackMessage ??
-                    (isBossIntro && mode === 'SHIELD_BREAK'
-                      ? getSectorBossIntercept(tier, floor)
-                      : mode === 'SHIELD_BREAK'
-                        ? 'Crack the Apex Logic Shield with conceptual checks.'
-                        : 'Solve the problem to breach Sentinel shields.')}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
+        <CombatArenaPanel
+          hp={stats.hp}
+          maxHp={stats.maxHp}
+          fp={stats.fp}
+          maxFp={stats.maxFp}
+          effectiveShieldActive={effectiveShieldActive}
+          isAttacking={isAttacking}
+          feedback={feedback}
+          feedbackMessage={feedbackMessage}
+          isIntro={isIntro}
+          isBossIntro={isBossIntro}
+          isApex={isApex}
+          mode={mode}
+          tier={tier}
+          floor={floor}
+          shieldLayers={shieldLayers}
+          maxShieldLayers={maxShieldLayers}
+          currentEnemyHp={currentEnemyHp}
+          enemyMaxHp={enemy.maxHp}
+          enemyDisplayName={enemyDisplayName}
+          phaseBanner={phaseBanner}
+        />
 
         {/* Right / Bottom: Problem & Input Terminal */}
         <div className="lg:col-span-6 flex-1 min-h-0 overflow-y-auto custom-scrollbar p-2 lg:p-6 bg-gb-1 border-t-2 lg:border-t-0 border-gb-3 dither flex flex-col justify-start lg:justify-center">
